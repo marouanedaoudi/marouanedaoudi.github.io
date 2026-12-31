@@ -1,11 +1,13 @@
 ---
-title: "Séries aléatoires et Borel–Cantelli"
+title: "Convergence presque sûre de séries aléatoires par couplage de Borel–Cantelli"
 date: 2025-02-14
-lastmod: "2026-10-15"
+lastmod: "2026-12-31"
 tags: ["Borel-Cantelli", "Convergence presque sûre"]
 math: true
-summary: "Convergence presque sûre d’une série aléatoire à partir d’une série déterministe convergente et de probabilités d’écart sommables."
-description: "Exercice corrigé : déduire la convergence presque sûre d’une série lorsque les écarts à une série déterministe convergente sont sommables en probabilité."
+summary: 'Couplage trajectoriel de $\sum_n X_n$ avec une série déterministe convergente $\sum_n a_n$ dès que $\sum_n \mathbb{P}(X_n \neq a_n) < \infty$.'
+description: "Convergence presque sûre d’une série aléatoire dont les probabilités d’écart terme à terme à une série déterministe convergente sont sommables."
+abstract: 'Dès qu’une série réelle $\sum_{n\ge 0} a_n$ converge et que $\sum_{n\ge 0} \mathbb{P}(X_n \neq a_n) < +\infty$, le premier lemme de Borel–Cantelli assure la coïncidence trajectorielle $X_n(\omega) = a_n$ à partir d’un rang aléatoire $N(\omega)$ fini presque sûrement, entraînant la convergence p.s. de $\sum_{n\ge 0} X_n$ sans hypothèse de moment ni d’indépendance.'
+paperContext: "Université de Montpellier · Convergence presque sûre & séries aléatoires"
 subject: "Convergence presque sûre"
 figures: ["math-notes"]
 mathFigure: "series"

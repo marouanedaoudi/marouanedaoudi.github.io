@@ -1,12 +1,14 @@
 ---
-title: "Borel–Cantelli lemmas"
+title: "The First and Second Borel–Cantelli Lemmas"
 date: 2025-02-14
-tags: ["Fundamental", "Borel-Cantelli", "Independence"]
+tags: ["Borel-Cantelli", "Independence", "Measure Continuity"]
 math: true
-summary: "Proofs using measure continuity and sums of event probabilities; independence is used in the second lemma."
-description: "Proofs of both Borel-Cantelli lemmas using measure continuity, summable event probabilities and independence."
-lastmod: "2026-10-15"
-subject: "Probability"
+summary: 'Zero-one asymptotic laws for $\limsup_{n\to\infty} A_n$: $\sum_n \mathbb{P}(A_n) < \infty \implies \mathbb{P}(\limsup A_n) = 0$, and divergence under mutual independence $\implies \mathbb{P}(\limsup A_n) = 1$.'
+description: "Measure-theoretic proofs of the First and Second Borel–Cantelli lemmas using sigma-subadditivity, monotone continuity, and logarithmic bounds under independence."
+abstract: 'We establish the First and Second Borel–Cantelli lemmas from measure continuity on $(E, \mathcal{T}, P)$: first bounding tail unions $\mathbb{P}(\bigcup_{k\ge n} A_k) \le \sum_{k\ge n}\mathbb{P}(A_k) \to 0$ without any dependence restriction when $\sum_n \mathbb{P}(A_n) < \infty$, and second applying $\ln(1 - p) \le -p$ to finite independent intersections when $\sum_n \mathbb{P}(A_n) = +\infty$.'
+paperContext: "Université de Montpellier · Probability & Zero-One Limit Laws"
+lastmod: "2026-12-31"
+subject: "Zero-one laws"
 figures: ["math-notes"]
 mathFigure: "borel"
 ---

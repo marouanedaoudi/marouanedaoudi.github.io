@@ -1,12 +1,14 @@
 ---
-title: "Théorème d’addition de Slutsky"
+title: "Théorème d’addition de Slutsky sans hypothèse d’indépendance"
 date: 2025-02-14
-tags: ["Slutsky", "Convergence"]
+tags: ["Slutsky", "Convergence étroite"]
 math: true
-summary: "Ajouter une suite convergeant en probabilité vers zéro préserve la convergence en loi."
-description: "Démonstration du théorème d’addition de Slutsky : ajouter une suite convergeant en probabilité vers zéro préserve la convergence en loi."
-lastmod: "2026-10-15"
-subject: "Convergence en loi"
+summary: 'Si $X_n \xrightarrow{\mathcal{L}} X$ et $Y_n \xrightarrow{\mathbb{P}} 0$ sans supposer d’indépendance, alors $X_n + Y_n \xrightarrow{\mathcal{L}} X$ par continuité uniforme des fonctions $\phi \in C_c(\mathbb{R})$.'
+description: "Démonstration complète du théorème d’addition de Slutsky : une perturbation convergeant en probabilité vers zéro préserve la convergence en loi sans indépendance."
+abstract: 'Nous établissons par les fonctions tests $\phi \in C_c(\mathbb{R})$ que si $X_n \xrightarrow{\mathcal{L}} X$ et $Y_n \xrightarrow{\mathbb{P}} 0$ sur un même espace probabilisé $(\Omega, \mathcal{A}, \mathbb{P})$, alors $X_n + Y_n \xrightarrow{\mathcal{L}} X$ sans aucune hypothèse d’indépendance entre $X_n$ et $Y_n$.'
+paperContext: "Université de Montpellier · Probabilités & convergence étroite"
+lastmod: "2026-12-31"
+subject: "Convergence étroite"
 figures: ["math-notes"]
 mathFigure: "slutsky"
 ---

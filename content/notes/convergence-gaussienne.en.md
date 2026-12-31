@@ -1,11 +1,14 @@
 ---
-title: "Convergence of Gaussian variables"
+title: "Weak and Lp Convergence of Centered Gaussian Sequences"
+latexTitle: 'Weak and $L^p$ Convergence of Centered Gaussian Sequences'
 date: 2025-02-14
-tags: ["Gaussian", "Convergence in Law"]
+tags: ["Gaussian", "Weak Convergence", "Uniform Integrability"]
 math: true
-summary: "Variance limits via characteristic functions, then convergence in finite Lp spaces under convergence in probability."
-description: "Convergence of centered Gaussian variables: variance limits via characteristic functions, then finite Lp convergence under convergence in probability."
-lastmod: "2026-10-15"
+summary: 'Closure of centered Gaussian laws $X_n \sim \mathcal{N}(0, \sigma_n^2)$ under weak convergence via $\varphi_{X_n}(t) = e^{-\sigma_n^2 t^2 / 2}$, and upgrade from $\xrightarrow{\mathbb{P}}$ to $L^p$ ($1 \le p < \infty$).'
+description: "Weak and Lp convergence of centered Gaussian sequences via characteristic functions and higher-moment uniform integrability."
+abstract: 'We prove that the family of centered Gaussian laws $\{\mathcal{N}(0, \sigma^2) : \sigma \ge 0\}$ (including the Dirac mass $\delta_0$) is closed under weak convergence by inverting characteristic functions $\varphi_{X_n}(t) = \exp(-\sigma_n^2 t^2/2)$ near the origin, and show via uniform integrability of higher Gaussian moments that convergence in probability upgrades automatically to convergence in $L^p$ for all $1 \le p < \infty$.'
+paperContext: "Université de Montpellier · Characteristic Functions & Uniform Integrability"
+lastmod: "2026-12-31"
 subject: "Weak convergence"
 figures: ["math-notes"]
 mathFigure: "gaussian"

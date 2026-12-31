@@ -1,11 +1,13 @@
 ---
-title: "Continuité de la fonction de répartition"
+title: "Atomes d’une probabilité borélienne et sauts de la fonction de répartition"
 date: 2025-02-14
-tags: ["Fonction de répartition", "Mesure"]
+tags: ["Fonction de répartition", "Théorie de la mesure"]
 math: true
-summary: "Le saut d’une fonction de répartition en un point est égal à la masse de probabilité portée par ce point."
-description: "Continuité d’une fonction de répartition : le saut en un point est égal à la masse de probabilité portée par ce point."
-lastmod: "2026-10-15"
+summary: 'Identité exacte de saut $F(a) - F(a^-) = p(\{a\})$ par continuité monotone des mesures de probabilité sur $\mathcal{B}(\mathbb{R})$.'
+description: "Caractérisation des points de continuité d’une fonction de répartition par l’identité de saut F(a) - F(a-) = p({a})."
+abstract: 'Par continuité croissante et décroissante d’une mesure de probabilité borélienne sur $(\mathbb{R}, \mathcal{B}(\mathbb{R}))$, nous établissons l’identité $F(a) - F(a^-) = p(\{a\})$ en tout point $a \in \mathbb{R}$ et caractérisons les lois diffuses par la continuité globale de $F$.'
+paperContext: "Université de Montpellier · Théorie de la mesure & probabilités"
+lastmod: "2026-12-31"
 subject: "Théorie de la mesure"
 figures: ["math-notes"]
 mathFigure: "cdf"

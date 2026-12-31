@@ -1,9 +1,9 @@
 ---
-title: "Notes mathématiques"
-lastmod: "2026-10-15"
-description: "Notes mathématiques de Marouane Daoudi : probabilités, théorie de la mesure, convergence et exercices corrigés."
+title: "Notes mathématiques & démonstrations"
+lastmod: "2026-12-31"
+description: "Notes mathématiques et démonstrations complètes de Marouane Daoudi en théorie de la mesure, convergence faible, fonctions caractéristiques et théorèmes limites presque sûrs."
 layout: "list"
 showAuthor: false
 ---
 
-Démonstrations et exercices corrigés en probabilités et théorie de la mesure.
+Démonstrations complètes en **probabilités mesurées**, **convergence étroite des mesures de probabilité** et **théorèmes limites**, chacune accompagnée d’une visualisation analytique interactive.

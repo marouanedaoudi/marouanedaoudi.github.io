@@ -1,25 +1,9 @@
 {{ $fr := eq .Language.Lang "fr" }}
 <header class="site-header">
-  <div class="masthead-bar" aria-hidden="true">
-    <span class="masthead-folio">{{ if $fr }}CAHIER SCIENTIFIQUE · MATHÉMATIQUES &amp; IA{{ else }}RESEARCH NOTEBOOK · MATHEMATICS &amp; AI{{ end }}</span>
-    <span class="masthead-coords">MONTPELLIER → TAIWAN · 2026–2027</span>
-  </div>
   <div class="header-inner">
     <a class="site-brand" href="{{ .Site.Home.RelPermalink }}">
-      <svg class="brand-mark" aria-hidden="true" width="26" height="26" viewBox="0 0 32 32" fill="none">
-        <line x1="6" y1="5" x2="6" y2="27" stroke="currentColor" stroke-width="1.6"/>
-        <line x1="26" y1="5" x2="26" y2="27" stroke="currentColor" stroke-width="1.6"/>
-        <path d="M6 9 C14 9, 18 14, 26 14" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
-        <path d="M6 23 C14 23, 18 20, 26 20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2"/>
-        <path d="M6 16 C13 16, 19 8, 26 8" stroke="var(--accent)" stroke-width="1.9"/>
-        <circle cx="6" cy="16" r="2.1" fill="var(--accent)"/>
-        <circle cx="26" cy="8" r="2.1" fill="var(--accent)"/>
-        <circle cx="6" cy="9" r="1.5" fill="currentColor"/>
-        <circle cx="6" cy="23" r="1.5" fill="currentColor"/>
-        <circle cx="26" cy="14" r="1.5" fill="currentColor"/>
-        <circle cx="26" cy="20" r="1.5" fill="currentColor"/>
-      </svg>
       <span class="site-name">Marouane Daoudi</span>
+      <span class="site-affil">{{ if $fr }}Mathématiques &amp; Machine Learning{{ else }}Mathematics &amp; Machine Learning{{ end }}</span>
     </a>
     <nav class="primary-nav" aria-label="{{ if $fr }}Navigation principale{{ else }}Main navigation{{ end }}">
       {{ $current := . }}
@@ -34,12 +18,13 @@
           {{ if eq .Language.Lang $.Language.Lang }}<span aria-current="true" lang="{{ .Language.Lang }}">{{ upper .Language.Lang }}</span>{{ else }}<a lang="{{ .Language.Lang }}" hreflang="{{ .Language.Lang }}" href="{{ .RelPermalink }}">{{ upper .Language.Lang }}</a>{{ end }}
         {{ end }}
       </nav>
-      <button class="icon-button search-trigger" data-search-open type="button" aria-label="{{ if $fr }}Rechercher dans le site{{ else }}Search the site{{ end }}" title="{{ if $fr }}Rechercher (/){{ else }}Search (/){{ end }}" hidden>
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-        <kbd aria-hidden="true">/</kbd>
+      <button class="icon-button" data-search-open type="button" aria-label="{{ if $fr }}Rechercher dans le site{{ else }}Search the site{{ end }}" title="{{ if $fr }}Rechercher (/){{ else }}Search (/){{ end }}" hidden>
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
       </button>
-      <button class="icon-button" data-theme-toggle type="button" aria-label="{{ if $fr }}Thème sombre{{ else }}Dark theme{{ end }}" aria-pressed="false" hidden>
-        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+      <button class="theme-button" data-theme-toggle type="button" aria-label="{{ if $fr }}Changer de thème{{ else }}Toggle color theme{{ end }}" aria-pressed="true" hidden>
+        <svg class="icon-sun" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2 12h2.4M19.6 12H22M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
+        <svg class="icon-moon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+        <span data-theme-label>{{ if $fr }}Papier{{ else }}Paper{{ end }}</span>
       </button>
     </div>
   </div>

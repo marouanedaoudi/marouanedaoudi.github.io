@@ -1,11 +1,13 @@
 ---
-title: "Continuity of the cumulative distribution function"
+title: "Atoms of a Borel Probability Measure and CDF Discontinuities"
 date: 2025-02-14
 tags: ["CDF", "Measure Theory"]
 math: true
-summary: "The jump of a cumulative distribution function at a point equals the probability mass assigned to that point."
-description: "Continuity of a cumulative distribution function: its jump at a point equals the probability mass assigned to that point."
-lastmod: "2026-10-15"
+summary: 'Exact jump identity $F(a) - F(a^-) = p(\{a\})$ via monotone continuity of Borel probability measures on $\mathcal{B}(\mathbb{R})$.'
+description: "Characterization of continuity points of a cumulative distribution function via the point-mass jump identity F(a) - F(a-) = p({a})."
+abstract: 'Using upward and downward monotone continuity of finite Borel measures on $(\mathbb{R}, \mathcal{B}(\mathbb{R}))$, we establish the exact jump identity $F(a) - F(a^-) = p(\{a\})$ for every $a \in \mathbb{R}$, characterizing atomless probability measures by global continuity of their cumulative distribution function.'
+paperContext: "Université de Montpellier · Measure Theory & Borel Probability"
+lastmod: "2026-12-31"
 subject: "Measure theory"
 figures: ["math-notes"]
 mathFigure: "cdf"

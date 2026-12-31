@@ -3,41 +3,36 @@
 {{ $all := .Pages.ByWeight }}
 {{ $featured := where $all ".Params.tier" "!=" "archive" }}
 {{ $archived := where $all ".Params.tier" "archive" }}
-<div class="listing listing--wide" data-math-content>
-  <header class="page-heading">
-    <p class="folio-tag">{{ if $fr }}RÉPERTOIRE SCIENTIFIQUE · PROJETS &amp; EXPÉRIMENTATIONS{{ else }}SCIENTIFIC DIRECTORY · PROJECTS &amp; EXPERIMENTS{{ end }}</p>
+<div class="directory-page">
+  <header class="paper-list-header">
     <h1>{{ .Title }}</h1>
     {{ with .Content }}<div class="prose lead">{{ . }}</div>{{ end }}
   </header>
 
-  <section class="directory-section" aria-labelledby="selected-projects-heading">
-    <div class="section-heading">
-      <div class="section-title-group">
-        <span class="section-index" aria-hidden="true">§ 01</span>
-        <h2 id="selected-projects-heading">{{ if $fr }}Recherche &amp; méthodes mathématiques du machine learning{{ else }}Machine Learning, Optimization &amp; Statistical Inference{{ end }}</h2>
-      </div>
+  <section class="home-section" aria-labelledby="selected-projects-heading">
+    <div class="section-bar">
+      <h2 id="selected-projects-heading">{{ if $fr }}1. Recherche en Machine Learning, Optimisation &amp; Statistique{{ else }}1. Machine Learning, Optimization &amp; Statistical Inference{{ end }}</h2>
     </div>
-    <ul class="work-list">
+    <div class="projects-grid">
       {{ range $idx, $page := $featured }}
         {{ partial "work-row.html" (dict "Page" $page "Index" (add $idx 1)) }}
       {{ end }}
-    </ul>
+    </div>
   </section>
 
   {{ if gt (len $archived) 0 }}
-  <section class="directory-section directory-section--archive" id="archive" aria-labelledby="archive-projects-heading">
-    <div class="section-heading">
-      <div class="section-title-group">
-        <span class="section-index" aria-hidden="true">§ 02</span>
-        <h2 id="archive-projects-heading">{{ if $fr }}Archive logicielle &amp; algorithmique{{ else }}Algorithmic &amp; Software Archive{{ end }}</h2>
+  <section class="home-section" id="archive" aria-labelledby="archive-projects-heading">
+    <div class="section-bar">
+      <div>
+        <h2 id="archive-projects-heading">{{ if $fr }}2. Archive logicielle &amp; algorithmique{{ else }}2. Algorithmic &amp; Software Archive{{ end }}</h2>
+        <p class="section-subtitle">{{ if $fr }}Projets antérieurs en résolution de contraintes discrètes (R/Shiny) et ingénierie de données (Python), conservés avec leurs traces interactives.{{ else }}Earlier projects in discrete constraint solving (R/Shiny) and data pipelines (Python), preserved with their interactive walkthroughs.{{ end }}</p>
       </div>
     </div>
-    <p class="section-caption">{{ if $fr }}Projets antérieurs en algorithmique discrète, développement de packages R et ingénierie de données, conservés avec leurs traces interactives vérifiées sur le code source.{{ else }}Earlier projects in discrete constraint solving, R package engineering and data pipelines, preserved with their source-verified interactive walkthroughs.{{ end }}</p>
-    <ul class="work-list">
+    <div class="projects-grid">
       {{ range $idx, $page := $archived }}
         {{ partial "work-row.html" (dict "Page" $page "Index" (add $idx 1)) }}
       {{ end }}
-    </ul>
+    </div>
   </section>
   {{ end }}
 </div>

@@ -4,8 +4,34 @@
 {{- $archive := $dataset.modes.fixed -}}
 {{- $maxStep := float $archive.maxStep -}}
 {{- $maxCount := float $dataset.maxCount -}}
-<figure class="work-preview"><a href="{{ .RelPermalink }}" aria-label="{{ if $fr }}Explorer les découvertes archivées du projet bandits{{ else }}Explore archived discoveries from the bandit project{{ end }}"><svg viewBox="0 0 360 210" role="img" aria-labelledby="bandit-preview-title"><title id="bandit-preview-title">EFFORT · {{ if $fr }}découvertes enregistrées, JJ{{ else }}recorded discoveries, JJ{{ end }}</title><desc>{{ if $fr }}Courbes en marches exactes du run 1, référence figée. L’adaptatif atteint 59 découvertes au pas 1950 ; l’uniforme au pas 22301.{{ else }}Exact step curves from run 1, frozen reference. Adaptive allocation reaches 59 discoveries at step 1950; uniform at step 22301.{{ end }}</desc><path d="M36 20V166H338" class="reference" stroke-dasharray="none"/>
-{{ range $index, $series := slice $archive.uniform $archive.adaptive }}
-  {{ $path := "" }}{{ range $i, $point := $series.curve }}{{ $x := add 36.0 (mul 302.0 (div (float (index $point 0)) $maxStep)) }}{{ $y := sub 166.0 (mul 140.0 (div (float (index $point 1)) $maxCount)) }}{{ if eq $i 0 }}{{ $path = printf "M %.2f %.2f" $x $y }}{{ else }}{{ $path = printf "%s H %.2f V %.2f" $path $x $y }}{{ end }}{{ end }}<path d="{{ $path }} H338" class="{{ if eq $index 1 }}series-accent{{ else }}series{{ end }}"{{ if eq $index 0 }} stroke-dasharray="4 3"{{ end }}/>
-{{ end }}
-<text x="28" y="170" text-anchor="end" font-size="11">0</text><text x="28" y="30" text-anchor="end" font-size="11">59</text><text x="36" y="186" font-size="11">0</text><text x="338" y="186" text-anchor="end" font-size="11">22 301</text><text x="36" y="14" font-size="12">{{ if $fr }}Découvertes{{ else }}Discoveries{{ end }}</text><text x="338" y="205" text-anchor="end" font-size="11">{{ if $fr }}Pas archivé{{ else }}Archived step{{ end }}</text><text x="90" y="50" font-size="12">{{ if $fr }}Adaptatif{{ else }}Adaptive{{ end }}</text><text x="210" y="97" font-size="12">{{ if $fr }}Uniforme{{ else }}Uniform{{ end }}</text></svg></a><figcaption>EFFORT · JJ · {{ if $fr }}un run archivé, référence figée{{ else }}one archived run, frozen reference{{ end }}.</figcaption></figure>
+<figure class="work-preview">
+  <a href="{{ .RelPermalink }}" aria-label="{{ if $fr }}Lire l’étude sur les bandits adaptatifs{{ else }}Read the adaptive bandits study{{ end }}">
+    <svg viewBox="0 0 380 176" role="img" aria-labelledby="bandit-preview-title">
+      <title id="bandit-preview-title">EFFORT · {{ if $fr }}découvertes séquentielles{{ else }}sequential discoveries{{ end }}</title>
+      <line x1="40" y1="54" x2="360" y2="54" class="grid-rule"/>
+      <line x1="40" y1="96" x2="360" y2="96" class="grid-rule"/>
+      <path d="M40,20 V142 H362" class="axis"/>
+      {{ range $index, $series := slice $archive.uniform $archive.adaptive }}
+        {{ $path := "" }}
+        {{ range $i, $point := $series.curve }}
+          {{ $x := add 40.0 (mul 320.0 (div (float (index $point 0)) $maxStep)) }}
+          {{ $y := sub 142.0 (mul 118.0 (div (float (index $point 1)) $maxCount)) }}
+          {{ if eq $i 0 }}{{ $path = printf "M %.2f %.2f" $x $y }}{{ else }}{{ $path = printf "%s H %.2f V %.2f" $path $x $y }}{{ end }}
+        {{ end }}
+        {{ if eq $index 1 }}
+        <path d="{{ $path }} H360 V142 H40 Z" fill="var(--accent-soft)"/>
+        <path d="{{ $path }} H360" class="series-accent"/>
+        {{ else }}
+        <path d="{{ $path }} H360" class="series" stroke-dasharray="5 3"/>
+        {{ end }}
+      {{ end }}
+      <text x="33" y="28" text-anchor="end" class="tick-label">59</text>
+      <text x="33" y="144" text-anchor="end" class="tick-label">0</text>
+      <text x="40" y="160" class="tick-label">0</text>
+      <text x="360" y="160" text-anchor="end" class="tick-label">22 301</text>
+      <text x="128" y="40" class="tick-label" style="fill:var(--accent)!important">{{ if $fr }}UCB Adaptatif (1 950){{ else }}Adaptive UCB (1,950){{ end }}</text>
+      <text x="238" y="92" class="tick-label" style="fill:var(--accent-2)!important">{{ if $fr }}Uniforme (22 301){{ else }}Uniform (22,301){{ end }}</text>
+    </svg>
+  </a>
+  <figcaption>{{ if $fr }}Découvertes cumulées (archive EFFORT) : 59 bras détectés au pas 1 950 vs 22 301.{{ else }}Cumulative discoveries (EFFORT archive): all 59 positive arms found by step 1,950 vs. 22,301.{{ end }}</figcaption>
+</figure>

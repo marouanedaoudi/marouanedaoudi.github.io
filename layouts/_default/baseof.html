@@ -1,20 +1,19 @@
 <!doctype html>
-<html lang="{{ .Language.Lang }}" data-theme="light">
+<html lang="{{ .Language.Lang }}" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {{ partial "seo.html" . }}
-  <meta name="color-scheme" content="light dark">
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem("md-theme")==="dark"?"dark":"light"}catch(e){}</script>
+  <meta name="color-scheme" content="dark light">
+  <script>try{var q=new URLSearchParams(location.search).get("theme"),t=q||localStorage.getItem("md-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark"}catch(e){}</script>
   <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css">
   {{ $css := resources.Get "css/site.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
-  {{ $researchCSS := resources.Get "css/research.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ $researchCSS.RelPermalink }}" integrity="{{ $researchCSS.Data.Integrity }}">
-  {{ if or .IsHome .Params.math (eq .Section "notes") (eq .RelPermalink ("cv/" | relLangURL)) }}
-  <link rel="stylesheet" href="/vendor/katex/katex.min.css">
+  {{ $researchCSS := resources.Get "css/research.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $researchCSS.RelPermalink }}" integrity="{{ $researchCSS.Data.Integrity }}">
   <script defer src="/vendor/katex/katex.min.js"></script>
   <script defer src="/vendor/katex/auto-render.min.js"></script>
-  {{ end }}
   {{ $js := resources.Get "js/site.js" | minify | fingerprint }}
   <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
 </head>
@@ -26,6 +25,16 @@
   </main>
   {{ partial "footer.html" . }}
   {{ partial "search.html" . }}
-  {{ partial "research-previews.html" . }}{{ $researchJS := resources.Get "js/research.js" | minify | fingerprint }}<script defer src="{{ $researchJS.RelPermalink }}" integrity="{{ $researchJS.Data.Integrity }}"></script>{{ if .IsHome }}{{ $homeJS := resources.Get "js/home-motion.js" | minify | fingerprint }}<script defer src="{{ $homeJS.RelPermalink }}" integrity="{{ $homeJS.Data.Integrity }}"></script>{{ end }}{{ range .Params.figures }}{{ $figureJS := resources.Get (printf "js/fig-%s.js" .) | minify | fingerprint }}<script defer src="{{ $figureJS.RelPermalink }}" integrity="{{ $figureJS.Data.Integrity }}"></script>{{ end }}
+  {{ partial "research-previews.html" . }}
+  {{ $researchJS := resources.Get "js/research.js" | minify | fingerprint }}
+  <script defer src="{{ $researchJS.RelPermalink }}" integrity="{{ $researchJS.Data.Integrity }}"></script>
+  {{ if .IsHome }}
+  {{ $homeJS := resources.Get "js/home-motion.js" | minify | fingerprint }}
+  <script defer src="{{ $homeJS.RelPermalink }}" integrity="{{ $homeJS.Data.Integrity }}"></script>
+  {{ end }}
+  {{ range .Params.figures }}
+  {{ $figureJS := resources.Get (printf "js/fig-%s.js" .) | minify | fingerprint }}
+  <script defer src="{{ $figureJS.RelPermalink }}" integrity="{{ $figureJS.Data.Integrity }}"></script>
+  {{ end }}
 </body>
 </html>

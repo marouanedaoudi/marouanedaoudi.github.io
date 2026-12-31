@@ -1,40 +1,53 @@
 {{ $fr := eq .Language.Lang "fr" }}
 <div data-ot-figure data-language="{{ .Language.Lang }}" data-source="{{ "data/ot-kantorovich.json" | relURL }}">
   <figure class="scientific-figure" id="ot-coupling-lab">
-    <figcaption>{{ if $fr }}Du programme linéaire exact de Kantorovich au couplage entropique de Sinkhorn{{ else }}From the exact Kantorovich linear program to entropic Sinkhorn coupling{{ end }}</figcaption>
-    <p class="figure-source">{{ if $fr }}Nuages de points 2D exacts (n = m = 10, graine 0) et solution de programmation linéaire P* (W₂² = 21,3867657515) issus de <code>01_exact_ot.ipynb</code>. L’algorithme de Sinkhorn en domaine logarithmique est calculé en direct dans le navigateur pour comparer la régularisation entropique ε > 0 au sommet exact du polytope de Birkhoff.{{ else }}Exact 2D point clouds (n = m = 10, seed 0) and linear-programming optimal plan P* (W₂² = 21.3867657515) from <code>01_exact_ot.ipynb</code>. Log-domain Sinkhorn iterations run live in the browser to compare entropic regularization ε > 0 against the exact Birkhoff-polytope vertex.{{ end }}</p>
+    <figcaption>{{ if $fr }}Figure 1 — Du programme linéaire de Kantorovich au couplage entropique $\pi_\varepsilon$ et à la géodésique de McCann{{ else }}Figure 1 — From the Exact Kantorovich Linear Program to Entropic Coupling $\pi_\varepsilon$ &amp; McCann Geodesic{{ end }}</figcaption>
+    <p class="figure-source">{{ if $fr }}Nuages empiriques uniformes exacts ($n = m = 10$, graine $0$) et sommet de Birkhoff $P^\star$ ($W_2^2(\mu,\nu) = 21.386766$) issus de <code>notebooks/01_exact_ot.ipynb</code>. En <strong>(b)</strong>, les colonnes de $\pi_\varepsilon$ sont ordonnées selon la permutation optimale $\sigma^\star$ de $P^\star$ : lorsque $\varepsilon \to 0$, la masse entropique se concentre sur la diagonale principale ($1/10$ par cellule).{{ else }}Exact uniform empirical clouds ($n = m = 10$, seed $0$) and Birkhoff permutation vertex $P^\star$ ($W_2^2(\mu,\nu) = 21.386766$) exported from <code>notebooks/01_exact_ot.ipynb</code>. In <strong>(b)</strong>, columns of $\pi_\varepsilon$ are ordered by the optimal assignment $\sigma^\star$ of $P^\star$: as $\varepsilon \to 0$, entropic mass concentrates strictly onto the main diagonal ($1/10$ per cell).{{ end }}</p>
+
     <div class="figure-controls">
-      <label>{{ if $fr }}Régularisation ε{{ else }}Regularization ε{{ end }} <input data-ot-reg type="range" min="0.02" max="3.00" step="0.02" value="0.24"><output data-ot-reg-val>0.24</output></label>
-      <label>{{ if $fr }}Interpolation t{{ else }}Interpolation t{{ end }} <input data-ot-time type="range" min="0" max="1" step="0.02" value="0.00"><output data-ot-time-val>0.00</output></label>
-      <label><input data-ot-show-lp type="checkbox" checked> {{ if $fr }}Superposer le couplage PL exact P*{{ else }}Overlay exact LP coupling P*{{ end }}</label>
+      <button type="button" class="fig-play-btn" data-ot-play aria-pressed="false">{{ if $fr }}▶ Animer $t${{ else }}▶ Animate $t${{ end }}</button>
+      <label>{{ if $fr }}Régularisation $\varepsilon${{ else }}Regularization $\varepsilon${{ end }} <input data-ot-reg type="range" min="0.02" max="2.50" step="0.02" value="0.20"><output data-ot-reg-val>0.20</output></label>
+      <label>{{ if $fr }}Déplacement $t${{ else }}Displacement $t${{ end }} <input data-ot-time type="range" min="0" max="1" step="0.01" value="0.35"><output data-ot-time-val>0.35</output></label>
+      <label><input data-ot-show-lp type="checkbox" checked> {{ if $fr }}Superposer $P^\star$ (PL exact){{ else }}Overlay exact LP $P^\star${{ end }}</label>
     </div>
-    <svg data-ot-plan-svg role="img" viewBox="0 0 620 400" aria-label="{{ if $fr }}Couplage de transport optimal en dimension 2{{ else }}Two-dimensional optimal transport coupling{{ end }}"></svg>
+
+    <div class="fig-dual-grid">
+      <div class="fig-panel">
+        <p class="fig-panel-title">{{ if $fr }}(a) Couplage spatial $\pi_\varepsilon$ dans $\mathbb{R}^2$ et particules $(1-t)x_i + t y_j${{ else }}(a) 2D Spatial Coupling $\pi_\varepsilon$ &amp; McCann Particles $(1-t)x_i + t y_j${{ end }}</p>
+        <svg data-ot-plan-svg role="img" viewBox="0 0 520 400" aria-label="{{ if $fr }}Couplage de transport optimal en dimension 2{{ else }}Two-dimensional optimal transport coupling{{ end }}"></svg>
+      </div>
+      <div class="fig-panel">
+        <p class="fig-panel-title">{{ if $fr }}(b) Matrice de couplage $\pi_\varepsilon \in \mathbb{R}_+^{10\times 10}$ (colonnes permutées par $\sigma^\star$){{ else }}(b) Coupling Matrix Heatmap $\pi_\varepsilon \in \mathbb{R}_+^{10\times 10}$ (Permuted by $\sigma^\star$){{ end }}</p>
+        <svg data-ot-matrix-svg role="img" viewBox="0 0 430 400" aria-label="{{ if $fr }}Matrice de couplage entropique{{ else }}Entropic coupling matrix heatmap{{ end }}"></svg>
+      </div>
+    </div>
+
     <p data-ot-plan-readout class="figure-readout" aria-live="polite"></p>
-    <details>
-      <summary>{{ if $fr }}Comparaison numérique : PL exact vs Sinkhorn(ε){{ else }}Numerical comparison: Exact LP vs Sinkhorn(ε){{ end }}</summary>
-      <table>
-        <thead>
-          <tr>
-            <th>{{ if $fr }}Solveur{{ else }}Solver{{ end }}</th>
-            <th>⟨C, π⟩</th>
-            <th>⟨C, π⟩ − W₂²</th>
-            <th>H(π)</th>
-            <th>‖π1 − a‖₁</th>
-            <th>{{ if $fr }}Arêtes (> 10⁻³){{ else }}Active edges (> 10⁻³){{ end }}</th>
-          </tr>
-        </thead>
-        <tbody data-ot-plan-table></tbody>
-      </table>
-    </details>
-    <p class="figure-source">{{ if $fr }}Les cercles creux représentent la mesure source μ ; les disques vermillon représentent la mesure cible ν. En pointillés noirs : les 10 arêtes de masse 1/10 du couplage exact P*. En traits continus : la masse de π_ε. Lorsque t ∈ (0, 1), les particules déplacées (1 − t)xᵢ + t yⱼ montrent l’interpolation de McCann.{{ else }}Hollow circles denote source atoms μ; vermilion discs denote target atoms ν. Dashed ink lines show the 10 active edges (each of mass 1/10) of the exact LP permutation plan P*. Solid rays show π_ε. For t ∈ (0, 1), displaced particles (1 − t)xᵢ + t yⱼ trace McCann’s interpolation.{{ end }} <a href="{{ "data/ot-kantorovich.json" | relURL }}">[{{ if $fr }}Données &amp; SHA-256{{ else }}Data &amp; SHA-256{{ end }}]</a></p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>{{ if $fr }}Solveur{{ else }}Solver{{ end }}</th>
+          <th>$\langle C, \pi \rangle$</th>
+          <th>$\langle C, \pi \rangle - W_2^2$</th>
+          <th>$H(\pi)$</th>
+          <th>$\|\pi \mathbf{1}_m - a\|_1$</th>
+          <th>{{ if $fr }}Arêtes actives ($> 10^{-3}$){{ else }}Active pairs ($> 10^{-3}$){{ end }}</th>
+        </tr>
+      </thead>
+      <tbody data-ot-plan-table></tbody>
+    </table>
+
+    <p class="figure-source">{{ if $fr }}Anneaux bleus : atomes sources $\mu = \frac{1}{10}\sum_i \delta_{x_i}$ ; disques corail : atomes cibles $\nu = \frac{1}{10}\sum_j \delta_{y_j}$ ; pointillés : arêtes de $P^\star$ ; disques émeraude : interpolation de déplacement $(1-t)x_i + t y_j$.{{ else }}Blue rings: source atoms $\mu = \frac{1}{10}\sum_i \delta_{x_i}$; coral discs: target atoms $\nu = \frac{1}{10}\sum_j \delta_{y_j}$; dashed segments: optimal LP permutation $P^\star$; emerald discs: McCann displacement particles $(1-t)x_i + t y_j$.{{ end }} <a href="{{ "data/ot-kantorovich.json" | relURL }}">JSON</a>.</p>
   </figure>
 
   <figure class="scientific-figure" id="ot-sinkhorn-contraction">
-    <figcaption>{{ if $fr }}Vitesse de contraction marginale de Sinkhorn selon ε{{ else }}Sinkhorn marginal contraction rate across regularization regimes ε{{ end }}</figcaption>
-    <p class="figure-source">{{ if $fr }}Erreur marginale ‖π_ε⁽ᵏ⁾ 1_m − a‖₁ en échelle logarithmique au fil des projections de Bregman alternées (k = 1 … 120), comparant le ε sélectionné à ε = 0,06 (faible régularisation) et ε = 1,20 (forte régularisation).{{ else }}Marginal L1 residual ‖π_ε⁽ᵏ⁾ 1_m − a‖₁ on a logarithmic scale over alternating Bregman projections (k = 1 … 120), comparing the selected ε against ε = 0.06 (weak regularization) and ε = 1.20 (strong regularization).{{ end }}</p>
-    <svg data-ot-conv-svg role="img" viewBox="0 0 620 310" aria-label="{{ if $fr }}Convergence de l’algorithme de Sinkhorn{{ else }}Sinkhorn marginal error convergence{{ end }}"></svg>
+    <figcaption>{{ if $fr }}Figure 2 — Vitesse de contraction marginale de Sinkhorn en domaine logarithmique selon $\varepsilon${{ else }}Figure 2 — Log-Domain Sinkhorn Marginal Contraction Rate Across Regularization Regimes $\varepsilon${{ end }}</figcaption>
+    <p class="figure-source">{{ if $fr }}Résidu marginal $\|\pi_\varepsilon^{(k)}\mathbf{1}_m - a\|_1$ au cours des projections de Bregman alternées ($k = 1 \dots 120$), comparant le paramètre $\varepsilon$ sélectionné aux régimes faible ($\varepsilon = 0.06$, contraction lente dans la métrique de Hilbert) et fort ($\varepsilon = 1.20$).{{ else }}Marginal $\ell_1$ violation $\|\pi_\varepsilon^{(k)}\mathbf{1}_m - a\|_1$ over alternating Bregman projections ($k = 1 \dots 120$), comparing the active $\varepsilon$ against weak ($\varepsilon = 0.06$, slow Hilbert-metric contraction) and strong ($\varepsilon = 1.20$) entropic smoothing.{{ end }}</p>
+    <svg data-ot-conv-svg role="img" viewBox="0 0 760 300" aria-label="{{ if $fr }}Convergence de l’algorithme de Sinkhorn{{ else }}Sinkhorn marginal error convergence{{ end }}"></svg>
     <p data-ot-conv-readout class="figure-readout" aria-live="polite"></p>
   </figure>
-  <p data-ot-status class="figure-source" role="status">{{ if $fr }}Chargement du problème de Kantorovich…{{ else }}Loading Kantorovich instance…{{ end }}</p>
+
+  <p data-ot-status class="figure-source" role="status" hidden></p>
   <script type="application/json" data-ot-payload>{{ readFile "static/data/ot-kantorovich.json" | safeJS }}</script>
 </div>

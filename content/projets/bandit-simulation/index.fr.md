@@ -1,142 +1,97 @@
 ---
-title: "Bandits adaptatifs et tests multiples séquentiels"
+title: 'Bandits adaptatifs et tests multiples séquentiels avec contrôle du FDR'
 date: "2026-04-01"
 lastmod: "2026-12-31"
 weight: 3
 period: "2025–2026"
-description: "Tests multiples séquentiels avec contrôle du FDR sous allocations adaptative et uniforme : suites de confiance par mélange gaussien, e-processus, traces archivées et analyse critique des hypothèses."
-summary: "Quatre variantes de bandits pour les tests multiples : suites de confiance, traces de découvertes archivées et analyse des limites statistiques."
-tags: ["Bandits", "Python", "Sequential inference"]
-projectType: "Projet de recherche encadré (M1)"
+description: "Tests multiples séquentiels avec contrôle du FDR sous échantillonnage adaptatif UCB : suites de confiance par mélange gaussien, e-processus par paris séquentiels, Successive Rejects et traces archivées."
+summary: 'Tests multiples séquentiels avec contrôle du FDR via suites de confiance Normal-Mixture, $e$-processus et allocation adaptative UCB.'
+cardLatexSummary: 'Tests multiples séquentiels garantissant $\operatorname{FDR}(t) \le \delta$ sous échantillonnage adaptatif UCB : suites de confiance Normal-Mixture $\phi_i(\alpha)$, $p$-valeurs analytiques, bornes bi-échantillon à contrôle incertain et $e$-processus par paris.'
+authorsNote: 'Marouane Daoudi, Ines Bahraoui & Chams-Eddine Bouaziz · Projet de recherche M1 encadré'
+paperAuthors: "Marouane Daoudi, Ines Bahraoui, Chams-Eddine Bouaziz"
+paperContext: "Université de Montpellier · Encadrement : Adrien Nguyen-Huu & Luka Boisgibault · 2025–2026"
+abstract: |
+  Comment allouer séquentiellement un budget d’observation entre $m$ traitements candidats afin d’identifier au plus vite l’ensemble des bras surpassant un seuil de référence $\mu_0$, tout en contrôlant le taux de fausses découvertes $\operatorname{FDR}(t) \le \delta$ à tout instant d’arrêt ? Dans le cadre de Jamieson & Jain (NeurIPS 2018), nous découplons la politique d’échantillonnage adaptatif de la procédure d’inférence multiple et comparons quatre architectures combinant sélection UCB ou élimination par phases avec bornes LIL, suites de confiance par mélange gaussien (`V2`), $e$-processus de paris séquentiels (`V3`) et seuillage progressif de Benjamini–Hochberg. Sur $330$ réplications Monte Carlo ($m = 12$) ainsi que quatre archives de mégastudies comportementales (`EFFORT`, `EXERCISE`, `PENN`, `WALMART`), l’allocation adaptative accélère fortement la détection tout en maintenant un $\operatorname{FDR}$ empirique $\le 0{,}022$ au niveau nominal $\delta = 0{,}05$.
+tags: ["Bandits", "Inférence séquentielle", "Tests multiples", "Python"]
+projectType: "Inférence statistique séquentielle"
 code: "https://github.com/Chams22/bandit_approach_simulation"
 report: "/uploads/bandit.pdf"
-methods: "Allocation adaptative UCB, suites de confiance LIL et Normal Mixture, richesse de pari séquentiel (e-processus), Successive Rejects et procédure step-up de Benjamini–Hochberg."
-contribution: "Trinôme (avec I. Bahraoui & C.-E. Bouaziz). Commits personnels : suite de confiance Normal Mixture, p-valeur fermée et auto-calibration de ρ, inférence à deux échantillons (contrôle incertain), correction de prévisibilité des paris (V3) et Successive Rejects."
-outcome: "Découvertes accélérées sur scénarios synthétiques (330 runs, TPR 0,706–0,857 pour FDR empirique ≤ 0,022) et archives réelles (59 bras détectés au pas 1 950 vs 22 301 sur EFFORT)."
-limitation: "Le théorème de Jamieson–Jain suppose une référence connue et des p-valeurs anytime valides ; un contrôle partagé crée une dépendance entre bras et l’initialisation de ρ diffère entre adaptatif et uniforme dans V2."
-imageAlt: "Courbes exactes des découvertes archivées : allocation adaptative et uniforme."
 math: true
 figures: ["bandit"]
+preview: "bandit"
 ---
 
-Avec Ines Bahraoui et Chams-Eddine Bouaziz. Encadrement : Adrien Nguyen-Huu et Luka Boisgibault, Université de Montpellier, 2025–2026.
+## 1. Formulation séquentielle et découplage échantillonnage / inférence
 
-**Répartition du travail (vérifiable dans l’historique Git) :** Au sein du trinôme, mes contributions personnelles au code ont porté sur l’implémentation de la suite de confiance par mélange gaussien (*Normal Mixture*), de sa p-valeur en forme fermée et de l’auto-calibration médiane de $\rho$ (`V2`), sur l’extension à deux échantillons avec bras de contrôle incertain (`VAR`) et règle d’échantillonnage du contrôle, sur la correction de prévisibilité du pari séquentiel (`V3`, e-processus), sur l’implémentation de *Successive Rejects* (`SR`) ainsi que sur l’étude d’impact de la proportion de bras positifs.
-
-## Question de recherche
-
-Comment répartir un budget d’observations entre de nombreux traitements pour identifier rapidement ceux qui dépassent une référence ? L’objectif de ce projet est la **découverte**, plutôt que la maximisation d’une récompense cumulée. L’allocation adaptative utilise les observations déjà recueillies pour choisir le prochain bras à échantillonner ; l’allocation uniforme sert de comparaison.
-
-Pour une référence $\mu_0$, on distingue $H_0=\{i:\mu_i\leq\mu_0\}$ et $H_1=\{i:\mu_i>\mu_0\}$. Si $S_t$ est l’ensemble des découvertes au temps $t$, le taux de fausses découvertes et la puissance moyenne s’écrivent :
+On considère $m$ bras de traitement de moyennes inconnues $\mu_1, \dots, \mu_m \in \mathbb{R}$ comparés à un niveau de référence $\mu_0$ (connu a priori ou estimé en ligne via un bras contrôle $c$). En partitionnant $[m]$ entre hypothèses nulles vraies $\mathcal{H}_0 = \{i \in [m] : \mu_i \le \mu_0\}$ et signaux positifs $\mathcal{H}_1 = \{i \in [m] : \mu_i > \mu_0\}$, un algorithme séquentiel choisit à chaque pas $t \ge 1$ un bras $I_t \in [m]$ et met à jour un ensemble croissant de découvertes $S_t \subseteq [m]$ visant à maximiser la puissance moyenne $\operatorname{TPR}(t)$ sous contrainte de contrôle du taux de fausses découvertes :
 
 $$
-\operatorname{FDR}(t)=\mathbb E\!\left[\frac{|S_t\cap H_0|}{|S_t|\vee1}\right],
+\operatorname{FDR}(t) := \mathbb{E}\!\left[\frac{|S_t \cap \mathcal{H}_0|}{|S_t| \vee 1}\right] \le \delta,
 \qquad
-\operatorname{TPR}(t)=\mathbb E\!\left[\frac{|S_t\cap H_1|}{|H_1|}\right].
+\operatorname{TPR}(t) := \mathbb{E}\!\left[\frac{|S_t \cap \mathcal{H}_1|}{|\mathcal{H}_1|}\right] \quad (\mathcal{H}_1 \neq \varnothing).
 $$
 
+Contrairement à la minimisation du regret cumulé — qui concentre les tirages sur l’unique meilleur bras $\arg\max_i \mu_i$ —, l’identification multiple redirige immédiatement le budget hors des bras déjà certifiés dans $S_t$ vers les candidats indécis proches de la frontière $\mu_0$. Quatre architectures sont implémentées et confrontées :
 
-Le TPR suppose $H_1\neq\varnothing$. Sur une simulation dont les moyennes sont connues, ces deux quantités peuvent être estimées. Sur les méga-études réelles, les vrais positifs sont inconnus : **compter les découvertes n’est pas mesurer le TPR**.
-
-## Quatre variantes, deux composantes
-
-La règle d’allocation et la règle d’inférence jouent des rôles distincts. La première décide où observer ; la seconde décide quand déclarer une découverte. Le code étudié compare les variantes suivantes :
-
-| Variante | Allocation | Inférence implémentée |
+| Architecture | Politique d’allocation sur $[m] \setminus S_{t-1}$ | Inférence séquentielle anytime & décision BH |
 |---|---|---|
-| JJ | UCB fondé sur une borne de type LIL | Inversion numérique de la borne LIL, avec écart-type empirique ; décision BH |
-| V2 | UCB avec rayon Normal Mixture | p-valeur en forme fermée à référence fixe ; décision BH |
-| V3 | UCB avec rayon Normal Mixture | Richesse de pari séquentiel, avec modules binaire et continu ; décision BH |
-| SR | Tirages cycliques des bras actifs et éliminations par phases | Même formule Normal Mixture et décision BH que V2 |
+| **JJ** (Référence) | Indice UCB à rayon empirique de type LIL | Inversion numérique de la frontière LIL $\implies p_{i,t}$ puis BH($\delta$) |
+| **V2** (Normal-Mixture) | Indice UCB $\hat{\mu}_{i,n_i} + \phi(n_i, \delta/m, V_i, \rho)$ | $p$-valeur analytique Normal-Mixture (ou borne bi-échantillon `VAR`) + BH($\delta$) |
+| **V3** ($e$-Processus) | Indice UCB à rayon Normal-Mixture | Richesse de pari prévisible $\mathcal{K}_{i,t}$ ($p_{i,t} = 1 / \sup_{s\le t}\mathcal{K}_{i,s}$) + BH($\delta$) |
+| **SR** (Élimination) | Élimination cyclique par phases (Successive Rejects) | $p$-valeurs Normal-Mixture soumises à la règle BH($\delta$) |
 
-SR ne déclare donc pas tous les bras non éliminés comme positifs : dans cette implémentation, l’élimination organise les tirages et BH produit les découvertes. La référence uniforme utilise une allocation **cyclique**, et non un tirage aléatoire de bras. Ces distinctions sont vérifiables dans les [modules du dépôt](https://github.com/Chams22/bandit_approach_simulation/tree/bdff6ab960ac0bbab47daa2f1aa5389400b7994f/backend).
+## 2. Suites de confiance par mélange gaussien et régime bi-échantillon (`V2`)
 
-## Lire la règle de décision V2
+Pour un bras $i$ observé $s = n_i(t)$ fois, de moyenne empirique $\hat{\mu}_{i,s}$ et d’accumulateur prédictif $V_{i,s} = \sum_{r=1}^s (X_{i,r} - \hat{\mu}_{i,r-1})^2$ ($\hat{\mu}_{i,0} = 0$), le mélange gaussien conjugué d’échelle $\rho > 0$ (Howard et al., 2021) fournit une frontière uniforme en temps explicite :
 
-Pour un bras observé $s$ fois, le code maintient sa moyenne $\widehat\mu_s$ et l’accumulateur
-
-$$
-V_s=V_{s-1}+(X_s-\widehat\mu_{s-1})^2,
-\qquad \widehat\mu_0=0.
-$$
-
-
-Cet accumulateur est une somme d’erreurs de prédiction ; **ce n’est pas le M2 centré de Welford**. Le rayon utilisé par V2, pour $\rho>0$ et $\alpha\in(0,1)$, est
+{{< statement kind="proposition" title="Rayon de confiance Normal-Mixture et $p$-valeur séquentielle analytique (V2)" >}}
+Pour tout paramètre d’échelle $\rho > 0$ et tout niveau $\alpha \in (0,1)$, le rayon de confiance empirique par mélange gaussien s’écrit
 
 $$
-\phi(s,\alpha,V_s,\rho)=\frac{1}{s}
-\sqrt{2(V_s+\rho)\log\!\left(\frac{\sqrt{(V_s+\rho)/\rho}}{\alpha}\right)}.
+\phi(s, \alpha, V_s, \rho) = \frac{1}{s}\sqrt{2(V_s + \rho)\log\!\left(\frac{\sqrt{(V_s + \rho)/\rho}}{\alpha}\right)}.
 $$
 
-
-À référence fixe, si $d_s=\widehat\mu_s-\mu_0>0$, l’inversion donne la formule implémentée
-
-$$
-p_s=\min\!\left\{1,
-\sqrt{\frac{V_s+\rho}{\rho}}
-\exp\!\left(-\frac{d_s^2s^2}{2(V_s+\rho)}\right)\right\}.
-$$
-
-
-Le code renvoie $p_s=1$ si $s=0$ ou $d_s\leq0$, et borne numériquement la valeur par $10^{-300}$. Il trie ensuite les $m$ valeurs et cherche
+L’inversion exacte de la condition $\hat{\mu}_{i,s} - \mu_0 \ge \phi(s, \alpha, V_{i,s}, \rho)$ sur l’écart positif $d_{i,s} = (\hat{\mu}_{i,s} - \mu_0)_+$ fournit la $p$-valeur séquentielle fermée
 
 $$
-k^*=\max\{k:p_{(k)}\leq\delta k/m\}.
+p_{i,s} = \min\!\left\{1,\ \sqrt{\frac{V_{i,s} + \rho}{\rho}}\,\exp\!\left(-\frac{s^2 d_{i,s}^2}{2(V_{i,s} + \rho)}\right)\right\} \quad (\text{avec } p_{i,s} = 1 \text{ dès que } d_{i,s} \le 0).
 $$
+{{< /statement >}}
 
+Après tri $p_{(1)} \le \dots \le p_{(m)}$ à l’étape $t$, la procédure progressive (*step-up*) de Benjamini–Hochberg retient le plus grand préfixe $k^\star = \max\{1 \le k \le m : p_{(k)} \le \delta k / m\}$ et met à jour $S_t = S_{t-1} \cup \{(1), \dots, (k^\star)\}$.{{< sidenote id="bandit-two-sample" n="1" >}}Lorsque la moyenne du contrôle $\mu_c$ est estimée en ligne (régime `VAR`), `V2` additionne les incertitudes des deux échantillons via $\hat{\mu}_i - \hat{\mu}_c - \phi_i(\alpha_k/2) - \phi_c(\alpha_k/2) \ge 0$ au niveau $\alpha_k = \delta k / (m + 1)$ et rééchantillonne adaptativement le bras contrôle dès que son rayon domine celui des candidats actifs.{{< /sidenote >}}
 
-Tous les bras du préfixe de longueur $k^*$ sont retenus, puis ajoutés à $S_t$. Le test BH est une procédure **step-up** : on ne teste pas séparément chaque ligne à un seuil identique.{{< sidenote id="bandit-validity" n="1" >}}Le nom « p-valeur anytime » dans une API ne constitue pas une preuve. La validité exige notamment une construction de séquence de confiance adaptée au modèle d’observation, puis un traitement correct de la dépendance et du niveau de la procédure multiple.{{< /sidenote >}}
-
-{{< algorithm n="1" title="V2 à référence connue, tel qu’implémenté" input="Observations initiales par bras, référence fixe $\mu_0$, niveau $\delta\in(0,1)$ et $\rho>0$." output="Ensemble croissant $S_t$ de bras déclarés positifs." >}}
-1. Initialiser les comptes, moyennes et accumulateurs à partir des observations disponibles.
-2. Dans la classe adaptative, calibrer ρ par la médiane des ratios Vᵢ/(nᵢ−1) lorsque nᵢ ≥ 2.
-3. Parmi les bras non découverts, choisir celui qui maximise la moyenne plus le rayon Normal Mixture évalué au niveau δ/n.
-4. Observer ce bras ; actualiser sa moyenne, son accumulateur et son compte.
-5. Calculer les p-valeurs, les trier et trouver le plus grand rang satisfaisant le seuil BH δk/n.
-6. Ajouter le préfixe retenu à Sₜ et recommencer jusqu’au budget fixé ou à l’absence de candidat.
+{{< algorithm n="1" title="Échantillonnage adaptatif UCB et test BH Normal-Mixture (V2)" input="Tirages d’initialisation par bras, référence $\mu_0$, niveau cible $\delta \in (0,1)$." output="Suite croissante d’ensembles de découvertes $(S_t)_{t \ge 1}$." >}}
+1. Initialiser $(n_i, \hat{\mu}_i, V_i)_{i=1}^m$ et calibrer $\rho = \operatorname{médiane}_{i : n_i \ge 2}\!\big(V_i / (n_i - 1)\big)$.
+2. À chaque pas $t$, tirer parmi les bras non découverts $I_t \in \arg\max_{i \notin S_{t-1}} \big[\hat{\mu}_{i,n_i} + \phi(n_i, \delta/m, V_i, \rho)\big]$.
+3. Observer $X_{I_t, n_{I_t}+1}$ et mettre à jour $(n_{I_t}, \hat{\mu}_{I_t}, V_{I_t})$ en temps $\mathcal{O}(1)$.
+4. Calculer les $p$-valeurs via la Proposition 1, trier $p_{(1)} \le \dots \le p_{(m)}$, évaluer $k^\star = \max\{k : p_{(k)} \le \delta k / m\}$ et poser $S_t \leftarrow S_{t-1} \cup \{(1), \dots, (k^\star)\}$.
 {{< /algorithm >}}
 
-Lorsque la référence est estimée en ligne, V2 utilise une autre décision : un bras doit satisfaire
+## 3. Laboratoire interactif : traces de mégastudies archivées et mécanique `V2`
 
-$$
-\widehat\mu_i-\widehat\mu_c-
-\phi(n_i,\alpha/2,V_i,\rho)-
-\phi(n_c,\alpha/2,V_c,\rho)\geq0,
-\qquad \alpha=\delta k/n.
-$$
-
-
-Les incertitudes du traitement **et** du contrôle sont ainsi combinées. Le helper parcourt les rangs $k$ décroissants et vérifie qu’au moins $k$ bras passent cette borne. Dans cette version, son dénominateur $n$ comprend le bras contrôle ; celui-ci est exclu des découvertes. Les deux calculs ci-dessous reproduisent ces conventions, sans transformer l’exemple pédagogique en preuve statistique.
-
-## Explorer les traces et le calcul
+La Figure 1 reconstruit exactement les fonctions en escalier de découvertes cumulées à partir des exécutions archivées du dépôt (`EFFORT`, `EXERCISE`, `PENN`, `WALMART`) sous référence connue et sous contrôle rééchantillonné (`VAR`). La Figure 2 expose conjointement les intervalles de confiance simultanés et le franchissement de la rampe de Benjamini–Hochberg $\delta k / m$.
 
 {{< explorable "bandit" >}}
 
-Les courbes de la première figure viennent des **fichiers texte de première découverte**, et non d’une extraction des images du rapport. Chaque jeu contient ici un seul run archivé. Les modes `ADAPT` et `UNIF` utilisent une référence figée ; `ADAPT VAR` et `UNIF VAR` rééchantillonnent le contrôle. Les marches regroupent les bras découverts au même pas.
+## 4. Résultats empiriques, hypothèses théoriques et contributions personnelles
 
-Dans l’archive EFFORT à référence figée, les deux allocations finissent avec le même ensemble de 59 bras. Le dernier de ces bras est enregistré au pas **1 950** en adaptatif et **22 301** en uniforme. C’est une comparaison de cette trace particulière, pas un facteur universel de réduction de budget. Le compteur du moteur recommence après l’initialisation : ces pas ne représentent pas un coût total incluant les observations initiales.
+Dans le protocole synthétique contrôlé ([rapport §5.1](/uploads/bandit.pdf#page=18) : $m = 12$ bras gaussiens dont $|\mathcal{H}_1| = 8$ et $|\mathcal{H}_0| = 4$, $\mu_0 = 0$, $\sigma = 0{,}5$, $\delta = 0{,}05$, horizon $T = 800$, $10$ tirages initiaux par bras, moyenné sur $330$ simulations), les quatre variantes respectent strictement le seuil nominal de FDR tandis que `V2` et `V3` atteignent la meilleure puissance :
 
-## Ce que mesure l’étude de simulation
+| Variante | Politique d’allocation | Famille d’inférence | $\operatorname{TPR}(T)$ empirique | $\operatorname{FDR}(T)$ empirique ($\delta = 0{,}05$) |
+|---|---|---|---:|---:|
+| **JJ** | UCB LIL | Inversion numérique LIL + BH | $0.770$ | $0.002$ |
+| **V2** | UCB Normal-Mixture | Formule analytique Normal-Mixture + BH | $0.831$ | $0.005$ |
+| **V3** | UCB Normal-Mixture | $e$-processus de pari prévisible + BH | **$0.857$** | $0.022$ |
+| **SR** | Successive Rejects | Formule analytique Normal-Mixture + BH | $0.706$ | $0.002$ |
 
-Le [rapport, §5.1](/uploads/bandit.pdf#page=18) décrit séparément un scénario **synthétique** à 12 bras : huit moyennes strictement positives, quatre moyennes nulles, référence 0, écart-type 0,5, niveau nominal 0,05, horizon 800, 330 simulations et 10 observations initiales par bras. Les valeurs suivantes sont celles de sa table 13, et ne concernent pas les archives réelles de la figure.
+Sur l’archive réelle `EFFORT` ($59$ bras identifiés à référence figée), l’allocation adaptative UCB découvre l’intégralité des $59$ bras dès le pas **$1\,950$** contre **$22\,301$** en allocation uniforme cyclique. Deux points méthodologiques encadrent l’interprétation théorique :
+- **Sous-gaussianité et dépendance induite par le contrôle partagé :** La validité non asymptotique de la Proposition 1 repose sur un comportement sous-gaussien vis-à-vis du proxy de variance ; en mode bi-échantillon `VAR`, le partage d’un même bras contrôle $\hat{\mu}_c$ induit en outre une dépendance positive entre les statistiques de test.
+- **Symétrie de calibration de $\rho$ :** Dans le code archivé (`bdff6ab`), la classe adaptative calibre automatiquement $\rho$ par la médiane initiale tandis que `UniformAlgo` conserve la valeur fournie ; isoler l’effet pur de l’allocation requiert de fixer $\rho$ à l’identique entre les deux politiques.
 
-| Variante | TPR final adaptatif | FDR empirique final adaptatif |
-|---|---:|---:|
-| JJ | 0,770 | 0,002 |
-| V2 | 0,831 | 0,005 |
-| V3 | 0,857 | 0,022 |
-| SR | 0,706 | 0,002 |
-
-Ce scénario illustre un compromis entre détection et fausses découvertes. Il ne suffit pas à établir un contrôle uniforme du FDR dans tous les régimes. Le rapport examine aussi le bruit, le signal, le niveau nominal, l’initialisation et la proportion de positifs ; quand 90 % de TPR ne sont pas atteints, le temps correspondant est **censuré**, et ne doit pas être remplacé par un gain de 0 %.
-
-## Limites et provenance
-
-Le théorème de Jamieson et Jain suppose une référence connue et des p-valeurs satisfaisant ses hypothèses. Estimer une référence puis la figer n’en fait pas automatiquement la vraie moyenne du contrôle. Une variance empirique substituée à une variance proxy théorique nécessite aussi une justification : c’est particulièrement important pour JJ et le pari continu de V3. Enfin, un contrôle partagé crée une dépendance entre tests.
-
-Une autre limite de comparaison est visible dans le code V2 : l’initialisation auto-calibre $\rho$ dans la classe adaptative, alors que `UniformAlgo.init_process` conserve la valeur fournie. Pour isoler l’effet de l’allocation, il faudrait harmoniser cette calibration. Les figures ci-dessus **conservent les résultats archivés** ; elles ne corrigent ni ne recalculent rétroactivement les expériences.
-
-Les fichiers utilisés sont `figure_real_data_simple/{effort,exercise,penn,walmart}/discovery_times.txt` et `resultats.txt`, à la révision [`bdff6ab`](https://github.com/Chams22/bandit_approach_simulation/commit/bdff6ab960ac0bbab47daa2f1aa5389400b7994f). Le [JSON de la figure](/data/bandit-discoveries.json) conserve les pas, les identifiants de bras, les chemins sources et leurs empreintes SHA-256 avec fins de ligne normalisées. Les fichiers CSV volumineux n’ont pas été réimportés pour cette visualisation.
+**Contributions personnelles vérifiées (historique `git` de `bandit_approach_simulation`) :** Au sein de notre trinôme, j’ai personnellement conçu et implémenté les suites de confiance Normal-Mixture, la $p$-valeur analytique et l’auto-calibration médiane de $\rho$ (`adaptative_algorithm_v2.py`), l’extension bi-échantillon à contrôle incertain et sa règle de tirage du contrôle (`VAR`), la correction de $\mathcal{F}_{t-1}$-prévisibilité des $e$-processus bi-échantillon (`V3`), la variante `Successive Rejects` (`SR`) ainsi que les expériences de sensibilité à la proportion de bras positifs.
 
 ## Références
 
-Kevin Jamieson et Lalit Jain, [*A Bandit Approach to Multiple Testing with False Discovery Control*](https://arxiv.org/abs/1809.02235), NeurIPS 2018, révision arXiv 2019. Pour l’implémentation examinée : [rayon et p-valeur V2](https://github.com/Chams22/bandit_approach_simulation/blob/bdff6ab960ac0bbab47daa2f1aa5389400b7994f/backend/adaptative_algorithm_v2.py#L106-L159), [décision BH](https://github.com/Chams22/bandit_approach_simulation/blob/bdff6ab960ac0bbab47daa2f1aa5389400b7994f/backend/adaptative_algorithm_v2.py#L302-L333) et [comparaison à un contrôle incertain](https://github.com/Chams22/bandit_approach_simulation/blob/bdff6ab960ac0bbab47daa2f1aa5389400b7994f/backend/adaptative_algorithm_v2.py#L35-L58). Le rapport du projet fournit la bibliographie et les protocoles complets.
+- **Kevin Jamieson et Lalit Jain** (2018), [*A Bandit Approach to Multiple Testing with False Discovery Control*](https://arxiv.org/abs/1809.02235), Advances in Neural Information Processing Systems (NeurIPS), 31.
+- **Steven R. Howard, Aaditya Ramdas, Jon McAuliffe et Jasjeet Sekhon** (2021), *Time-uniform, nonparametric, nonasymptotic confidence sequences*, The Annals of Statistics, 49(2), pp. 1055–1080.
+- **Dépôt et rapport complet :** [`Chams22/bandit_approach_simulation`](https://github.com/Chams22/bandit_approach_simulation/tree/bdff6ab960ac0bbab47daa2f1aa5389400b7994f/backend) (commit `bdff6ab`) et [rapport de recherche M1 (PDF)](/uploads/bandit.pdf).

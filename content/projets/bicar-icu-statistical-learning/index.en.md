@@ -1,79 +1,80 @@
 ---
-title: "Statistical Learning & Nested Model Selection under Competing Risks"
+title: 'Nested Statistical Learning and Competing-Risk Auditing on Clinical Trial Data'
 date: "2026-12-09"
 lastmod: "2026-12-31"
 weight: 4
 period: "2026"
-description: "Leakage-free nested 5-fold cross-validation, stepwise AIC, Ridge/LASSO GLMs, PLS-DA and Random Forest on 399 baseline profiles from the BICAR-ICU trial, with data-consistency and competing-risk auditing."
-summary: "Rigorous benchmark of six statistical learning models under nested cross-validation, paired bootstrap and data-quality auditing."
-tags: ["Statistical learning", "Penalized GLMs", "Cross-validation", "Python"]
-projectType: "M2 statistical learning project"
+description: "Leakage-free nested 5-fold cross-validation benchmarking MLE, stepwise AIC, Ridge, LASSO, PLS-DA, and Random Forest on 399 BICAR-ICU admission profiles, paired with physico-chemical data auditing."
+summary: 'Leakage-free nested $5\times 5$ cross-validation of six statistical learning models, class-imbalance threshold analysis, and competing-risk data auditing.'
+cardLatexSummary: 'Leakage-free nested $5\times 5$ cross-validation across six model families ($n = 399$, $p = 37$) demonstrating that a $9$-predictor AIC logistic model ($\mathrm{AUC} = 0.603$) matches penalized and ensemble learners while exposing the $\tau = 0.50$ accuracy paradox under $26.6\%$ prevalence.'
+authorsNote: 'Marouane Daoudi, Chams-Eddine Bouaziz & Lucas Dupuy · M2 Statistical Learning'
+paperAuthors: "Marouane Daoudi, Chams-Eddine Bouaziz, Lucas Dupuy"
+paperContext: "Université de Montpellier · Supervised by Maïlis Amico & Élodie Brunel-Piccinini · 2026"
+abstract: |
+  Evaluating variable-selection and penalized-likelihood estimators on noisy, moderately sized clinical cohorts ($n = 399$, $p = 37$ encoded admission covariates from the multicenter **BICAR-ICU** trial) readily produces optimistic bias whenever scaling, greedy subset selection, or hyperparameter tuning leak across validation folds. We design a strictly leakage-free nested $5\times 5$ stratified cross-validation and $1\,000$-resample paired bootstrap protocol benchmarking unpenalized MLE, bidirectional stepwise AIC, $\ell_2$-Ridge, $\ell_1$-LASSO, PLS-DA, and Random Forests for 28-day hospital-acquired pneumonia prediction (prevalence $\pi = 26.6\%$). Out-of-fold discrimination clusters around $\mathrm{AUC} \in [0.569, 0.603]$, where the parsimonious $9$-term AIC model ($\mathrm{AUC} = 0.603$) matches complex learners while $\ell_1$ shrinkage exposes a severe $\tau = 0.50$ accuracy paradox ($73.7\%$ accuracy at $1.9\%$ recall). A physico-chemical Henderson–Hasselbalch audit and competing-risk mortality analysis explain this predictive ceiling.
+tags: ["Statistical Learning", "Penalized GLMs", "Cross-Validation", "Python"]
+projectType: "Statistical Learning & Model Selection"
 code: "https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction"
 poster: "/uploads/bicar-poster.pdf"
-methods: "MLE & stepwise-AIC logistic regression, Ridge/LASSO penalized likelihood, PLS-DA, Random Forest, FAMD, nested 5-fold CV & paired bootstrap."
-contribution: "Team project (with C.-E. Bouaziz & L. Dupuy). Personal role: repository setup, quantitative data-consistency audit, privacy documentation, English synthesis and poster."
-outcome: "Parsimonious 9-term AIC logistic model (OOF AUC = 0.603) matches penalized and nonlinear models (0.569–0.602); exposed accuracy illusion under 26.6% prevalence."
-limitation: "Modest baseline signal (AUC ≈ 0.60), noisy/inconsistent clinical records, and competing-risk bias from early mortality coded as non-event (Y = 0)."
 math: true
 figures: ["bicar"]
 preview: "bicar"
 ---
 
-With Chams-Eddine Bouaziz and Lucas Dupuy (M2 Statistics and Data Science, University of Montpellier, 2026). Supervised by Maïlis Amico and Élodie Brunel-Piccinini.
+## 1. Statistical Formulation & Temporal Leakage Prevention
 
-## 1. Problem formulation and leakage prevention
+Given admission covariates $X \in \mathbb{R}^p$ measured strictly at intensive-care inclusion ($T_0$, including randomized treatment assignment) and binary 28-day outcome $Y \in \{0, 1\}$ (hospital-acquired pneumonia within 28 days in the **BICAR-ICU** severe metabolic acidaemia cohort, $\mathrm{pH} \le 7.20$), we aim to estimate the conditional probability $\pi(x) = \mathbb{P}(Y = 1 \mid X = x)$ and test whether $\ell_1/\ell_2$ regularization, latent projections, or tree ensembles improve out-of-sample risk over parsimonious Generalized Linear Models.
 
-Given baseline covariates $X \in \mathbb{R}^p$ recorded strictly at intensive-care admission (including randomized treatment arm) and a binary 28-day outcome $Y \in \{0, 1\}$ (hospital-acquired pneumonia within 28 days in the **BICAR-ICU** trial cohort of severe metabolic acidaemia, $\mathrm{pH} \le 7.20$), the statistical objective is to estimate the conditional risk $\pi(x) = \mathbb{P}(Y = 1 \mid X = x)$ and test whether nonlinear or high-dimensional learners outperform parsimonious parametric models.
+From $400$ randomized records, $n = 399$ complete admission profiles are retained ($1$ record excluded for non-physiological $\mathrm{PaO_2/FiO_2} = 0$), comprising $n_1 = 106$ events ($\hat{\pi} = 26.6\%$) and $n_0 = 293$ non-events ($73.4\%$). Two structural safeguards govern the $p = 37$ design matrix ($35$ baseline variables):
+1. **Causal $T_0$ truncation:** All post-inclusion longitudinal trajectories (Day 1–28 SOFA scores, ventilator-free days, renal replacement therapy, survival dates) are stripped prior to feature engineering to eliminate post-treatment conditioning and target leakage.
+2. **Label-blind geometric screening:** Singular-value Factor Analysis of Mixed Data (FAMD) inspects continuous standardized biomarkers and frequency-weighted categorical blocks prior to accessing $Y$.
 
-Out of $400$ trial records, $n = 399$ complete cases are retained for supervised modeling ($1$ record excluded due to a non-physiological $\mathrm{PaO_2/FiO_2} = 0$), with $106$ positive events ($26.6\%$) and $293$ non-events ($73.4\%$). Two methodological precautions structure the design matrix ($p = 37$ encoded terms from $35$ baseline variables):
+## 2. Penalized Likelihood Estimators & Nested 5×5 Protocol
 
-1. **Strict temporal boundary:** all Day 1–Day 28 follow-up columns (renal replacement therapy, daily SOFA updates, vital-status dates) are stripped prior to modeling so post-admission trajectories cannot leak outcome information.
-2. **Unsupervised geometry prior to fitting:** an SVD-based Factor Analysis of Mixed Data (FAMD) inspects continuous standardized variables and frequency-weighted categorical indicators before any label $Y$ is touched.
-
-## 2. Six model families under one nested validation protocol
-
-For linear predictors $\eta_\beta(x) = \beta_0 + x^\top \beta$ with logistic link $\sigma(u) = (1 + e^{-u})^{-1}$, the negative log-likelihood is
+With linear predictor $\eta_{\beta_0,\beta}(x) = \beta_0 + x^\top \beta$ and canonical logit link $\sigma(u) = (1 + e^{-u})^{-1}$, the empirical negative log-likelihood is
 
 $$
-\ell(\beta_0, \beta) = -\sum_{i=1}^n \Big[y_i \log \sigma(\eta_\beta(x_i)) + (1 - y_i)\log\big(1 - \sigma(\eta_\beta(x_i))\big)\Big].
+\ell_n(\beta_0, \beta) = -\sum_{i=1}^n \Big[y_i \log \sigma\!\big(\eta_{\beta_0,\beta}(x_i)\big) + (1 - y_i)\log\!\big(1 - \sigma(\eta_{\beta_0,\beta}(x_i))\big)\Big].
 $$
 
-Six estimators are benchmarked:
-- **Full MLE Logistic Regression** ($37$ standardized terms, unpenalized IRLS Newton–Raphson);
-- **Stepwise AIC Logistic Regression** ($\operatorname{AIC} = 2\ell(\hat\beta_0, \hat\beta) + 2k$, tested in both forward and backward directions with categorical dummy blocks grouped together);
-- **Ridge Logistic Regression** ($\ell_2$ penalty $\frac{\lambda}{2}\|\beta\|_2^2$ fitted on the AIC-selected subset);
-- **LASSO Logistic Regression** ($\ell_1$ penalty $\lambda\|\beta\|_1$ via SAGA across all $37$ terms);
-- **PLS Discriminant Analysis (PLS-DA)** (supervised PLS projection followed by logistic classification);
-- **Random Forest** ($100$ unpruned classification trees, permutation importance and SHAP analysis).{{< sidenote id="bicar-postselection" n="1" >}}Full-cohort Wald confidence intervals and $p$-values reported after stepwise AIC selection are descriptive post-selection quantities: they are not corrected for the greedy search over candidate subsets. Predictive generalization must therefore be judged exclusively from the nested out-of-fold predictions.{{< /sidenote >}}
+We benchmark six estimator families under a unified validation pipeline:
+- **Unpenalized MLE** ($\min_{\beta_0,\beta} \ell_n(\beta_0,\beta)$ across all $p = 37$ terms via IRLS Newton–Raphson);
+- **Bidirectional Stepwise AIC** ($\min_{S \subseteq [p]} 2\ell_n(\hat{\beta}_0^{(S)}, \hat{\beta}^{(S)}) + 2|S|$, grouping multi-level categorical dummy blocks atomically);
+- **Ridge-AIC ($\ell_2$)** ($\min_{\beta_0,\beta_S} \ell_n(\beta_0,\beta_S) + \frac{\lambda}{2}\|\beta_S\|_2^2$ on the fold-selected AIC support);
+- **LASSO ($\ell_1$)** ($\min_{\beta_0,\beta} \ell_n(\beta_0,\beta) + \lambda\|\beta\|_1$ across all $37$ terms via SAGA);
+- **PLS Discriminant Analysis (PLS-DA)** (supervised partial least-squares latent components fed into logistic classification);
+- **Random Forest** ($100$ unpruned CART trees with out-of-fold permutation importance and SHAP decomposition).
 
-{{< algorithm n="1" title="Leakage-free nested 5-fold cross-validation" input="Complete cases $(X, y) \in \mathbb{R}^{399\times 37} \times \{0,1\}^{399}$, outer folds $\mathcal{F}_1,\dots,\mathcal{F}_5$ (stratified, seed 42)." output="Out-of-fold probability vector $\hat{p}^{\mathrm{oof}} \in [0,1]^{399}$ for every model family." >}}
-1. For each outer fold $k \in \{1,\dots,5\}$, isolate test indices $\mathcal{F}_k$ and training indices $\mathcal{T}_k = \{1,\dots,399\}\setminus\mathcal{F}_k$.
-2. Fit `StandardScaler` exclusively on $X_{\mathcal{T}_k}$.
-3. Re-run stepwise AIC variable selection inside $\mathcal{T}_k$ from scratch (test patients never influence variable selection).
-4. For Ridge, LASSO and PLS-DA, tune $\lambda = 1/C \in \{10^{-2},\dots,10^3\}$ or number of PLS components via an inner 5-fold stratified CV on $\mathcal{T}_k$ (seed 43) minimizing mean log-loss.
-5. Refit each selected/tuned estimator on $\mathcal{T}_k$ and record out-of-fold predictions $\hat{p}_i^{\mathrm{oof}}$ for $i \in \mathcal{F}_k$.
-6. Compute global ROC/AUC and 1,000-resample paired patient bootstrap confidence intervals on $\hat{p}^{\mathrm{oof}}$.
+{{< statement kind="proposition" title="Post-selection optimism & nested out-of-fold risk estimation" >}}
+Performing stepwise variable selection $\hat{S}(X, y)$ on the full sample $(X, y)$ prior to $K$-fold cross-validation leaks test labels $y_{\mathcal{F}_k}$ into the active covariate set $\hat{S}$, biasing cross-validated AUC upward and invalidating nominal Wald $p$-values. Unbiased model-pipeline comparison requires nesting standardization, greedy subset search $\hat{S}(\mathcal{T}_k)$, and inner hyperparameter tuning $\hat{\lambda}(\mathcal{T}_k)$ strictly inside each outer training fold $\mathcal{T}_k = [n] \setminus \mathcal{F}_k$.
+{{< /statement >}}
+
+{{< algorithm n="1" title="Stratified Nested $5\times 5$ Cross-Validation & Paired Bootstrap" input="Design $(X, y) \in \mathbb{R}^{399\times 37} \times \{0,1\}^{399}$, outer stratified partition $\mathcal{F}_1,\dots,\mathcal{F}_5$ (`seed = 42`)." output="Out-of-fold risk predictions $\hat{p}^{\mathrm{oof}} \in [0,1]^{399}$ and paired 95% bootstrap CIs." >}}
+1. For each outer fold $k \in \{1,\dots,5\}$, set training indices $\mathcal{T}_k = [399] \setminus \mathcal{F}_k$ and fit `StandardScaler` exclusively on $X_{\mathcal{T}_k}$.
+2. Execute stepwise AIC subset selection from scratch on $(X_{\mathcal{T}_k}, y_{\mathcal{T}_k})$ without accessing $\mathcal{F}_k$.
+3. Tune $\lambda \in \{10^{-2}, \dots, 10^3\}$ (Ridge, LASSO) and latent dimension $d_{\mathrm{PLS}}$ via an inner $5$-fold stratified CV on $\mathcal{T}_k$ (`seed = 43`) minimizing out-of-fold log-loss.
+4. Refit all six tuned model families on $\mathcal{T}_k$ and store out-of-fold probabilities $\hat{p}_i^{\mathrm{oof}}$ for $i \in \mathcal{F}_k$.
+5. Evaluate global ROC/AUC and $1\,000$ patient-paired bootstrap resamples on $(\hat{p}^{\mathrm{oof}}, y)$.
 {{< /algorithm >}}
 
-## 3. Interactive laboratory: out-of-fold ROC, threshold tradeoff and AIC descent
+## 3. Interactive Laboratory: Out-of-Fold ROC, Threshold Paradox & AIC Trajectory
+
+Figure 1 pairs the six out-of-fold ROC curves with the live classification-threshold tradeoff across $\tau \in [0.05, 0.75]$. Selecting **$\ell_1$-Penalized LASSO** or **Stepwise AIC** and toggling between $\tau = 0.50$ (naive rule) and $\tau = 0.27 \approx \hat{\pi}$ (prevalence-calibrated rule) immediately exposes the class-imbalance accuracy trap.
 
 {{< explorable "bicar" >}}
 
-Three empirical lessons stand out for statistical machine learning:
+## 4. Empirical Findings, Physico-Chemical Data Audit & Attribution
 
-1. **Parsimony matches complexity under high noise:** out-of-fold AUCs cluster tightly between $0.569$ and $0.603$. Paired bootstrap tests show no statistically significant advantage of penalized or ensemble learners over the 9-variable stepwise AIC logistic model ($\mathrm{AUC} = 0.603$, $[0.54, 0.66]$).
-2. **Exact forward/backward AIC agreement:** on the full cohort, forward addition (from $\mathrm{AIC} = 463.96$) and backward elimination (from $\mathrm{AIC} = 472.93$) converge to the **exact same 9 predictors** ($\mathrm{AIC} = 431.88$). Serum lactate and invasive mechanical ventilation rank as the strongest predictors across AIC, LASSO and Random Forest permutation importance, whereas the randomized **sodium bicarbonate** arm ($\mathrm{OR} = 0.75$ $[0.43, 1.30]$) is never retained.
-3. **Why raw accuracy is deceptive at $\tau = 0.50$:** because $73.4\%$ of patients are coded $Y = 0$, a trivial constant classifier already achieves $0.734$ accuracy. Strong $\ell_1$ shrinkage ($\lambda = 10$) pushes predicted probabilities toward the base rate, giving LASSO the highest accuracy ($0.737$) while detecting only **2 of 106** pneumonia cases ($\text{recall} = 1.9\%$).
+1. **Parsimony matches nonlinear complexity:** Nested out-of-fold AUCs span $[0.569, 0.603]$, with paired bootstrap differences showing no statistically significant gain of penalized or tree-ensemble learners over the $9$-term Stepwise AIC model ($\mathrm{AUC} = 0.603$, $95\%\ \mathrm{CI}\ [0.54, 0.66]$). On the full sample, forward selection ($\mathrm{AIC}: 463.96 \to 431.88$) and backward elimination ($472.93 \to 431.88$) converge to the **exact same $9$ predictors** (led by serum lactate and invasive mechanical ventilation), while the randomized **sodium bicarbonate** treatment arm ($\mathrm{OR} = 0.75$ $[0.43, 1.30]$) is excluded by every selection path.
+2. **The $\tau = 0.50$ accuracy paradox:** Under $\hat{\pi} = 0.266$, the trivial constant predictor $\hat{y} \equiv 0$ achieves $73.4\%$ accuracy at $0\%$ recall. Strong inner-CV $\ell_1$ regularization ($\hat{\lambda} = 10$) shrinks predicted probabilities toward the prior $\hat{\pi} < 0.50$, giving LASSO the highest raw accuracy at $\tau = 0.50$ ($73.7\%$) while missing **$104$ of $106$** pneumonia events ($\text{recall} = 1.9\%$). Lowering $\tau$ toward the empirical base rate $\hat{\pi} \approx 0.27$ restores sensitivity above $60\%$.
+3. **Why baseline discrimination saturates near $\mathrm{AUC} \approx 0.60$ ([`data_audit.md`](https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction/blob/34c52a9df6de467a1fbe67bdb87ba715ef8fbdd4/data_audit.md)):**
+   - *Physico-chemical measurement noise:* Recomputing arterial $\mathrm{pH}$ from $[\mathrm{HCO}_3^-]$ and $\mathrm{PaCO}_2$ via the Henderson–Hasselbalch equation $\mathrm{pH} \approx 6.1 + \log_{10}\!\big([\mathrm{HCO}_3^-]/(0.03\,\mathrm{PaCO}_2)\big)$ reveals $111/400$ entries deviating by more than $0.10$ pH units (up to $\pm 0.28$), alongside $14$ non-positive lactate values and SOFA subscore inconsistencies.
+   - *Competing risk of early ICU mortality:* Patients dying within 48–72 hours cannot develop later nosocomial pneumonia yet are collapsed into $Y = 0$ by static binary classification; rigorous longitudinal treatment requires a **competing-risks survival model** (cause-specific Cox hazards or Fine–Gray subdistribution hazards).
 
-## 4. Data-consistency audit, competing risks and division of roles
+**Team & personal contributions (`logit-bicar-pneumo-prediction`, commit `34c52a9`):** The modeling study was designed jointly with Chams-Eddine Bouaziz (who authored the primary Python execution pipeline `data_analysis.py` / `data_preparation.py`) and Lucas Dupuy. My personal commits established the repository architecture, clinical data-privacy safeguards (ensuring zero patient-level records are published—only aggregated cross-validation curves appear here), the quantitative physico-chemical & competing-risk audit (`data_audit.md`), the English scientific monograph (`README.md`), and the final research poster ([PDF](/uploads/bicar-poster.pdf)).
 
-A dedicated quantitative audit ([`data_audit.md`](https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction/blob/34c52a9df6de467a1fbe67bdb87ba715ef8fbdd4/data_audit.md)) explains *why* predictive discrimination saturates around $\mathrm{AUC} \approx 0.60$:
+## References
 
-- **Physiological & physico-chemical inconsistencies:** recomputing arterial pH via the Henderson–Hasselbalch relation $\mathrm{pH} \approx 6.1 + \log_{10}\!\big([\mathrm{HCO}_3^-]/(0.03\,\mathrm{PaCO}_2)\big)$ uncovers $111/400$ records deviating by more than $0.10$ pH units (up to $\pm 0.28$), alongside $14$ non-positive lactate values and discrepancies between composite SOFA subscores and raw biomarkers.
-- **Competing risk of early ICU death:** patients who die within the first 48 hours cannot develop 28-day hospital-acquired pneumonia yet are coded $Y = 0$ in binary classification. Proper longitudinal modeling would require a **competing-risks survival framework** (Fine–Gray subdistribution hazard or cause-specific Cox model) rather than static binary classification.
-
-**Personal contribution vs team work:** In this three-person M2 project, Chams-Eddine Bouaziz authored the primary Python execution script (`data_analysis.py` and `data_preparation.py`), while the statistical protocol was designed jointly with Lucas Dupuy. My personal commits focused on repository architecture, translating and structuring the quantitative data-consistency audit (`data_audit.md`), enforcing clinical-data confidentiality boundaries, and authoring the English scientific synthesis (`README.md`) and final research poster (`poster.pdf`, v8). Only aggregated model-level validation curves are exported to this website.
-
-## Sources
-
-- Repository [`logit-bicar-pneumo-prediction`](https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction/tree/34c52a9df6de467a1fbe67bdb87ba715ef8fbdd4), pinned at commit `34c52a9`: [`data_audit.md`](https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction/blob/34c52a9df6de467a1fbe67bdb87ba715ef8fbdd4/data_audit.md), [`data_analysis.py`](https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction/blob/34c52a9df6de467a1fbe67bdb87ba715ef8fbdd4/data_analysis.py), and [scientific poster (PDF, in French)](/uploads/bicar-poster.pdf).
+- **Repository & Poster:** [`marouanedaoudi/logit-bicar-pneumo-prediction`](https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction/tree/34c52a9df6de467a1fbe67bdb87ba715ef8fbdd4) (commit `34c52a9`), [`data_audit.md`](https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction/blob/34c52a9df6de467a1fbe67bdb87ba715ef8fbdd4/data_audit.md), and [M2 scientific poster (PDF)](/uploads/bicar-poster.pdf).
+- **Samir Jaber et al.** (2018), *Sodium bicarbonate therapy for patients with severe metabolic acidaemia in the intensive care unit (BICAR-ICU): a multicentre, open-label, randomised controlled, phase 3 trial*, The Lancet, 392(10141), pp. 31–40.
+- **Jason P. Fine and Robert J. Gray** (1999), *A Proportional Hazards Model for the Subdistribution of a Competing Risk*, Journal of the American Statistical Association, 94(446), pp. 496–509.

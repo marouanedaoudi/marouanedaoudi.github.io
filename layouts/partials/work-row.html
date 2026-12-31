@@ -15,46 +15,28 @@
   {{ else if in $page.Params.code "recip_score" }}{{ $preview = "recip" }}
   {{ end }}
 {{ end }}
-{{ $folio := "" }}
-{{ if gt $index 0 }}
-  {{ if eq $page.Params.tier "archive" }}{{ $folio = printf "A.%02d" $index }}{{ else }}{{ $folio = printf "%02d" $index }}{{ end }}
-{{ end }}
-<li class="work-row{{ if eq $page.Params.tier "archive" }} work-row--archive{{ end }}">
-  <div class="work-copy">
-    <div class="work-eyebrow">
-      {{ if $folio }}<span class="work-folio">{{ $folio }}</span>{{ end }}
-      {{ with $page.Params.projectType }}<span class="work-type">{{ . }}</span>{{ end }}
-      <time class="work-year" datetime="{{ $page.Date.Format "2006-01-02" }}">{{ with $page.Params.period }}{{ . }}{{ else }}{{ $page.Date.Format "2006" }}{{ end }}</time>
+<article class="paper-card{{ if eq $page.Params.tier "archive" }} paper-card--archive{{ end }}">
+  {{ if and $preview (templates.Exists (printf "partials/previews/%s.html" $preview)) }}
+  <div class="paper-card-visual">
+    {{ partial (printf "previews/%s.html" $preview) $page }}
+  </div>
+  {{ end }}
+  <div class="paper-card-body">
+    <div class="paper-card-meta">
+      {{ with $page.Params.projectType }}<span>{{ . }}</span>{{ end }}
+      <span>{{ with $page.Params.period }}{{ . }}{{ else }}{{ $page.Date.Format "2006" }}{{ end }}</span>
     </div>
-    <div class="work-heading">
-      <h3><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h3>
-    </div>
-    <p class="work-description">{{ $page.Description | default ($page.Summary | plainify) }}</p>
-    {{ if or $page.Params.contribution $page.Params.outcome }}
-    <dl class="work-specs">
-      {{ with $page.Params.contribution }}
-      <div>
-        <dt>{{ if $fr }}Rôle{{ else }}Role{{ end }}</dt>
-        <dd>{{ . }}</dd>
-      </div>
-      {{ end }}
-      {{ with $page.Params.outcome }}
-      <div>
-        <dt>{{ if $fr }}Résultat vérifié{{ else }}Verified finding{{ end }}</dt>
-        <dd>{{ . }}</dd>
-      </div>
-      {{ end }}
-    </dl>
+    <h3 class="paper-card-title"><a href="{{ $page.RelPermalink }}">{{ $page.Params.latexTitle | default $page.Title }}</a></h3>
+    <p class="paper-card-summary">{{ $page.Params.cardLatexSummary | default $page.Summary | markdownify }}</p>
+    {{ with $page.Params.authorsNote }}
+    <p class="paper-card-authors">{{ . }}</p>
     {{ end }}
-    <div class="resource-links">
-      <a class="resource-primary" href="{{ $page.RelPermalink }}">{{ if $fr }}Lire l’étude →{{ else }}Read study →{{ end }}</a>
-      {{ with $page.Params.code }}<a href="{{ . }}">[Code]</a>{{ end }}
-      {{ with $page.Params.report }}<a href="{{ . }}">[{{ if $fr }}Rapport PDF{{ else }}Report PDF{{ end }}]</a>{{ end }}
-      {{ with $page.Params.poster }}<a href="{{ . }}">[{{ if $fr }}Poster{{ else }}Poster{{ end }}]</a>{{ end }}
-      {{ with $page.Params.docs }}<a href="{{ . }}">[Documentation]</a>{{ end }}
+    <div class="paper-card-links">
+      <a class="paper-link-main" href="{{ $page.RelPermalink }}">{{ if $fr }}Lire l’article →{{ else }}Read article →{{ end }}</a>
+      {{ with $page.Params.code }}<a href="{{ . }}">GitHub</a>{{ end }}
+      {{ with $page.Params.report }}<a href="{{ . }}">{{ if $fr }}Rapport PDF{{ else }}Report PDF{{ end }}</a>{{ end }}
+      {{ with $page.Params.poster }}<a href="{{ . }}">Poster PDF</a>{{ end }}
+      {{ with $page.Params.docs }}<a href="{{ . }}">Docs</a>{{ end }}
     </div>
   </div>
-  {{ if and $preview (templates.Exists (printf "partials/previews/%s.html" $preview)) }}
-    {{ partial (printf "previews/%s.html" $preview) $page }}
-  {{ end }}
-</li>
+</article>

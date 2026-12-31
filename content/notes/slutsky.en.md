@@ -1,11 +1,13 @@
 ---
-title: "Slutsky’s addition theorem"
+title: "Slutsky’s Addition Theorem Under Arbitrary Dependence"
 date: 2025-02-14
-tags: ["Slutsky", "Convergence"]
+tags: ["Slutsky", "Weak Convergence"]
 math: true
-summary: "Adding a sequence converging to zero in probability preserves convergence in law."
-description: "A proof of Slutsky’s addition theorem: convergence in law is preserved when adding a sequence converging to zero in probability."
-lastmod: "2026-10-15"
+summary: 'If $X_n \xrightarrow{\mathcal{L}} X$ and $Y_n \xrightarrow{\mathbb{P}} 0$ without assuming independence, then $X_n + Y_n \xrightarrow{\mathcal{L}} X$ via uniform continuity of $\phi \in C_c(\mathbb{R})$.'
+description: "Complete proof of Slutsky’s addition theorem: weak convergence is preserved under addition of a perturbation converging to zero in probability without independence."
+abstract: 'We give a direct measure-theoretic proof of Slutsky’s addition theorem: whenever $X_n \xrightarrow{\mathcal{L}} X$ and $Y_n \xrightarrow{\mathbb{P}} 0$ on a common probability space $(\Omega, \mathcal{A}, \mathbb{P})$, the sum $X_n + Y_n$ converges in distribution to $X$ without any independence hypothesis between $X_n$ and $Y_n$, using uniform continuity of compactly supported test functions $\phi \in C_c(\mathbb{R})$.'
+paperContext: "Université de Montpellier · Probability & Weak Convergence"
+lastmod: "2026-12-31"
 subject: "Weak convergence"
 figures: ["math-notes"]
 mathFigure: "slutsky"

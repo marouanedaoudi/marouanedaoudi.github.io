@@ -1,12 +1,15 @@
 ---
-title: "Convergence de variables gaussiennes"
+title: "Convergence étroite et dans Lp de suites gaussiennes centrées"
+latexTitle: 'Convergence étroite et dans $L^p$ de suites gaussiennes centrées'
 date: 2025-02-14
-tags: ["Gaussienne", "Convergence en loi"]
+tags: ["Gaussienne", "Convergence étroite", "Intégrabilité uniforme"]
 math: true
-summary: "Limite des variances par les fonctions caractéristiques, puis convergence dans les espaces Lp finis sous convergence en probabilité."
-description: "Convergence de variables gaussiennes centrées : limite des variances par les fonctions caractéristiques, puis convergence Lp sous convergence en probabilité."
-lastmod: "2026-10-15"
-subject: "Convergence en loi"
+summary: 'Fermeture de la famille gaussienne centrée $X_n \sim \mathcal{N}(0, \sigma_n^2)$ par convergence étroite via $\varphi_{X_n}(t) = e^{-\sigma_n^2 t^2 / 2}$, puis passage de $\xrightarrow{\mathbb{P}}$ à $L^p$ ($1 \le p < \infty$).'
+description: "Convergence étroite et Lp de variables gaussiennes centrées par fonctions caractéristiques et intégrabilité uniforme des moments d’ordre supérieur."
+abstract: 'Nous démontrons que la famille des lois gaussiennes centrées $\{\mathcal{N}(0, \sigma^2) : \sigma \ge 0\}$ (incluant la masse de Dirac $\delta_0$) est fermée pour la convergence étroite en inversant $\varphi_{X_n}(t) = \exp(-\sigma_n^2 t^2/2)$ au voisinage de $0$, puis qu’une convergence en probabilité s’élève automatiquement en convergence dans $L^p$ pour tout $1 \le p < \infty$ par intégrabilité uniforme.'
+paperContext: "Université de Montpellier · Fonctions caractéristiques & intégrabilité uniforme"
+lastmod: "2026-12-31"
+subject: "Convergence étroite"
 figures: ["math-notes"]
 mathFigure: "gaussian"
 ---

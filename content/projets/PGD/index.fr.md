@@ -1,134 +1,103 @@
 ---
-title: "Descente de gradient projetée sur la boule L1 & FISTA"
+title: "Descente de gradient projetée et FISTA sur la boule L1"
+latexTitle: 'Descente de gradient projetée et FISTA sur la boule $\ell_1$'
 date: 2025-05-20
+lastmod: "2026-12-31"
 weight: 1
 period: "2025–2026"
-description: "Package Python/NumPy personnel implémentant PGD et FISTA pour les moindres carrés sous contrainte L1, avec projection euclidienne exacte en O(p log p), tests automatisés et validation face à scikit-learn."
-summary: "PGD et FISTA pour le Lasso contraint, avec projection exacte sur la boule L1 et comparaison avec scikit-learn."
+description: "Package Python/NumPy d’optimisation convexe du premier ordre implémentant PGD et FISTA pour les moindres carrés sous contrainte L1, avec projection euclidienne exacte en O(p log p) et validation face à scikit-learn."
+summary: 'Solveurs du premier ordre (PGD et FISTA) pour le Lasso contraint avec projection euclidienne exacte en $\mathcal{O}(p\log p)$.'
+cardLatexSummary: 'Solveurs du premier ordre pour $\min_{\|\beta\|_1 \le \tau} \frac{1}{2}\|X\beta - y\|_2^2$ associant projection euclidienne exacte en $\mathcal{O}(p \log p)$ sur la boule $\ell_1$ et accélération de Nesterov en $\mathcal{O}(1/k^2)$, validés à $3{,}2 \times 10^{-8}$ près face à `scikit-learn` ($p = 200 > n = 100$).'
+authorsNote: 'Marouane Daoudi · Package Python/NumPy personnel (CI pytest, mypy, ruff)'
+paperAuthors: "Marouane Daoudi"
+paperContext: "Université de Montpellier · Optimisation convexe du premier ordre · 2025–2026"
+abstract: |
+  Nous étudions le problème du Lasso sous contrainte primale $\min_{\|\beta\|_1 \le \tau} \frac{1}{2}\|X\beta - y\|_2^2$ en grande dimension ($p > n$), régime dans lequel la hessienne $X^\top X$ est singulière et dépourvue de forte convexité globale. Plutôt que de pénaliser la norme $\ell_1$ par descente par coordonnées, nous garantissons l’admissibilité exacte de chaque itéré en couplant des pas de gradient du premier ordre avec la projection euclidienne exacte en $\mathcal{O}(p\log p)$ sur le polytope $\mathcal{B}_1(\tau)$ (Duchi et al., 2008). Nous implémentons et comparons la descente de gradient projetée ($\mathcal{O}(1/k)$) et l’algorithme accéléré FISTA ($\mathcal{O}(1/k^2)$, Beck & Teboulle, 2009) au sein d’un package Python/NumPy typé et testé (`L1BallPGD`), atteignant une concordance à $3{,}20\times 10^{-8}$ (PGD) et $3{,}12\times 10^{-7}$ (FISTA) face à `scikit-learn` pour $n=100, p=200$.
 tags: ["Optimisation", "Python", "NumPy", "FISTA"]
 math: true
-lastmod: "2026-12-31"
 code: "https://github.com/marouanedaoudi/L1BallPGD"
 projectType: "Optimisation convexe du premier ordre"
-methods: "Minimisation convexe lisse, gradient projeté PGD (O(1/k)), accélération de Nesterov FISTA (O(1/k²)), projection L1 exacte par tri en O(p log p) (Duchi et al.)."
-contribution: "Auteur unique : architecture du package, projecteur exact sur la boule L1, solveurs PGD et FISTA, intégration continue (pytest, mypy, ruff) et benchmark scikit-learn."
-outcome: "Faisabilité exacte des itérés ; écart L2 face à scikit-learn de 3,20 × 10⁻⁸ (PGD, 1 250 pas) et 3,12 × 10⁻⁷ (FISTA, 1 137 pas) en régime p = 200 > n = 100."
-limitation: "Hessienne singulière en grande dimension (p > n, absence de forte convexité globale) ; la convergence numérique vers l’optimum contraint n’implique pas l’identification exacte du support bruité."
-imageAlt: "Comparaison des trajectoires de convergence de PGD et FISTA."
 figures: ["pgd"]
+preview: "pgd"
 ---
 
-## Moindres carrés sous contrainte
+## 1. Formulation du problème
 
-Pour une matrice $X\in\mathbb R^{n\times p}$ et une réponse $y\in\mathbb R^n$, le projet résout
-
-$$
-\min_{\beta\in\mathbb R^p} f(\beta)
-=\frac12\|X\beta-y\|_2^2
-\quad\text{sous la contrainte}\quad\|\beta\|_1\leq\tau.
-$$
-
-
-Le gradient est $\nabla f(\beta)=X^\top(X\beta-y)$ et sa constante de Lipschitz vaut $L=\|X\|_2^2$. Les deux solveurs partent de zéro et utilisent le pas fixe $\eta=1/L$. La contrainte L1 peut annuler certaines coordonnées ; elle ne garantit pas à elle seule que les variables sélectionnées correspondent aux variables génératrices.
-
-## Gradient projeté et accélération
-
-PGD effectue un pas de gradient, puis projette le résultat sur $\mathcal C_\tau=\{\beta:\|\beta\|_1\leq\tau\}$ :
+Pour une matrice de design $X \in \mathbb{R}^{n \times p}$, un vecteur d’observations $y \in \mathbb{R}^n$ et un rayon $\tau \ge 0$, on considère le problème de moindres carrés sous contrainte $\ell_1$ :
 
 $$
-\beta_{k+1}=P_\tau\!\left(\beta_k-\eta\nabla f(\beta_k)\right).
+\min_{\beta \in \mathcal{B}_1(\tau)} f(\beta) := \frac{1}{2}\|X\beta - y\|_2^2,
+\qquad
+\mathcal{B}_1(\tau) = \left\{\beta \in \mathbb{R}^p : \|\beta\|_1 = \sum_{j=1}^p |\beta_j| \le \tau\right\}.
 $$
 
+La fonction objectif $f$ est convexe et $L$-lisse sur $\mathbb{R}^p$, de gradient $\nabla f(\beta) = X^\top(X\beta - y)$ et de constante de Lipschitz exacte $L = \|X\|_{\mathrm{op}}^2 = \lambda_{\max}(X^\top X)$. En grande dimension ($p > n$), $\operatorname{rang}(X^\top X) \le n < p$ : la courbure s’annule sur $\ker(X)$ ($\mu = 0$). La formulation contrainte sur le polytope croisé $\mathcal{B}_1(\tau)$ met directement en lumière l’origine géométrique de la parcimonie : les lignes de niveau quadratiques rencontrent génériquement $\mathcal{B}_1(\tau)$ sur ses sommets ou ses arêtes de faible dimension.
 
-FISTA évalue le gradient en un point extrapolé $z_k$ :
+## 2. Dynamiques du premier ordre et projection exacte sur la boule ℓ₁
+
+En notant $\iota_{\mathcal{B}_1(\tau)}$ l’indicatrice convexe de la boule $\ell_1$, son opérateur proximal $\operatorname{prox}_{\eta \iota_{\mathcal{B}_1(\tau)}}(v)$ coïncide avec la projection euclidienne orthogonale $P_\tau(v) = \arg\min_{\|w\|_1 \le \tau} \frac{1}{2}\|w - v\|_2^2$. Avec le pas constant $\eta = 1/L$ et l’initialisation $\beta_0 = z_0 = 0$, la descente de gradient projetée (PGD) itère
+
+$$
+\beta_{k+1} = P_\tau\!\big(\beta_k - \eta \nabla f(\beta_k)\big),
+$$
+
+tandis que l’algorithme accéléré FISTA (Beck & Teboulle, 2009) évalue le gradient en une suite extrapolée $(z_k)_{k\ge 0}$ à mémoire d’inertie de Nesterov :
 
 $$
 \begin{aligned}
-\beta_{k+1}&=P_\tau\!\left(z_k-\eta\nabla f(z_k)\right),\\
-\theta_{k+1}&=\frac{1+\sqrt{1+4\theta_k^2}}2,\\
-z_{k+1}&=\beta_{k+1}+\frac{\theta_k-1}{\theta_{k+1}}(\beta_{k+1}-\beta_k),
+\beta_{k+1} &= P_\tau\!\big(z_k - \eta \nabla f(z_k)\big), \\
+\theta_{k+1} &= \frac{1 + \sqrt{1 + 4\theta_k^2}}{2}, \qquad \theta_0 = 1, \\
+z_{k+1} &= \beta_{k+1} + \frac{\theta_k - 1}{\theta_{k+1}}(\beta_{k+1} - \beta_k).
 \end{aligned}
-\qquad z_0=\beta_0=0,\quad\theta_0=1.
 $$
 
+Tous les itérés $\beta_k$ demeurent exactement admissibles dans $\mathcal{B}_1(\tau)$, alors que les points extrapolés $z_k$ peuvent franchir temporairement la frontière et induire des oscillations non monotones tout en abaissant la complexité pire cas de $\mathcal{O}(1/k)$ à $\mathcal{O}(1/k^2)$.{{< sidenote id="pgd-rates" n="1" >}}Pour $f$ convexe et $L$-lisse, PGD vérifie $f(\beta_k) - f^\star \le \frac{L\|\beta_0 - \beta^\star\|_2^2}{2k}$, tandis que FISTA garantit $f(\beta_k) - f^\star \le \frac{2L\|\beta_0 - \beta^\star\|_2^2}{(k+1)^2}$ sans hypothèse de forte convexité restreinte.{{< /sidenote >}}
 
-Les itérés projetés restent admissibles, contrairement aux points extrapolés qui peuvent sortir de la boule. Pour une fonction convexe à gradient lipschitzien, les bornes de pire cas sur l’écart à l’optimum sont en $\mathcal O(1/k)$ pour PGD et en $\mathcal O(1/k^2)$ pour FISTA. En particulier,
-
-$$
-f(\beta_k)-f(\beta^*)\leq\frac{L\|\beta_0-\beta^*\|_2^2}{2k}
-\quad\text{pour PGD,}
-$$
-
-
-et FISTA admet une borne $2L\|\beta_0-\beta^*\|_2^2/(k+1)^2$. Ces garanties ne sont pas des vitesses ajustées sur les courbes ci-dessous. FISTA peut faire augmenter la perte entre deux itérations successives. Les bornes du gradient proximal sont données par [Beck et Teboulle (2009)](https://doi.org/10.1137/080716542), la projection étant l’opérateur proximal de l’indicatrice de la contrainte.{{< sidenote id="pgd-rates" n="1" >}}La forte convexité peut donner des vitesses linéaires sous des hypothèses supplémentaires. Le benchmark vérifie $p=200>n=100$ : sa hessienne de moindres carrés est singulière, donc un argument de forte convexité globale ne s’applique pas.{{< /sidenote >}}
-
-## Projection exacte sur la boule L1
-
-La projection euclidienne s’écrit
+{{< statement kind="proposition" title="Caractérisation KKT de la projection euclidienne sur $\mathcal{B}_1(\tau)$" >}}
+Soit $v \in \mathbb{R}^p$ tel que $\|v\|_1 > \tau > 0$, et soient $u_{(1)} \ge u_{(2)} \ge \dots \ge u_{(p)} \ge 0$ les modules $(|v_j|)_{j=1}^p$ triés par ordre décroissant. L’unique projection euclidienne $P_\tau(v)$ sur $\mathcal{B}_1(\tau)$ s’obtient par seuillage doux uniforme $P_\tau(v)_j = \operatorname{sign}(v_j)\max(|v_j| - \lambda^\star, 0)$, où le multiplicateur dual $\lambda^\star > 0$ vaut
 
 $$
-P_\tau(v)=\underset{\|w\|_1\leq\tau}{\arg\min}\;\frac12\|w-v\|_2^2.
-$$
-
-
-Si $\tau=0$, la solution est nulle. Si $\|v\|_1\leq\tau$, le vecteur reste inchangé. Sinon, pour $\tau>0$, les conditions KKT donnent un seuil commun :
-
-$$
-P_\tau(v)_j=\operatorname{sign}(v_j)\max(|v_j|-\lambda,0),
-\qquad\sum_j\max(|v_j|-\lambda,0)=\tau.
-$$
-
-
-On peut ainsi projeter les valeurs absolues sur le simplexe positif de masse $\tau$, puis rétablir les signes. En notant $u_1\geq\cdots\geq u_p$ les valeurs absolues triées, on calcule
-
-$$
-\rho=\max\left\{j:u_j>\frac{\sum_{i=1}^ju_i-\tau}{j}\right\},
+\rho = \max\left\{j \in \{1,\dots,p\} : u_{(j)} > \frac{1}{j}\left(\sum_{i=1}^j u_{(i)} - \tau\right)\right\},
 \qquad
-\lambda=\frac{\sum_{i=1}^\rho u_i-\tau}{\rho}.
+\lambda^\star = \frac{1}{\rho}\left(\sum_{i=1}^\rho u_{(i)} - \tau\right).
 $$
+{{< /statement >}}
 
+Contrairement à une homothétie radiale $v \mapsto \tau v / \|v\|_1$ — qui ne crée jamais de zéro exact —, le seuil commun $\lambda^\star$ annule exactement toutes les coordonnées vérifiant $|v_j| \le \lambda^\star$. Ainsi, la projection de $v = (3, 1)$ sur $\mathcal{B}_1(1)$ donne $\lambda^\star = 2$ et le sommet parcimonieux $P_1(v) = (1, 0)$ plutôt que $(3/4, 1/4)$.
 
-{{< algorithm n="1" title="Projection euclidienne sur la boule L1" input="Vecteur $v∈ℝ^p$ et rayon $τ≥0$." output="$P_τ(v)$." >}}
-1. Si le rayon est nul, renvoyer le vecteur nul.
-2. Si $\|v\|_1\leq\tau$, renvoyer une copie de $v$.
-3. Trier les $|v_j|$ par ordre décroissant et calculer les sommes cumulées.
-4. Trouver le plus grand indice satisfaisant l’inégalité stricte définissant $\rho$ ci-dessus, puis calculer $\lambda$.
-5. Renvoyer $\operatorname{sign}(v_j)\max(|v_j|-\lambda,0)$ pour chaque coordonnée.
+{{< algorithm n="1" title="Projection euclidienne exacte en $\mathcal{O}(p\log p)$ sur $\mathcal{B}_1(\tau)$ (Duchi et al., 2008)" input="Vecteur $v \in \mathbb{R}^p$ et rayon $\tau \ge 0$." output="Projection $w = P_\tau(v) \in \mathcal{B}_1(\tau)$." >}}
+1. Si $\tau = 0$, renvoyer $0 \in \mathbb{R}^p$ ; si $\|v\|_1 \le \tau$, renvoyer $v$.
+2. Calculer $u_j = |v_j|$, trier $u_{(1)} \ge \dots \ge u_{(p)}$ et former les sommes cumulées $S_j = \sum_{i=1}^j u_{(i)}$.
+3. Déterminer le cardinal actif $\rho = \max\{1 \le j \le p : u_{(j)} > (S_j - \tau)/j\}$ puis $\lambda^\star = (S_\rho - \tau)/\rho$.
+4. Renvoyer $w_j = \operatorname{sign}(v_j)\max(|v_j| - \lambda^\star, 0)$ pour $j = 1,\dots,p$.
 {{< /algorithm >}}
 
-Le tri coûte $\mathcal O(p\log p)$. Une itération complète évalue aussi un gradient dense, en $\mathcal O(np)$ : son coût est donc $\mathcal O(np+p\log p)$ après calcul du pas. Le code utilise la construction par tri décrite par Duchi et al., sans implémenter leur variante en temps linéaire espéré.
+Chaque itération dense combine un calcul de gradient en $\mathcal{O}(np)$ et un tri en $\mathcal{O}(p \log p)$, soit une complexité de $\mathcal{O}(np + p \log p)$ par pas.
 
-La projection n’est pas une simple homothétie. Par exemple, $(3,1)$ se projette sur $(1,0)$ lorsque $\tau=1$, et non sur $(3/4,1/4)$. Le seuillage peut annuler des coordonnées, ce qui explique comment cette géométrie permet des solutions parcimonieuses.
+## 3. Laboratoire numérique interactif
 
-## Explorer la géométrie et la convergence
-
-La première figure est une instance pédagogique distincte en deux dimensions. Les contrôles de rayon et d’itération montrent les trajectoires projetées et le point avant projection. La seconde reprend la configuration originale du benchmark en dimension 200, avec des suites de pertes recalculées.
+La Figure 1 associe une instance quadratique 2D exacte — où l’optimum analytique $\beta^\star(\tau)$ bascule sur le sommet parcimonieux $(0, \tau)$ dès que $\tau \le 7/9$ — aux trajectoires de convergence en dimension $p = 200$ issues de `scripts/benchmark.py`.
 
 {{< explorable "pgd" >}}
 
-## Benchmark reproduit et critère d’arrêt
+## 4. Validation en grande dimension et portée statistique
 
-Le dépôt génère $n=100$ observations et $p=200$ variables, avec dix coefficients générateurs non nuls, un bruit gaussien d’écart-type $0{,}5$ et la graine NumPy $42$. Les colonnes de la matrice sont centrées et standardisées. Le benchmark ajuste un Lasso scikit-learn avec `alpha=0.05`, sans constante et avec une tolérance $10^{-10}$, puis utilise la norme L1 de ses coefficients comme rayon : $\tau\approx12{,}73065565$.{{< sidenote id="pgd-scaling" n="2" >}}scikit-learn divise la perte quadratique par le nombre d’observations. Son `alpha=0.05` correspond à une pénalité $n\alpha=5$ avec la perte non normalisée employée ici. La comparaison sous contrainte utilise le rayon fourni par cette solution ajustée.{{< /sidenote >}}
+Afin de confronter les solveurs primaux à la descente par coordonnées sous forme lagrangienne, `scripts/benchmark.py` génère une matrice gaussienne standardisée $X \in \mathbb{R}^{100 \times 200}$ ($n = 100, p = 200$, graine $42$) avec $s = 10$ coefficients actifs réels et un bruit $\varepsilon \sim \mathcal{N}(0, 0.5^2 I_n)$. L’ajustement de `Lasso(alpha=0.05, fit_intercept=False, tol=1e-10)` dans `scikit-learn` fournit la solution de référence $\hat{\beta}_{\mathrm{sk}}$, dont la norme $\ell_1$ fixe le rayon primal $\tau = \|\hat{\beta}_{\mathrm{sk}}\|_1 \approx 12.730656$.{{< sidenote id="pgd-lagrange" n="2" >}}`scikit-learn` minimisant $\frac{1}{2n}\|X\beta - y\|_2^2 + \alpha\|\beta\|_1$, le paramètre $\alpha = 0.05$ pour $n = 100$ correspond à la pénalité $n\alpha = 5$ devant notre perte non divisée par $n$. Par dualité convexe, fixer $\tau = \|\hat{\beta}_{\mathrm{sk}}\|_1$ cible exactement le même minimiseur.{{< /sidenote >}}
 
-Les deux solveurs disposent au maximum de 5 000 itérations. Ils s’arrêtent lorsque
+Sous le critère d’arrêt relatif $\|\beta_{k+1} - \beta_k\|_2 / (\|\beta_k\|_2 + 10^{-10}) < 10^{-10}$ :
 
-$$
-\frac{\|\beta_{k+1}-\beta_k\|_2}{\|\beta_k\|_2+10^{-10}}<10^{-10}.
-$$
+| Solveur | Coût par itération | Itérations | $\|\hat{\beta} - \hat{\beta}_{\mathrm{sk}}\|_2$ | Objectif final $f(\hat{\beta})$ | Support actif ($\|\hat{\beta}\|_0$ à $10^{-8}$) |
+|---|---|---:|---:|---:|---:|
+| **PGD** | $\mathcal{O}(np + p\log p)$ | $1\,250$ | $3.20 \times 10^{-8}$ | $13.21495763$ | $54 / 200$ |
+| **FISTA** | $\mathcal{O}(np + p\log p)$ | $1\,137$ | $3.12 \times 10^{-7}$ | $13.21495763$ | $54 / 200$ |
+| **`scikit-learn` CD** | Mise à jour coordonnée | Référence | $0$ | $13.21495763$ | $54 / 200$ |
 
+Cette expérience illustre deux distinctions essentielles :
+1. **Optimalité numérique vs identification du support réel :** Les trois méthodes convergent vers le même minimiseur contraint de support actif $54$ ($9$ vrais positifs sur $10$, accompagnés de $45$ variables de bruit). La concordance à $10^{-8}$ valide l’optimisation convexe primale à $\tau$ fixé, tandis que la récupération exacte du support ($\hat{S} = S^\star$) exigerait une contrainte plus stricte et des hypothèses d’irreprésentabilité sur la matrice de Gram $X^\top X / n$.
+2. **Qualité logicielle et reproductibilité :** Le dépôt (`L1BallPGD`, commit `3001c05`) est structuré comme un package Python typé et vérifié par intégration continue (`pytest`, `mypy`, `ruff`) testant les cas limites du simplexe, l’admissibilité stricte $\|\beta_k\|_1 \le \tau + 10^{-12}$ et la décroissance monotone de PGD.
 
-Ce critère porte sur le déplacement des itérés, sans certifier l’optimalité. La première perte stockée est mesurée après la première mise à jour ; la figure interactive numérote donc les mises à jour à partir de un.
+## Références
 
-Dans ce recalcul, PGD effectue 1 250 mises à jour et FISTA 1 137. Les distances de leurs coefficients à l’ajustement scikit-learn valent environ $3{,}20\times10^{-8}$ et $3{,}12\times10^{-7}$. Ces observations concernent cette configuration. La référence $f_{\rm ref}$ de la courbe est la plus petite perte observée parmi les deux trajectoires et l’ajustement scikit-learn, sans certification de la valeur de $f^*$.
-
-## Sélection de variables et limites
-
-Au seuil de non-nullité $10^{-8}$ du dépôt, les deux estimations finales comportent 54 coefficients non nuls. Par rapport aux dix variables réellement actives, cela donne 45 faux positifs et un faux négatif. Les méthodes s’accordent sur la solution ajustée sous contrainte ; elles ne récupèrent **pas exactement** le support générateur dans cette expérience bruitée.{{< sidenote id="pgd-support" n="3" >}}L’accord avec un solveur de référence et la récupération des variables génératrices répondent à deux questions différentes. Le premier contrôle l’optimisation numérique ; la seconde dépend aussi des données, du bruit et du choix de régularisation.{{< /sidenote >}}
-
-Le dépôt contient des tests de faisabilité, de diminution de la perte et d’accord entre les solveurs. Le projecteur du navigateur et les trajectoires en deux dimensions sont vérifiés contre les fonctions Python originales. Les données numériques et la révision du code sont accessibles depuis la figure ; le PNG archivé conserve la présentation originale, y compris son titre informel « Recovered support ».
-
-## Sources
-
-- [Code et benchmark L1BallPGD](https://github.com/marouanedaoudi/L1BallPGD/blob/3001c0510716078ee3d1117bbef456f54ec5b2fc/scripts/benchmark.py#L27), révision `3001c05`.
-- John Duchi, Shai Shalev-Shwartz, Yoram Singer et Tushar Chandra (2008), [*Efficient Projections onto the L1-Ball for Learning in High Dimensions*](https://doi.org/10.1145/1390156.1390191), ICML, p. 272–279.
-- Amir Beck et Marc Teboulle (2009), [*A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems*](https://doi.org/10.1137/080716542), SIAM Journal on Imaging Sciences, 2(1), p. 183–202.
+- **Marouane Daoudi** (2025–2026), [Dépôt `L1BallPGD` et script de benchmark](https://github.com/marouanedaoudi/L1BallPGD/blob/3001c0510716078ee3d1117bbef456f54ec5b2fc/scripts/benchmark.py#L27), commit `3001c05`.
+- **John Duchi, Shai Shalev-Shwartz, Yoram Singer et Tushar Chandra** (2008), [*Efficient Projections onto the $\ell_1$-Ball for Learning in High Dimensions*](https://doi.org/10.1145/1390156.1390191), ICML, pp. 272–279.
+- **Amir Beck et Marc Teboulle** (2009), [*A Fast Iterative Shrinkage-Thresholding Algorithm for Linear Inverse Problems*](https://doi.org/10.1137/080716542), SIAM Journal on Imaging Sciences, 2(1), pp. 183–202.

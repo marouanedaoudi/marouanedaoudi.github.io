@@ -1,14 +1,13 @@
 {{ $fr := eq .Language.Lang "fr" }}
 <footer class="site-footer">
   <div class="footer-colophon">
-    <p class="footer-identity">© {{ now.Year }} Marouane Daoudi <span class="footer-sep" aria-hidden="true">·</span> {{ if $fr }}M2 Statistique &amp; Science des Données, Université de Montpellier{{ else }}M2 Statistics &amp; Data Science, University of Montpellier{{ end }}</p>
-    <p class="footer-note">{{ if $fr }}Cahier scientifique composé en Source Serif 4, Source Sans 3, Source Code Pro et KaTeX auto-hébergés.{{ else }}Scientific notebook typeset in self-hosted Source Serif 4, Source Sans 3, Source Code Pro and KaTeX.{{ end }}</p>
+    <p>© {{ now.Year }} Marouane Daoudi · {{ if $fr }}M2 Statistique &amp; Science des Données, Université de Montpellier{{ else }}M2 Statistics &amp; Data Science, Université de Montpellier{{ end }}</p>
   </div>
   <nav aria-label="{{ if $fr }}Pied de page{{ else }}Footer{{ end }}">
-    <a href="/uploads/cv-{{ .Language.Lang }}.pdf">{{ if $fr }}CV (PDF){{ else }}CV (PDF){{ end }}</a>
+    <a href="/uploads/cv-{{ .Language.Lang }}.pdf">CV (PDF)</a>
     <a href="{{ .Site.Params.github }}">GitHub</a>
     <a href="{{ .Site.Params.linkedin }}">LinkedIn</a>
+    <a href="mailto:{{ .Site.Params.email }}">Email</a>
     <a href="{{ "index.xml" | relLangURL }}">RSS</a>
-    <a href="#top">{{ if $fr }}Haut ↑{{ else }}Top ↑{{ end }}</a>
   </nav>
 </footer>

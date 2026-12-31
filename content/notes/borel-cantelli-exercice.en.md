@@ -1,11 +1,13 @@
 ---
-title: "Random series and Borel–Cantelli"
+title: "Almost-Sure Convergence of Random Series via Borel–Cantelli Coupling"
 date: 2025-02-14
-lastmod: "2026-10-15"
-tags: ["Borel-Cantelli", "Almost-sure convergence"]
+lastmod: "2026-12-31"
+tags: ["Borel-Cantelli", "Almost-Sure Convergence"]
 math: true
-summary: "Almost-sure convergence of a random series using a convergent deterministic series and summable deviation probabilities."
-description: "Worked exercise: almost-sure convergence of a random series whose deviations from a convergent deterministic series have summable probabilities."
+summary: 'Pathwise coupling of $\sum_n X_n$ to a convergent deterministic series $\sum_n a_n$ whenever $\sum_n \mathbb{P}(X_n \neq a_n) < \infty$.'
+description: "Almost-sure convergence of a random series whose termwise deviations from a convergent deterministic series have summable probabilities."
+abstract: 'Whenever a deterministic series $\sum_{n\ge 0} a_n$ converges and $\sum_{n\ge 0} \mathbb{P}(X_n \neq a_n) < +\infty$, the First Borel–Cantelli lemma implies eventual pathwise coincidence $X_n(\omega) = a_n$ for all $n \ge N(\omega)$ almost surely, guaranteeing almost-sure convergence of $\sum_{n\ge 0} X_n$ without moment or independence assumptions.'
+paperContext: "Université de Montpellier · Almost-Sure Convergence & Random Series"
 subject: "Almost-sure convergence"
 figures: ["math-notes"]
 mathFigure: "series"

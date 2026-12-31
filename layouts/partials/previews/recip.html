@@ -1,2 +1,19 @@
 {{ $fr := eq .Language.Lang "fr" }}{{ $id := printf "preview-recip-%s" .Language.Lang }}
-<figure class="work-preview"><a href="{{ .RelPermalink }}" aria-label="{{ if $fr }}Lire le projet Recip Score{{ else }}Read the Recip Score project{{ end }}"><svg viewBox="0 0 480 150" role="img" aria-labelledby="{{ $id }}"><title id="{{ $id }}">{{ if $fr }}Exemple réel Buttermilk Biscuits : masse 700,8 grammes, normalisation pour 100 grammes, score implémenté 4 et lettre C{{ else }}Actual Buttermilk Biscuits example: mass 700.8 grams, normalization per 100 grams, implemented score 4 and grade C{{ end }}</title><path d="M50 65H425" fill="none" stroke="var(--muted)"/><g fill="var(--paper)" stroke="var(--ink)"><circle cx="50" cy="65" r="4"/><circle cx="230" cy="65" r="4"/><circle cx="425" cy="65" r="4"/></g><g text-anchor="middle" font-size="15"><text x="50" y="40">700.8 g</text><text x="230" y="40">100 g</text><text x="425" y="40">S = 4 · C</text><text x="50" y="96">{{ if $fr }}Masse{{ else }}Mass{{ end }}</text><text x="230" y="96">{{ if $fr }}Pondération{{ else }}Weighting{{ end }}</text><text x="425" y="96">{{ if $fr }}Score{{ else }}Score{{ end }}</text></g></svg></a><figcaption>{{ if $fr }}Trois ingrédients réels ; calcul historique du dépôt, pas une validation nutritionnelle.{{ else }}Three actual ingredients; the repository’s historical calculation, not nutritional validation.{{ end }}</figcaption></figure>
+<figure class="work-preview">
+  <a href="{{ .RelPermalink }}" aria-label="{{ if $fr }}Lire le projet Recip Score{{ else }}Read the Recip Score project{{ end }}">
+    <svg viewBox="0 0 380 176" role="img" aria-labelledby="{{ $id }}">
+      <title id="{{ $id }}">{{ if $fr }}Pipeline d’agrégation nutritionnelle pondérée{{ else }}Weighted nutritional aggregation pipeline{{ end }}</title>
+      <line x1="56" y1="86" x2="324" y2="86" stroke="var(--accent-2)" stroke-width="2"/>
+      <circle cx="56" cy="86" r="7" fill="var(--plot-bg)" stroke="var(--accent-2)" stroke-width="2.2"/>
+      <circle cx="190" cy="86" r="7" fill="var(--plot-bg)" stroke="var(--accent-2)" stroke-width="2.2"/>
+      <circle cx="324" cy="86" r="8" fill="var(--accent)"/>
+      <text x="56" y="64" text-anchor="middle" class="direct-label">wᵢ = qᵢ uᵢ</text>
+      <text x="190" y="64" text-anchor="middle" class="direct-label">∑ wᵢ vᵢ / ∑ wᵢ</text>
+      <text x="324" y="64" text-anchor="middle" class="direct-label">S = A − C</text>
+      <text x="56" y="114" text-anchor="middle" class="tick-label">700.8 g</text>
+      <text x="190" y="114" text-anchor="middle" class="tick-label">100 g norm.</text>
+      <text x="324" y="114" text-anchor="middle" class="tick-label">{{ if $fr }}Score C (4 pts){{ else }}Grade C (4 pts){{ end }}</text>
+    </svg>
+  </a>
+  <figcaption>{{ if $fr }}Appariement USDA, pondération massique pour 100 g et audit des seuils d’arrondi.{{ else }}USDA matching, mass-weighted 100 g normalization and rounding-threshold audit.{{ end }}</figcaption>
+</figure>

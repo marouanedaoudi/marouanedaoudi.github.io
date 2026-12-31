@@ -67,6 +67,54 @@
       "bytes": 4566,
       "sha256": "7c940e28a5388e9bba866cf0e408edda45fe0899ba98665b8f6ab31dc5e4b8ff",
       "source": "https://raw.githubusercontent.com/adobe-fonts/source-code-pro/release/LICENSE.md"
+    },
+    {
+      "path": "static/fonts/stix-two-text-latin.woff2",
+      "bytes": 28544,
+      "sha256": "204888e44da6eecf702a33dc8324b367fb7548f1f6750a64d5860ea859715f83",
+      "source": "https://fonts.gstatic.com/s/stixtwotext/v18/YA9Vr02F12Xkf5whdwKf11l0p76Miw.woff2"
+    },
+    {
+      "path": "static/fonts/stix-two-text-latin-ext.woff2",
+      "bytes": 55108,
+      "sha256": "6e0e2770abbf3e444d122f23961324b3b739915beeb93e37c51c8b8d01409d5b",
+      "source": "https://fonts.gstatic.com/s/stixtwotext/v18/YA9Vr02F12Xkf5whdwKf11l0p7CMi8_Q.woff2"
+    },
+    {
+      "path": "static/fonts/stix-two-text-italic-latin.woff2",
+      "bytes": 30988,
+      "sha256": "cc3847053e99bb9c229778eec8bae120583d95c328d56cffb21f4a3aa5867eea",
+      "source": "https://fonts.gstatic.com/s/stixtwotext/v18/YA9Lr02F12Xkf5whdwKf11l0p7u8idfU.woff2"
+    },
+    {
+      "path": "static/fonts/stix-two-text-italic-latin-ext.woff2",
+      "bytes": 60588,
+      "sha256": "1adc001ec405bcf473222eba8347f9792d91989c9f62dbd1c47642e025be15aa",
+      "source": "https://fonts.gstatic.com/s/stixtwotext/v18/YA9Lr02F12Xkf5whdwKf11l0p7u8h9fUzdA.woff2"
+    },
+    {
+      "path": "static/fonts/inter-latin.woff2",
+      "bytes": 48368,
+      "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+      "source": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2"
+    },
+    {
+      "path": "static/fonts/inter-latin-ext.woff2",
+      "bytes": 85164,
+      "sha256": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110",
+      "source": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2"
+    },
+    {
+      "path": "static/fonts/stix-two-text-OFL.txt",
+      "bytes": 4519,
+      "sha256": "0c8825913b60d858aacdb33c4ca6660a7d64b0d6464702efbb19313f5765861a",
+      "source": "https://raw.githubusercontent.com/stipub/stixfonts/master/OFL.txt"
+    },
+    {
+      "path": "static/fonts/inter-OFL.txt",
+      "bytes": 4519,
+      "sha256": "0c8825913b60d858aacdb33c4ca6660a7d64b0d6464702efbb19313f5765861a",
+      "source": "https://raw.githubusercontent.com/rsms/inter/master/LICENSE.txt"
     }
   ]
 }

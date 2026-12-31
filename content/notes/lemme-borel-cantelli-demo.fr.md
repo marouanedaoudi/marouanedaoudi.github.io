@@ -1,12 +1,14 @@
 ---
-title: "Lemmes de Borel–Cantelli"
+title: "Premier et second lemmes de Borel–Cantelli"
 date: 2025-02-14
-tags: ["Fondamental", "Borel-Cantelli", "Indépendance"]
+tags: ["Borel-Cantelli", "Indépendance", "Continuité de la mesure"]
 math: true
-summary: "Démonstrations par continuité de la mesure et sommabilité des probabilités ; l’indépendance intervient dans le second lemme."
-description: "Démonstrations des deux lemmes de Borel-Cantelli par continuité de la mesure, sommabilité des probabilités et indépendance."
-lastmod: "2026-10-15"
-subject: "Probabilités"
+summary: 'Lois asymptotiques $0$–$1$ pour $\limsup_{n\to\infty} A_n$ : $\sum_n \mathbb{P}(A_n) < \infty \implies \mathbb{P}(\limsup A_n) = 0$, et divergence sous indépendance $\implies \mathbb{P}(\limsup A_n) = 1$.'
+description: "Démonstrations complètes des premier et second lemmes de Borel-Cantelli par sous-additivité dénombrable, continuité décroissante et majoration logarithmique."
+abstract: 'Nous démontrons les deux lemmes de Borel–Cantelli sur un espace probabilisé $(E, \mathcal{T}, P)$ : d’une part la majoration des unions de queue $\mathbb{P}(\bigcup_{k\ge n} A_k) \le \sum_{k\ge n}\mathbb{P}(A_k) \to 0$ sans hypothèse d’indépendance lorsque $\sum_n \mathbb{P}(A_n) < \infty$, et d’autre part l’annulation du produit infini via $\ln(1 - p) \le -p$ sous indépendance lorsque $\sum_n \mathbb{P}(A_n) = +\infty$.'
+paperContext: "Université de Montpellier · Probabilités & lois du tout ou rien"
+lastmod: "2026-12-31"
+subject: "Lois 0–1"
 figures: ["math-notes"]
 mathFigure: "borel"
 ---
