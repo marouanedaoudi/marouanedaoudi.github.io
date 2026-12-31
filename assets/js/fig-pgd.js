@@ -95,7 +95,7 @@
       }
       pick("radius-value").textContent = number(radius);
       pick("iteration-value").textContent = String(k);
-      const size = prepare(geometrySvg, "geometry", t("Illustrative two-dimensional least-squares problem. Gray solid PGD and navy dashed FISTA are projected onto a diamond-shaped L1 ball. Radius and iteration can be changed with the labeled controls.", "Problème illustratif de moindres carrés en deux dimensions. PGD en gris continu et FISTA en marine discontinu sont projetés sur une boule L1 en losange. Les contrôles règlent le rayon et l’itération."), (width) => Math.max(260, Math.min(420, Math.round(width * 0.72))));
+      const size = prepare(geometrySvg, "geometry", t("Illustrative two-dimensional least-squares problem. Gray solid PGD and vermilion dashed FISTA are projected onto a diamond-shaped L1 ball. Radius and iteration can be changed with the labeled controls.", "Problème illustratif de moindres carrés en deux dimensions. PGD en gris continu et FISTA en vermillon discontinu sont projetés sur une boule L1 en losange. Les contrôles règlent le rayon et l’itération."), (width) => Math.max(260, Math.min(420, Math.round(width * 0.72))));
       const extent = Math.max(2.6, radius * 1.14), side = Math.min(size.width - 70, size.height - 62);
       const left = (size.width - side) / 2, top = 16;
       const x = (value) => left + side * (value + extent) / (2 * extent);

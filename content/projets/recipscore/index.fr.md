@@ -1,15 +1,21 @@
 ---
 title: "Recip Score"
 date: 2024-02-10
-lastmod: 2026-10-15
-weight: 4
-description: "Projet Python en équipe reliant recettes et données nutritionnelles. Une figure interactive suit de vraies lignes ingrédients dans le calcul historique du dépôt."
-summary: "Des ingrédients appariés aux nutriments pondérés, puis au score historique."
-tags: ["Python", "Analyse de données", "Projet en équipe"]
+lastmod: "2026-12-31"
+weight: 6
+tier: "archive"
+period: "2024–2025"
+description: "Projet logiciel Python en équipe croisant recettes et table nutritionnelle USDA, présenté à travers un audit interactif du calcul effectivement implémenté."
+summary: "Des ingrédients appariés aux nutriments pondérés, avec audit transparent des conventions du code historique."
+tags: ["Python", "Pipeline de données", "Projet en équipe"]
 math: true
 figures: ["recip"]
 code: "https://github.com/akram3409/recip_score"
-projectType: "Projet de données en équipe"
+projectType: "Projet logiciel en équipe"
+methods: "Appariement lexical, agrégation nutritionnelle pondérée pour 100 g, règle de seuillage et recherche par intersection d’ensembles d’ingrédients."
+contribution: "Équipe de quatre étudiants. Commits personnels : tests unitaires de chargement (pytest), recherche de recettes par ingrédients, documentation Sphinx et pages web Flask."
+outcome: "Trace reproductible de bout en bout exposant l’incertitude d’appariement textuel, l’effet d’arrondi près des seuils et les conventions exactes des colonnes."
+limitation: "L’heuristique lexicale ne garantit pas l’équivalence alimentaire, et le barème historique du code diffère du Nutri-Score officiel en vigueur."
 preview: "recip"
 ---
 

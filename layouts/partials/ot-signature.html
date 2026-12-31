@@ -1,0 +1,46 @@
+{{ $fr := eq .Language.Lang "fr" }}
+<aside class="ot-signature" data-ot-signature data-lang="{{ .Language.Lang }}" aria-labelledby="ot-sig-heading">
+  <div class="ot-sig-header">
+    <span class="folio-tag">FIG. 00 · {{ if $fr }}SIGNATURE MATHÉMATIQUE{{ else }}MATHEMATICAL SIGNATURE{{ end }}</span>
+    <h2 id="ot-sig-heading">{{ if $fr }}Transport optimal &amp; interpolation de Wasserstein{{ else }}Optimal Transport &amp; Wasserstein Displacement{{ end }}</h2>
+    <p class="ot-sig-formula">{{ if $fr }}Couplage entropique $\pi_\varepsilon \in \Pi(\mu_0,\mu_1)$ et géodésique de déplacement $\mu_t = ((1-t)\pi_1 + t\pi_2)_\#\pi_\varepsilon$.{{ else }}Entropic coupling $\pi_\varepsilon \in \Pi(\mu_0,\mu_1)$ and displacement geodesic $\mu_t = ((1-t)\pi_1 + t\pi_2)_\#\pi_\varepsilon$.{{ end }}</p>
+  </div>
+  <svg class="ot-sig-svg" data-ot-svg viewBox="0 0 420 264" role="img" aria-labelledby="ot-sig-svg-title ot-sig-svg-desc">
+    <title id="ot-sig-svg-title">{{ if $fr }}Interpolation de déplacement de Wasserstein entre deux mesures discrètes{{ else }}Wasserstein displacement interpolation between two discrete measures{{ end }}</title>
+    <desc id="ot-sig-svg-desc">{{ if $fr }}Rayons de transport entre les atomes de la mesure source mu_0 et ceux de la mesure cible mu_1, avec la distribution interpolée mu_t au temps t.{{ else }}Transport rays connecting atoms of source measure mu_0 to target measure mu_1, showing the interpolated distribution mu_t at time t.{{ end }}</desc>
+    <line x1="28" y1="48" x2="392" y2="48" class="axis"/>
+    <line x1="28" y1="158" x2="392" y2="158" class="axis"/>
+    <line x1="28" y1="234" x2="392" y2="234" class="axis"/>
+    <path d="M72,48 L128,158 M132,48 L128,158 M132,48 L224,158 M208,48 L224,158 M282,48 L302,158 M344,48 L360,158" class="series" stroke-opacity="0.35"/>
+    <path d="M132,48 L224,158 M282,48 L302,158" class="series-accent"/>
+    <circle cx="72" cy="48" r="4" fill="var(--ink)"/>
+    <circle cx="132" cy="48" r="5.5" fill="var(--ink)"/>
+    <circle cx="208" cy="48" r="4.2" fill="var(--ink)"/>
+    <circle cx="282" cy="48" r="5" fill="var(--ink)"/>
+    <circle cx="344" cy="48" r="3.6" fill="var(--ink)"/>
+    <circle cx="128" cy="158" r="4.8" fill="var(--accent)"/>
+    <circle cx="224" cy="158" r="5.8" fill="var(--accent)"/>
+    <circle cx="302" cy="158" r="5" fill="var(--accent)"/>
+    <circle cx="360" cy="158" r="3.8" fill="var(--accent)"/>
+    <path d="M28,234 Q95,234 114,204 T182,192 T290,198 T392,234" class="series-accent"/>
+    <text x="28" y="34" class="tick-label">μ₀ (t = 0)</text>
+    <text x="28" y="176" class="tick-label">μ₁ (t = 1)</text>
+    <text x="28" y="252" class="tick-label">μₜ</text>
+  </svg>
+  <div class="ot-sig-controls">
+    <label>
+      <span>{{ if $fr }}Déplacement{{ else }}Displacement{{ end }} <code>t</code></span>
+      <input type="range" data-ot-t min="0" max="1" step="0.01" value="0.38">
+      <output data-ot-t-val>0.38</output>
+    </label>
+    <label>
+      <span>{{ if $fr }}Régularisation{{ else }}Regularization{{ end }} <code>ε</code></span>
+      <input type="range" data-ot-eps min="0.005" max="0.25" step="0.005" value="0.020">
+      <output data-ot-eps-val>0.020</output>
+    </label>
+  </div>
+  <div class="ot-sig-footer">
+    <p class="ot-sig-readout" data-ot-readout aria-live="polite">⟨C, π_ε⟩ = 0.0412 · H(π_ε) = 1.84</p>
+    <a class="ot-sig-link" href="{{ "projets/optimal-transport-sinkhorn/" | relLangURL }}">{{ if $fr }}Cahier Sinkhorn &amp; Kantorovich →{{ else }}Kantorovich &amp; Sinkhorn study →{{ end }}</a>
+  </div>
+</aside>

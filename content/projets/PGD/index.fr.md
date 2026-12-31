@@ -1,16 +1,19 @@
 ---
-title: "L1-Ball Projected Gradient Descent"
+title: "Descente de gradient projetée sur la boule L1 & FISTA"
 date: 2025-05-20
-weight: 2
-description: "Implémentations NumPy de PGD et FISTA pour les moindres carrés sous contrainte L1, avec projection en O(p log p) et comparaison numérique avec scikit-learn."
+weight: 1
+period: "2025–2026"
+description: "Package Python/NumPy personnel implémentant PGD et FISTA pour les moindres carrés sous contrainte L1, avec projection euclidienne exacte en O(p log p), tests automatisés et validation face à scikit-learn."
 summary: "PGD et FISTA pour le Lasso contraint, avec projection exacte sur la boule L1 et comparaison avec scikit-learn."
 tags: ["Optimisation", "Python", "NumPy", "FISTA"]
 math: true
-lastmod: "2026-10-15"
+lastmod: "2026-12-31"
 code: "https://github.com/marouanedaoudi/L1BallPGD"
-projectType: "Optimisation numérique"
-contribution: "Implémentation Python de PGD, FISTA et de la projection exacte sur la boule L1."
-outcome: "Comparaison numérique avec scikit-learn et étude de convergence sur un exemple synthétique."
+projectType: "Optimisation convexe du premier ordre"
+methods: "Minimisation convexe lisse, gradient projeté PGD (O(1/k)), accélération de Nesterov FISTA (O(1/k²)), projection L1 exacte par tri en O(p log p) (Duchi et al.)."
+contribution: "Auteur unique : architecture du package, projecteur exact sur la boule L1, solveurs PGD et FISTA, intégration continue (pytest, mypy, ruff) et benchmark scikit-learn."
+outcome: "Faisabilité exacte des itérés ; écart L2 face à scikit-learn de 3,20 × 10⁻⁸ (PGD, 1 250 pas) et 3,12 × 10⁻⁷ (FISTA, 1 137 pas) en régime p = 200 > n = 100."
+limitation: "Hessienne singulière en grande dimension (p > n, absence de forte convexité globale) ; la convergence numérique vers l’optimum contraint n’implique pas l’identification exacte du support bruité."
 imageAlt: "Comparaison des trajectoires de convergence de PGD et FISTA."
 figures: ["pgd"]
 ---

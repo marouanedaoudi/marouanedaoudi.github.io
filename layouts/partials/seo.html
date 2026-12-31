@@ -34,13 +34,13 @@
 <meta property="og:image" content="{{ $image }}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Marouane Daoudi — Statistics &amp; Machine Learning, University of Montpellier">
+<meta property="og:image:alt" content="Marouane Daoudi — Mathematics &amp; Machine Learning, University of Montpellier">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ $title }}">
 <meta name="twitter:description" content="{{ $description }}">
 <meta name="twitter:image" content="{{ $image }}">
-<meta name="twitter:image:alt" content="Marouane Daoudi — Statistics &amp; Machine Learning, University of Montpellier">
-<meta name="theme-color" content="#FAF9F5">
+<meta name="twitter:image:alt" content="Marouane Daoudi — Mathematics &amp; Machine Learning, University of Montpellier">
+<meta name="theme-color" content="#F6F4EE">
 <link rel="icon" type="image/svg+xml" href="{{ "/favicon.svg" | relURL }}">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ "/favicon.png" | relURL }}">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ "/apple-touch-icon.png" | relURL }}">
@@ -48,7 +48,7 @@
 <link rel="alternate" type="application/rss+xml" title="{{ $name }} — {{ $.Title }}" href="{{ .Permalink }}">
 {{ end -}}
 {{ if not $noindex -}}
-{{- $person := dict "@type" "Person" "@id" $personID "name" $name "givenName" "Marouane" "familyName" "Daoudi" "url" ("/" | absURL) "sameAs" (slice .Site.Params.github .Site.Params.linkedin) "jobTitle" .Site.Params.jobTitle "description" .Site.Params.profileDescription "affiliation" (dict "@type" "CollegeOrUniversity" "name" "Université de Montpellier" "url" "https://www.umontpellier.fr/") "knowsAbout" (slice "Machine learning" "Statistics" "Probability theory") -}}
+{{- $person := dict "@type" "Person" "@id" $personID "name" $name "givenName" "Marouane" "familyName" "Daoudi" "url" ("/" | absURL) "sameAs" (slice .Site.Params.github .Site.Params.linkedin) "jobTitle" .Site.Params.jobTitle "description" .Site.Params.profileDescription "affiliation" (dict "@type" "CollegeOrUniversity" "name" "Université de Montpellier" "url" "https://www.umontpellier.fr/") "knowsAbout" (slice "Machine learning" "Statistical learning" "Mathematical optimization" "Optimal transport" "Information geometry" "Probability theory") -}}
 {{- $webpage := dict "@type" "WebPage" "@id" (printf "%s#webpage" $canonical) "url" $canonical "name" $title "description" $description "inLanguage" .Language.Lang "about" (dict "@id" $personID) -}}
 {{- $graph := slice $person -}}
 {{- if .IsHome -}}

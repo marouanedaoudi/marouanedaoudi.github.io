@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#1e343b"/><text x="32" y="43" text-anchor="middle" font-family="Georgia,serif" font-size="31" fill="#f7f6f2">MD</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#121210"/>
+  <rect x="4" y="4" width="56" height="56" fill="none" stroke="#2E2E2A" stroke-width="1"/>
+  <line x1="16" y1="13" x2="16" y2="51" stroke="#F6F4EE" stroke-width="2.2"/>
+  <line x1="48" y1="13" x2="48" y2="51" stroke="#F6F4EE" stroke-width="2.2"/>
+  <path d="M16 18 C30 18, 34 26, 48 26" fill="none" stroke="#8E8B82" stroke-width="1.6"/>
+  <path d="M16 46 C30 46, 34 38, 48 38" fill="none" stroke="#8E8B82" stroke-width="1.6"/>
+  <path d="M16 32 C28 32, 36 17, 48 17" fill="none" stroke="#E0462B" stroke-width="2.6"/>
+  <circle cx="16" cy="18" r="2.6" fill="#F6F4EE"/>
+  <circle cx="16" cy="32" r="3.2" fill="#E0462B"/>
+  <circle cx="16" cy="46" r="2.6" fill="#F6F4EE"/>
+  <circle cx="48" cy="17" r="3.2" fill="#E0462B"/>
+  <circle cx="48" cy="26" r="2.4" fill="#F6F4EE"/>
+  <circle cx="48" cy="38" r="2.6" fill="#F6F4EE"/>
+</svg>

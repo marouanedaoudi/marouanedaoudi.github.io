@@ -1,0 +1,40 @@
+{{ $fr := eq .Language.Lang "fr" }}
+<div data-ot-figure data-language="{{ .Language.Lang }}" data-source="{{ "data/ot-kantorovich.json" | relURL }}">
+  <figure class="scientific-figure" id="ot-coupling-lab">
+    <figcaption>{{ if $fr }}Du programme linéaire exact de Kantorovich au couplage entropique de Sinkhorn{{ else }}From the exact Kantorovich linear program to entropic Sinkhorn coupling{{ end }}</figcaption>
+    <p class="figure-source">{{ if $fr }}Nuages de points 2D exacts (n = m = 10, graine 0) et solution de programmation linéaire P* (W₂² = 21,3867657515) issus de <code>01_exact_ot.ipynb</code>. L’algorithme de Sinkhorn en domaine logarithmique est calculé en direct dans le navigateur pour comparer la régularisation entropique ε > 0 au sommet exact du polytope de Birkhoff.{{ else }}Exact 2D point clouds (n = m = 10, seed 0) and linear-programming optimal plan P* (W₂² = 21.3867657515) from <code>01_exact_ot.ipynb</code>. Log-domain Sinkhorn iterations run live in the browser to compare entropic regularization ε > 0 against the exact Birkhoff-polytope vertex.{{ end }}</p>
+    <div class="figure-controls">
+      <label>{{ if $fr }}Régularisation ε{{ else }}Regularization ε{{ end }} <input data-ot-reg type="range" min="0.02" max="3.00" step="0.02" value="0.24"><output data-ot-reg-val>0.24</output></label>
+      <label>{{ if $fr }}Interpolation t{{ else }}Interpolation t{{ end }} <input data-ot-time type="range" min="0" max="1" step="0.02" value="0.00"><output data-ot-time-val>0.00</output></label>
+      <label><input data-ot-show-lp type="checkbox" checked> {{ if $fr }}Superposer le couplage PL exact P*{{ else }}Overlay exact LP coupling P*{{ end }}</label>
+    </div>
+    <svg data-ot-plan-svg role="img" viewBox="0 0 620 400" aria-label="{{ if $fr }}Couplage de transport optimal en dimension 2{{ else }}Two-dimensional optimal transport coupling{{ end }}"></svg>
+    <p data-ot-plan-readout class="figure-readout" aria-live="polite"></p>
+    <details>
+      <summary>{{ if $fr }}Comparaison numérique : PL exact vs Sinkhorn(ε){{ else }}Numerical comparison: Exact LP vs Sinkhorn(ε){{ end }}</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>{{ if $fr }}Solveur{{ else }}Solver{{ end }}</th>
+            <th>⟨C, π⟩</th>
+            <th>⟨C, π⟩ − W₂²</th>
+            <th>H(π)</th>
+            <th>‖π1 − a‖₁</th>
+            <th>{{ if $fr }}Arêtes (> 10⁻³){{ else }}Active edges (> 10⁻³){{ end }}</th>
+          </tr>
+        </thead>
+        <tbody data-ot-plan-table></tbody>
+      </table>
+    </details>
+    <p class="figure-source">{{ if $fr }}Les cercles creux représentent la mesure source μ ; les disques vermillon représentent la mesure cible ν. En pointillés noirs : les 10 arêtes de masse 1/10 du couplage exact P*. En traits continus : la masse de π_ε. Lorsque t ∈ (0, 1), les particules déplacées (1 − t)xᵢ + t yⱼ montrent l’interpolation de McCann.{{ else }}Hollow circles denote source atoms μ; vermilion discs denote target atoms ν. Dashed ink lines show the 10 active edges (each of mass 1/10) of the exact LP permutation plan P*. Solid rays show π_ε. For t ∈ (0, 1), displaced particles (1 − t)xᵢ + t yⱼ trace McCann’s interpolation.{{ end }} <a href="{{ "data/ot-kantorovich.json" | relURL }}">[{{ if $fr }}Données &amp; SHA-256{{ else }}Data &amp; SHA-256{{ end }}]</a></p>
+  </figure>
+
+  <figure class="scientific-figure" id="ot-sinkhorn-contraction">
+    <figcaption>{{ if $fr }}Vitesse de contraction marginale de Sinkhorn selon ε{{ else }}Sinkhorn marginal contraction rate across regularization regimes ε{{ end }}</figcaption>
+    <p class="figure-source">{{ if $fr }}Erreur marginale ‖π_ε⁽ᵏ⁾ 1_m − a‖₁ en échelle logarithmique au fil des projections de Bregman alternées (k = 1 … 120), comparant le ε sélectionné à ε = 0,06 (faible régularisation) et ε = 1,20 (forte régularisation).{{ else }}Marginal L1 residual ‖π_ε⁽ᵏ⁾ 1_m − a‖₁ on a logarithmic scale over alternating Bregman projections (k = 1 … 120), comparing the selected ε against ε = 0.06 (weak regularization) and ε = 1.20 (strong regularization).{{ end }}</p>
+    <svg data-ot-conv-svg role="img" viewBox="0 0 620 310" aria-label="{{ if $fr }}Convergence de l’algorithme de Sinkhorn{{ else }}Sinkhorn marginal error convergence{{ end }}"></svg>
+    <p data-ot-conv-readout class="figure-readout" aria-live="polite"></p>
+  </figure>
+  <p data-ot-status class="figure-source" role="status">{{ if $fr }}Chargement du problème de Kantorovich…{{ else }}Loading Kantorovich instance…{{ end }}</p>
+  <script type="application/json" data-ot-payload>{{ readFile "static/data/ot-kantorovich.json" | safeJS }}</script>
+</div>

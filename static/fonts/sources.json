@@ -37,6 +37,36 @@
       "bytes": 4400,
       "sha256": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9",
       "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourceserif4/OFL.txt"
+    },
+    {
+      "path": "static/fonts/source-serif-4-italic-latin-ext.woff2",
+      "bytes": 18452,
+      "sha256": "d06253118f11f443e5799217c5ecaf55f68a1681115fa3a1d947e8ca288e7b8c",
+      "source": "https://fonts.gstatic.com/s/sourceserif4/v15/vEF02_tTDB4M7-auWDN0ahZJW1ge6NmXpVAHV83Bfb_US2D2QYxoUKIkn98pRl9tAsQCnjU.woff2"
+    },
+    {
+      "path": "static/fonts/source-serif-4-italic-latin.woff2",
+      "bytes": 20092,
+      "sha256": "882b7c150c29f29d4f8daae6b8dcae8662aac7f28ca34b34615305154136ecfd",
+      "source": "https://fonts.gstatic.com/s/sourceserif4/v15/vEF02_tTDB4M7-auWDN0ahZJW1ge6NmXpVAHV83Bfb_US2D2QYxoUKIkn98pRl9tDMQC.woff2"
+    },
+    {
+      "path": "static/fonts/source-code-pro-latin-ext.woff2",
+      "bytes": 33568,
+      "sha256": "ab316ee7e4a28a149fe9f74a3e9173c3d14a11bb7d4df898dd2fe10da7b7fe24",
+      "source": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_SiYsKILxRpg3hIP6sJ7fM7PqlM-vWjMY.woff2"
+    },
+    {
+      "path": "static/fonts/source-code-pro-latin.woff2",
+      "bytes": 22044,
+      "sha256": "8b774aaa5137a38ef40f4ac9d36db9a5eee152b2f66589dfdc82ff007fc87135",
+      "source": "https://fonts.gstatic.com/s/sourcecodepro/v32/HI_SiYsKILxRpg3hIP6sJ7fM7PqlPevW.woff2"
+    },
+    {
+      "path": "static/fonts/source-code-pro-OFL.txt",
+      "bytes": 4566,
+      "sha256": "7c940e28a5388e9bba866cf0e408edda45fe0899ba98665b8f6ab31dc5e4b8ff",
+      "source": "https://raw.githubusercontent.com/adobe-fonts/source-code-pro/release/LICENSE.md"
     }
   ]
 }

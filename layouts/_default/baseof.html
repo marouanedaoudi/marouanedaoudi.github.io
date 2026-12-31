@@ -10,7 +10,7 @@
   {{ $css := resources.Get "css/site.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
   {{ $researchCSS := resources.Get "css/research.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ $researchCSS.RelPermalink }}" integrity="{{ $researchCSS.Data.Integrity }}">
-  {{ if or .Params.math (eq .Section "notes") }}
+  {{ if or .IsHome .Params.math (eq .Section "notes") (eq .RelPermalink ("cv/" | relLangURL)) }}
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
   <script defer src="/vendor/katex/katex.min.js"></script>
   <script defer src="/vendor/katex/auto-render.min.js"></script>

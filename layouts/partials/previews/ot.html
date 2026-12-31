@@ -1,0 +1,30 @@
+{{ $fr := eq .Language.Lang "fr" }}{{ $id := printf "preview-ot-%s" .Language.Lang }}
+<figure class="work-preview">
+  <a href="{{ .RelPermalink }}" aria-label="{{ if $fr }}Lire l’étude sur le transport optimal discret{{ else }}Read the discrete optimal transport study{{ end }}">
+    <svg viewBox="-12 0 342 180" role="img" aria-labelledby="{{ $id }}-title {{ $id }}-desc">
+      <title id="{{ $id }}-title">{{ if $fr }}Plan de transport optimal exact de Kantorovich (graine 0){{ else }}Exact Kantorovich optimal transport coupling (seed 0){{ end }}</title>
+      <desc id="{{ $id }}-desc">{{ if $fr }}Couplage optimal biparti entre n=10 points sources et m=10 points cibles dans R2, W2^2 = 21,3868.{{ else }}Exact bipartite optimal coupling between n=10 source points and m=10 target points in R2, W2^2 = 21.3868.{{ end }}</desc>
+      <path d="M32,18V152H276" class="reference" stroke-dasharray="none"/>
+      <path d="M131.07,119.6L237.83,50.49 M148.86,114.9L261.63,55.67 M108.21,109.82L224.9,46.82 M102.4,142.06L204.71,75.8 M105.18,116.16L207.42,50.57 M46.37,121.32L195.51,61.68 M83.66,131.49L207.81,60.1 M107.91,123.25L214.59,53.17" class="series" stroke-opacity="0.65"/>
+      <path d="M171.79,98.22L257.5,27.94 M140.95,96.32L225.96,30.46" class="series-accent"/>
+      <g fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5">
+        <circle cx="131.07" cy="119.6" r="2.8"/><circle cx="148.86" cy="114.9" r="2.8"/>
+        <circle cx="108.21" cy="109.82" r="2.8"/><circle cx="171.79" cy="98.22" r="3.1"/>
+        <circle cx="102.4" cy="142.06" r="2.8"/><circle cx="105.18" cy="116.16" r="2.8"/>
+        <circle cx="46.37" cy="121.32" r="2.8"/><circle cx="83.66" cy="131.49" r="2.8"/>
+        <circle cx="107.91" cy="123.25" r="2.8"/><circle cx="140.95" cy="96.32" r="3.1"/>
+      </g>
+      <g fill="var(--accent)">
+        <circle cx="225.96" cy="30.46" r="3.1"/><circle cx="207.42" cy="50.57" r="2.8"/>
+        <circle cx="261.63" cy="55.67" r="2.8"/><circle cx="204.71" cy="75.8" r="2.8"/>
+        <circle cx="214.59" cy="53.17" r="2.8"/><circle cx="195.51" cy="61.68" r="2.8"/>
+        <circle cx="224.9" cy="46.82" r="2.8"/><circle cx="237.83" cy="50.49" r="2.8"/>
+        <circle cx="207.81" cy="60.1" r="2.8"/><circle cx="257.5" cy="27.94" r="3.1"/>
+      </g>
+      <text x="52" y="102" class="tick-label">μ (n = 10)</text>
+      <text x="272" y="74" text-anchor="end" class="tick-label">ν (m = 10)</text>
+      <text x="154" y="170" text-anchor="middle" class="tick-label">W₂²(μ, ν) = 21.3868</text>
+    </svg>
+  </a>
+  <figcaption>{{ if $fr }}Couplage optimal PL exact · graine 0 (vérifié face à POT){{ else }}Exact Kantorovich LP coupling · seed 0 (verified vs POT){{ end }}</figcaption>
+</figure>

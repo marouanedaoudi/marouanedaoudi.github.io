@@ -1,16 +1,22 @@
 ---
 title: "Slitherlink Shiny"
 date: 2026-03-31
-lastmod: 2026-10-15
-weight: 3
-description: "Un package R pour Slitherlink : propagation de contraintes, retour arrière et validation de boucle, avec une trace interactive issue du code."
-summary: "Suivre le solveur R, des déductions locales à une boucle valide."
+lastmod: "2026-12-31"
+weight: 5
+tier: "archive"
+period: "2026"
+description: "Package R personnel pour Slitherlink : propagation locale de contraintes, recherche par retour arrière et validation de boucle connexe par BFS, avec trace interactive issue du code."
+summary: "Suivre le solveur R, des déductions locales jusqu’à la formation d’une boucle fermée unique."
 tags: ["R", "Shiny", "Contraintes", "Backtracking"]
 math: true
 figures: ["slitherlink"]
 code: "https://github.com/marouanedaoudi/slitherlink-shiny"
 docs: "https://marouanedaoudi.github.io/slitherlink-shiny/"
-projectType: "Package R et algorithmes"
+projectType: "Package R & algorithmique discrète"
+methods: "Déductions locales sur cellules et degrés de sommets, propagation jusqu’au point fixe, branchement par marge minimale, backtracking et parcours en largeur (BFS)."
+contribution: "Auteur unique : structures de données du package R, solveur, compteur de solutions, documentation pkgdown et application Shiny."
+outcome: "Trace déterministe pas à pas de la propagation et du retour sur trace, avec élagage des sous-boucles fermées prématurées."
+limitation: "solve_grid() renvoie la première boucle valide ; l’unicité d’une grille générée est contrôlée séparément par count_solutions(..., max = 2)."
 preview: "slitherlink"
 ---
 

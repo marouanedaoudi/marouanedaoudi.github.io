@@ -1,15 +1,21 @@
 ---
 title: "Recip Score"
 date: 2024-02-10
-lastmod: 2026-10-15
-weight: 4
-description: "A Python team project joining recipe and nutritional data. An interactive example traces actual ingredient rows through the historical scoring implementation."
-summary: "From matched ingredients to weighted nutrient values and a historical score."
-tags: ["Python", "Data analysis", "Team project"]
+lastmod: "2026-12-31"
+weight: 6
+tier: "archive"
+period: "2024–2025"
+description: "Undergraduate Python team project joining recipe and USDA nutritional data, documented with an interactive audit of actual ingredient rows through the repository's scoring code."
+summary: "From matched ingredients to weighted nutrient values and a transparent audit of the repository's scoring implementation."
+tags: ["Python", "Data pipeline", "Team project"]
 math: true
 figures: ["recip"]
 code: "https://github.com/akram3409/recip_score"
-projectType: "Team data project"
+projectType: "Undergraduate software team project"
+methods: "Lexical record matching, mass-weighted nutrient aggregation per 100 g, threshold scoring rule and set-intersection search endpoint."
+contribution: "Four-student team project. Personal commits: pytest data-loading test suite, ingredient-intersection recipe search feature, Sphinx documentation and web templates."
+outcome: "End-to-end reproducible trace exposing lexical matching uncertainty, rounding sensitivity near thresholds and exact column conventions."
+limitation: "Heuristic word overlap is not semantic food equivalence, and the historical threshold code does not implement current official Nutri-Score specifications."
 preview: "recip"
 ---
 

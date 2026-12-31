@@ -1,16 +1,22 @@
 ---
 title: "Slitherlink Shiny"
 date: 2026-03-31
-lastmod: 2026-10-15
-weight: 3
-description: "An R package for Slitherlink: local constraint propagation, backtracking and loop validation, with a source-based interactive trace."
-summary: "Follow the actual R solver from local deductions to a valid loop."
+lastmod: "2026-12-31"
+weight: 5
+tier: "archive"
+period: "2026"
+description: "Solo R package for Slitherlink: local constraint propagation, backtracking search and BFS single-loop validation, with a source-based interactive trace."
+summary: "Follow the actual R solver from local deductions to a valid single closed loop."
 tags: ["R", "Shiny", "Constraints", "Backtracking"]
 math: true
 figures: ["slitherlink"]
 code: "https://github.com/marouanedaoudi/slitherlink-shiny"
 docs: "https://marouanedaoudi.github.io/slitherlink-shiny/"
-projectType: "R package and algorithms"
+projectType: "R package & discrete algorithms"
+methods: "Cell/vertex degree deduction rules, fixed-point constraint propagation, minimum-slack branching heuristic, backtracking and BFS loop connectivity."
+contribution: "Solo author: R package data structures, solver, uniqueness counter, pkgdown documentation and Shiny web interface."
+outcome: "Exact step-by-step trace of propagation and backtracking on library grids, with topological pruning of premature sub-loops."
+limitation: "solve_grid() returns the first valid loop; puzzle uniqueness is enforced separately during generation via count_solutions(..., max = 2)."
 preview: "slitherlink"
 ---
 

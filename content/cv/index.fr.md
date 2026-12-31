@@ -1,16 +1,25 @@
 ---
 title: "Curriculum vitae"
-lastmod: "2026-10-15"
-description: "Curriculum vitae de Marouane Daoudi : formation en mathématiques et statistique, projets académiques, programmation et langues."
+lastmod: "2026-12-31"
+description: "Curriculum vitae académique de Marouane Daoudi : stage de recherche à venir à Taïwan en transport optimal et géométrie de l’information, formation en mathématiques et statistique, et projets en machine learning."
 pdf: "/uploads/cv-fr.pdf"
 showDate: false
 showAuthor: false
 ---
 
 **Marouane Daoudi** · Montpellier, France  
-[Courriel](mailto:marouane.daoudi@etu.umontpellier.fr) · [GitHub](https://github.com/marouanedaoudi) · [LinkedIn](https://fr.linkedin.com/in/daoudimarouane)
+[marouane.daoudi@etu.umontpellier.fr](mailto:marouane.daoudi@etu.umontpellier.fr) · [GitHub](https://github.com/marouanedaoudi) · [LinkedIn](https://fr.linkedin.com/in/daoudimarouane)
 
-À la recherche d’un stage en machine learning à Taïwan.
+**En recherche d’opportunités de doctorat en machine learning et dans ses fondements mathématiques (automne 2027).**  
+*Intérêts de recherche :* Apprentissage statistique · Optimisation · Transport optimal · Géométrie de l’information · Deep learning.
+
+## Recherche à venir
+
+<div class="cv-entry"><h3>Stage de recherche à venir à Taïwan</h3><span class="cv-date">Mars–août 2027</span></div>
+
+*Transport optimal et géométrie de l’information pour l’intelligence artificielle*
+
+- Stage de recherche de fin de master de six mois consacré au transport optimal, à la géométrie de l’information et à leurs applications en apprentissage automatique et intelligence artificielle.
 
 ## Formation
 
@@ -18,19 +27,19 @@ showAuthor: false
 
 Université de Montpellier · En cours
 
-- [Programme](https://formations.umontpellier.fr/fr/formations/master-XB/master-mathematiques-ME157/statistique-et-science-des-donnees-ssd-KKIDCY8N/m2-statistique-et-science-des-donnees-ssd-biostats-KKIDDT0T.html) : apprentissage statistique, statistique bayésienne, estimation non paramétrique, modèles linéaires généralisés, analyse multivariée et modèles à variables latentes.
+- [Enseignements](https://formations.umontpellier.fr/fr/formations/master-XB/master-mathematiques-ME157/statistique-et-science-des-donnees-ssd-KKIDCY8N/m2-statistique-et-science-des-donnees-ssd-biostats-KKIDDT0T.html) : apprentissage statistique, inférence pénalisée et en grande dimension, statistique bayésienne, estimation non paramétrique, modèles linéaires généralisés, analyse multivariée et modèles à variables latentes.
 
 <div class="cv-entry"><h3>M1 Mathématiques appliquées</h3><span class="cv-date">2025–2026</span></div>
 
 Université de Montpellier
 
-- Probabilités et processus stochastiques, statistique inférentielle, optimisation, séries temporelles, théories de l’information et de la décision, analyse multidimensionnelle, modèles linéaires et développement logiciel.
+- Probabilités et processus stochastiques, statistique inférentielle, optimisation, théories de l’information et de la décision, séries temporelles, analyse multidimensionnelle, modèles linéaires et développement logiciel.
 
 <div class="cv-entry"><h3>Licence 3 Mathématiques</h3><span class="cv-date">2024–2025</span></div>
 
 Université de Montpellier
 
-- Théorie de la mesure, probabilités, modélisation stochastique, optimisation convexe, analyse numérique, calcul différentiel et topologie.
+- Théorie de la mesure et intégration, probabilités, optimisation convexe, analyse numérique, calcul différentiel et topologie.
 
 <div class="cv-entry"><h3>Classes préparatoires scientifiques (CPGE)</h3><span class="cv-date">2022–2024</span></div>
 
@@ -42,42 +51,47 @@ Lycée Descartes, Tours
 
 Lycée Jean Moulin, Béziers · Mention Bien
 
-## Projets sélectionnés
+## Projets scientifiques sélectionnés
 
-<div class="cv-entry"><h3>Bandits adaptatifs et tests multiples</h3><span class="cv-date">2025–2026</span></div>
+<div class="cv-entry"><h3>L1BallPGD — Solveurs du premier ordre pour le Lasso contraint</h3><span class="cv-date">2025–2026</span></div>
+
+- Package Python/NumPy personnel implémentant PGD et FISTA avec projection euclidienne exacte en $\mathcal{O}(p\log p)$ sur la boule $\ell_1$ (Duchi et al.), suite de tests typée (`pytest`, `mypy`) et validation numérique face à `scikit-learn`.
+
+[Étude](/fr/projets/pgd/) · [Code](https://github.com/marouanedaoudi/L1BallPGD)
+
+<div class="cv-entry"><h3>Transport optimal discret — sinkhorn-from-scratch</h3><span class="cv-date">2026 (en cours)</span></div>
+
+- Cahiers d’implémentation personnels en NumPy/SciPy : résolution exacte par programmation linéaire du problème de Kantorovich et couplage $W_2^2$ vérifié face à POT, avec feuille de route vers la régularisation entropique de Sinkhorn et les potentiels duaux.
+
+[Étude](/fr/projets/optimal-transport-sinkhorn/) · [Code](https://github.com/marouanedaoudi/sinkhorn-from-scratch)
+
+<div class="cv-entry"><h3>Bandits adaptatifs et tests multiples séquentiels</h3><span class="cv-date">2025–2026</span></div>
 
 Avec Ines Bahraoui et Chams-Eddine Bouaziz ; encadrement : Adrien Nguyen-Huu et Luka Boisgibault.
 
-- Étude et implémentation de méthodes de tests multiples séquentiels ; comparaison des allocations adaptative et uniforme ; simulations et analyse des limites statistiques.
+- Contrôle séquentiel du FDR (Jamieson–Jain) : implémentation personnelle des suites de confiance par mélange gaussien, de l’inférence à deux échantillons sous contrôle incertain, des corrections de prévisibilité des e-processus et de Successive Rejects.
 
-[Présentation](/fr/projets/bandit-simulation/) · [Code](https://github.com/Chams22/bandit_approach_simulation) · [Rapport](/uploads/bandit.pdf)
+[Étude](/fr/projets/bandit-simulation/) · [Code](https://github.com/Chams22/bandit_approach_simulation) · [Rapport](/uploads/bandit.pdf)
 
-<div class="cv-entry"><h3>L1BallPGD</h3><span class="cv-date">2025</span></div>
+<div class="cv-entry"><h3>Apprentissage statistique et sélection imbriquée de modèles (BICAR-ICU)</h3><span class="cv-date">2026</span></div>
 
-- Implémentations NumPy de PGD et FISTA pour les moindres carrés sous contrainte L1, avec projection exacte sur la boule L1, expériences synthétiques et comparaison numérique avec scikit-learn.
+Avec Chams-Eddine Bouaziz et Lucas Dupuy ; encadrement : Maïlis Amico et Élodie Brunel-Piccinini.
 
-[Présentation](/fr/projets/pgd/) · [Code](https://github.com/marouanedaoudi/L1BallPGD)
+- Validation croisée stratifiée imbriquée sans fuite d’information et bootstrap apparié comparant régressions logistiques (EMV, AIC, Ridge, LASSO), AD-PLS et forêt aléatoire ($n=399$) ; rédaction de l’audit de cohérence des données et de la synthèse scientifique.
 
-<div class="cv-entry"><h3>Slitherlink Shiny</h3><span class="cv-date">2026</span></div>
+[Étude](/fr/projets/bicar-icu-statistical-learning/) · [Code](https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction)
 
-- Package R avec validation de grilles, propagation de contraintes, backtracking, génération de puzzles et interface Shiny interactive.
+<div class="cv-entry"><h3>Slitherlink Shiny — Propagation de contraintes &amp; backtracking</h3><span class="cv-date">2026</span></div>
 
-[Présentation](/fr/projets/slitherlink-shiny/) · [Code](https://github.com/marouanedaoudi/slitherlink-shiny) · [Documentation](https://marouanedaoudi.github.io/slitherlink-shiny/)
+- Package R personnel combinant validation de grilles, règles de déduction locale, recherche par retour sur trace, validation topologique par parcours en largeur et interface Shiny interactive.
 
-<div class="cv-entry"><h3>Recip Score</h3><span class="cv-date">2024</span></div>
-
-Avec Akram El Mahzoum, Chams-Eddine Bouaziz et Moussa Diagne.
-
-- Application Python croisant données de recettes et données nutritionnelles pour calculer des scores et sélectionner des recettes à partir d’ingrédients disponibles.
-
-[Présentation](/fr/projets/recipscore/) · [Code](https://github.com/akram3409/recip_score)
+[Étude](/fr/projets/slitherlink-shiny/) · [Code](https://github.com/marouanedaoudi/slitherlink-shiny) · [Documentation](https://marouanedaoudi.github.io/slitherlink-shiny/)
 
 ## Compétences techniques
 
-- **Python :** NumPy, pandas, scikit-learn ; calcul numérique et analyse de données.
-- **R :** dplyr, Shiny ; programmation statistique et développement de packages.
-- **Outils :** SQL, LaTeX, Git et GitHub.
+- **Calcul scientifique :** Python (NumPy, SciPy, scikit-learn, statsmodels, pandas, pytest), R (développement de packages, Shiny), SQL.
+- **Rédaction mathématique & ingénierie :** LaTeX, Git, GitHub Actions CI, cahiers reproductibles et visualisations scientifiques interactives.
 
 ## Langues
 
-Anglais : C1 · Arabe : intermédiaire · Espagnol : scolaire
+Français : langue maternelle · Anglais : C1 · Arabe : intermédiaire · Espagnol : scolaire

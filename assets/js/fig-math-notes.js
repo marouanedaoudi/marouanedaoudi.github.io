@@ -46,7 +46,7 @@
         var c=chart(host,{title:fr?'Fonctions de répartition':'Cumulative distribution functions',x:[-4,4],y:[0,1],xt:[-4,-2,0,2,4],yt:[0,.5,1]});
         if(sigma===0) {c.path([[-4,0],[0,0]],'reference');c.path([[0,1],[4,1]],'reference');c.dot([0,0],true);c.dot([0,1],false);}
         else c.path(samples(-4,4,x=>normal(x/sigma)),'reference');
-        c.path(samples(-4,4,x=>normal(x/sn)),'series-accent',animate);c.label([-3.8,.9],fr?'bleu : Fₙ · pointillé : limite':'blue: Fₙ · dashed: limit');
+        c.path(samples(-4,4,x=>normal(x/sn)),'series-accent',animate);c.label([-3.8,.9],fr?'vermillon : Fₙ · pointillé : limite':'vermilion: Fₙ · dashed: limit');
         var p=chart(host,{title:fr?'Fonctions caractéristiques':'Characteristic functions',x:[-4,4],y:[0,1.1],xt:[-4,-2,0,2,4],yt:[0,.5,1],xlabel:'t'});
         p.path(samples(-4,4,x=>Math.exp(-sigma*sigma*x*x/2)),'reference');p.path(samples(-4,4,x=>Math.exp(-sn*sn*x*x/2)),'series-accent',animate);
         readout.textContent='σₙ = σ + n⁻¹ᐟ² = '+sn.toFixed(3)+'. '+(sigma===0?(fr?'La limite est δ₀ ; Fₙ(0)=½ reste différent de F(0)=1. La convergence étroite ne teste F qu’en ses points de continuité.':'The limit is δ₀; Fₙ(0)=½ remains different from F(0)=1. Weak convergence tests F only at its continuity points.'):(fr?'La limite a pour écart-type σ = ':'The limit has standard deviation σ = ')+sigma+'.');
@@ -59,7 +59,7 @@
         readout.textContent=(fr?'Mélange de la loi uniforme sur [−2,2] et de δ₀. ':'Mixture of the uniform distribution on [−2,2] and δ₀. ')+'F(0−) = '+((1-mass)/2).toFixed(3)+' ; F(0) = '+f(0).toFixed(3)+' ; F(0)−F(0−) = '+mass.toFixed(2)+'.';
       } else if(kind==='slutsky') {
         var c=chart(host,{title:fr?'Xₙ = Z, Yₙ = Z/n, Z ∼ N(0,1)':'Xₙ = Z, Yₙ = Z/n, Z ∼ N(0,1)',x:[-4,4],y:[0,1],xt:[-4,-2,0,2,4],yt:[0,.5,1]});
-        c.path(samples(-4,4,normal),'reference');c.path(samples(-4,4,x=>normal(x/(1+1/n))),'series-accent',animate);c.label([-3.8,.9],fr?'bleu : Xₙ+Yₙ · pointillé : Z':'blue: Xₙ+Yₙ · dashed: Z');
+        c.path(samples(-4,4,normal),'reference');c.path(samples(-4,4,x=>normal(x/(1+1/n))),'series-accent',animate);c.label([-3.8,.9],fr?'vermillon : Xₙ+Yₙ · pointillé : Z':'vermilion: Xₙ+Yₙ · dashed: Z');
         readout.textContent='Xₙ + Yₙ ∼ N(0, (1+1/n)²). P(|Yₙ| > ¼) ≈ '+twoSidedNormalTail(n/4).toExponential(2)+'. '+(fr?'Exemple dépendant construit pour la figure ; la preuve ne suppose aucune indépendance.':'A dependent example constructed for the figure; the proof assumes no independence.');
       } else if(kind==='series') {
         var total=0, changed=0, base=[],perturbed=[];

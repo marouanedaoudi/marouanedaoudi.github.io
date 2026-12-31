@@ -1,81 +1,124 @@
-\documentclass[a4paper,11pt]{article}
+\documentclass[a4paper,10.5pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
-\usepackage[margin=16mm]{geometry}
+\usepackage[top=13mm,bottom=13mm,left=14.5mm,right=14.5mm]{geometry}
+\usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \input{glyphtounicode}
 \pdfgentounicode=1
-\hypersetup{pdftitle={Marouane Daoudi - Curriculum vitae},pdfauthor={Marouane Daoudi},pdfsubject={Academic curriculum vitae},pdfcreator={pdfLaTeX},pdflang={en-GB}}
+\definecolor{ink}{HTML}{121210}
+\definecolor{muted}{HTML}{57554F}
+\definecolor{accent}{HTML}{C43018}
+\definecolor{rule}{HTML}{C9C5B8}
+\hypersetup{
+  pdftitle={Marouane Daoudi - Curriculum vitae},
+  pdfauthor={Marouane Daoudi},
+  pdfsubject={Academic curriculum vitae - Mathematics and Machine Learning},
+  pdfcreator={pdfLaTeX},
+  pdflang={en-GB}
+}
 \urlstyle{same}
 \pagestyle{empty}
+\color{ink}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0pt}
-\setlength{\emergencystretch}{1em}
+\setlength{\emergencystretch}{1.4em}
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
-\newcommand{\cvsection}[1]{\par\vspace{7pt}{\fontsize{12}{14}\selectfont\scshape #1}\par\vspace{2pt}\hrule height 0.3pt\vspace{4pt}}
-\newcommand{\cventry}[3]{\par\vspace{3pt}\textbf{#1} #3\hfill{\fontsize{9.8}{11.5}\selectfont\textit{#2}}\par}
-\newenvironment{cvitems}{\begin{list}{\textbullet}{\setlength{\leftmargin}{1.1em}\setlength{\labelsep}{0.35em}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}\setlength{\parsep}{0pt}\setlength{\partopsep}{0pt}}}{\end{list}}
+\newcommand{\cvsection}[1]{%
+  \par\vspace{5.2pt}%
+  {\fontsize{10.8}{12.5}\selectfont\scshape #1}%
+  \par\vspace{1.6pt}{\color{rule}\hrule height 0.45pt}\vspace{2.8pt}%
+}
+\newcommand{\cventry}[3]{%
+  \par\vspace{2.1pt}\textbf{#1}#3\hfill{\fontsize{9.2}{10.8}\selectfont\color{muted}\textit{#2}}\par%
+}
+\newcommand{\cvlinks}[1]{{\fontsize{8.8}{10.5}\selectfont\color{muted}\enspace #1}}
+\newenvironment{cvitems}{%
+  \begin{list}{{\color{accent}\raisebox{0.42ex}{\rule{0.42ex}{0.42ex}}}}{%
+    \setlength{\leftmargin}{1.05em}%
+    \setlength{\labelsep}{0.42em}%
+    \setlength{\itemsep}{1.2pt}%
+    \setlength{\topsep}{1.2pt}%
+    \setlength{\parsep}{0pt}%
+    \setlength{\partopsep}{0pt}%
+  }%
+}{\end{list}}
+
 \begin{document}
-\fontsize{11}{13}\selectfont
+\fontsize{9.8}{11.75}\selectfont
 \raggedright
-\begin{center}
-{\fontsize{22}{25}\selectfont\scshape Marouane Daoudi}\\[4pt]
-{\fontsize{9.7}{12}\selectfont Montpellier, France \enspace\textperiodcentered\enspace \href{mailto:marouane.daoudi@etu.umontpellier.fr}{marouane.daoudi@etu.umontpellier.fr}}\\[2pt]
-{\fontsize{9.7}{12}\selectfont \href{https://marouanedaoudi.github.io/}{marouanedaoudi.github.io}\enspace\textperiodcentered\enspace\href{https://github.com/marouanedaoudi}{GitHub: marouanedaoudi}\enspace\textperiodcentered\enspace\href{https://fr.linkedin.com/in/daoudimarouane}{LinkedIn}}\\[5pt]
-{\fontsize{10}{12}\selectfont\textit{Seeking a machine learning research internship in Taiwan.}}
-\end{center}
-\vspace{-5pt}
+
+{\fontsize{20.5}{23}\selectfont\scshape Marouane Daoudi}\hfill{\fontsize{9.4}{11.5}\selectfont\color{muted}Montpellier, France}\\[3pt]
+{\fontsize{9.3}{11.5}\selectfont
+\href{mailto:marouane.daoudi@etu.umontpellier.fr}{marouane.daoudi@etu.umontpellier.fr}\enspace\textperiodcentered\enspace
+\href{https://marouanedaoudi.github.io/}{marouanedaoudi.github.io}\enspace\textperiodcentered\enspace
+\href{https://github.com/marouanedaoudi}{github.com/marouanedaoudi}\enspace\textperiodcentered\enspace
+\href{https://fr.linkedin.com/in/daoudimarouane}{LinkedIn}}\\[5pt]
+{\color{accent}\rule{1.8em}{1pt}}\enspace{\fontsize{9.8}{11.8}\selectfont\textbf{Seeking PhD opportunities in Machine Learning and its mathematical foundations (Fall 2027).}}\\[2pt]
+{\fontsize{9.4}{11.4}\selectfont\color{muted}\textit{Research interests:} Statistical learning $\cdot$ Optimization $\cdot$ Optimal transport $\cdot$ Information geometry $\cdot$ Deep learning.}
+
+\cvsection{Upcoming Research}
+\cventry{Upcoming Research Internship in Taiwan}{March--August 2027}{}
+{\fontsize{9.6}{11.5}\selectfont\textit{Optimal Transport and Information Geometry for Artificial Intelligence}}\par
+\begin{cvitems}
+\item Six-month Master's research internship dedicated to optimal transport, information geometry and their applications to machine learning and artificial intelligence.
+\end{cvitems}
+
 \cvsection{Education}
 \cventry{M2 Statistics and Data Science}{2026--2027}{}
-\textit{University of Montpellier, France · In progress}\\[1pt]
+{\fontsize{9.5}{11.3}\selectfont\textit{University of Montpellier, France $\cdot$ In progress}}\par
 \begin{cvitems}
-\item \href{https://formations.umontpellier.fr/fr/formations/master-XB/master-mathematiques-ME157/statistique-et-science-des-donnees-ssd-KKIDCY8N/m2-statistique-et-science-des-donnees-ssd-biostats-KKIDDT0T.html}{Programme}: statistical learning, Bayesian statistics, nonparametric estimation, generalized linear models, multivariate analysis and latent-variable models.
+\item \href{https://formations.umontpellier.fr/fr/formations/master-XB/master-mathematiques-ME157/statistique-et-science-des-donnees-ssd-KKIDCY8N/m2-statistique-et-science-des-donnees-ssd-biostats-KKIDDT0T.html}{Coursework}: statistical learning, high-dimensional and penalized inference, Bayesian statistics, nonparametric estimation, generalized linear models, multivariate analysis and latent-variable models.
 \end{cvitems}
 \cventry{M1 Applied Mathematics}{2025--2026}{}
-\textit{University of Montpellier, France}\\[1pt]
+{\fontsize{9.5}{11.3}\selectfont\textit{University of Montpellier, France}}\par
 \begin{cvitems}
-\item Probability and stochastic processes, statistical inference, optimization, time series, information and decision theory, multidimensional data analysis, linear models and software development.
+\item Probability and stochastic processes, statistical inference, optimization, information and decision theory, time series, multidimensional data analysis, linear models and scientific software development.
 \end{cvitems}
-\cventry{Third year, Bachelor's degree in Mathematics}{2024--2025}{}
-\textit{University of Montpellier, France}\\[1pt]
+\cventry{BSc in Mathematics (Licence 3)}{2024--2025}{}
+{\fontsize{9.5}{11.3}\selectfont\textit{University of Montpellier, France}}\par
 \begin{cvitems}
-\item Measure theory, probability, stochastic modelling, convex optimization, numerical analysis, differential calculus and topology.
+\item Measure theory and integration, probability, convex optimization, numerical analysis, differential calculus and topology.
 \end{cvitems}
-\cventry{Scientific preparatory classes (CPGE)}{2022--2024}{}
-\textit{Lycée Descartes, Tours, France}\\[1pt]
+\cventry{Classes pr\'eparatoires aux grandes \'ecoles (CPGE)}{2022--2024}{}
+{\fontsize{9.5}{11.3}\selectfont\textit{Lyc\'ee Descartes, Tours, France $\cdot$ Intensive undergraduate training in mathematics, physics and computer science}}\par
+\cventry{French General Baccalaureate}{2022}{\cvlinks{\textit{Lyc\'ee Jean Moulin, B\'eziers, France $\cdot$ Mention Bien}}}
+
+\cvsection{Selected Scientific Projects}
+\cventry{L1BallPGD --- First-order solvers for the constrained Lasso}{2025--2026}{\cvlinks{\href{https://marouanedaoudi.github.io/projets/pgd/}{Study} $\cdot$ \href{https://github.com/marouanedaoudi/L1BallPGD}{Code}}}
 \begin{cvitems}
-\item Intensive undergraduate preparation in mathematics, physics and computer science.
+\item Solo Python/NumPy package implementing PGD and FISTA with exact $\mathcal{O}(p\log p)$ Euclidean projection onto the $\ell_1$ ball (Duchi et al.), typed and tested suite, and numerical validation against \texttt{scikit-learn} ($\ell_2$ gap $\le 3.2\times 10^{-7}$).
 \end{cvitems}
-\cventry{French general baccalaureate}{2022}{}
-\textit{Lycée Jean Moulin, Béziers, France · \textit{Mention Bien}}\\[1pt]
-\cvsection{Selected projects}
-\cventry{Adaptive bandits and multiple testing}{2025--2026}{{\fontsize{9}{10.5}\selectfont\enspace \href{https://marouanedaoudi.github.io/projets/bandit-simulation/}{Project} · \href{https://github.com/Chams22/bandit_approach_simulation}{Code} · \href{https://marouanedaoudi.github.io/uploads/bandit.pdf}{Report, in French}}}
-{\fontsize{9.7}{11.5}\selectfont With Ines Bahraoui and Chams-Eddine Bouaziz; supervised by Adrien Nguyen-Huu and Luka Boisgibault.}\par
+
+\cventry{Discrete Optimal Transport --- \texttt{sinkhorn-from-scratch}}{2026 (ongoing)}{\cvlinks{\href{https://marouanedaoudi.github.io/projets/optimal-transport-sinkhorn/}{Study} $\cdot$ \href{https://github.com/marouanedaoudi/sinkhorn-from-scratch}{Code}}}
 \begin{cvitems}
-\item Study and implementation of sequential multiple-testing methods; comparison of adaptive and uniform allocation; simulations and analysis of statistical limitations.
+\item Personal NumPy/SciPy implementation notebooks on computational optimal transport: exact Kantorovich linear program and $W_2^2$ coupling verified against POT, extending toward entropic Sinkhorn iterations and dual potentials.
 \end{cvitems}
-\cventry{L1BallPGD}{2025}{{\fontsize{9}{10.5}\selectfont\enspace \href{https://marouanedaoudi.github.io/projets/pgd/}{Project} · \href{https://github.com/marouanedaoudi/L1BallPGD}{Code}}}
+
+\cventry{Adaptive Bandits and Sequential Multiple Testing}{2025--2026}{\cvlinks{\href{https://marouanedaoudi.github.io/projets/bandit-simulation/}{Study} $\cdot$ \href{https://github.com/Chams22/bandit_approach_simulation}{Code} $\cdot$ \href{https://marouanedaoudi.github.io/uploads/bandit.pdf}{Report (FR)}}}
+{\fontsize{9.2}{11}\selectfont\color{muted}With Ines Bahraoui and Chams-Eddine Bouaziz; supervised by Adrien Nguyen-Huu and Luka Boisgibault.}\par
 \begin{cvitems}
-\item NumPy implementations of PGD and FISTA for L1-constrained least squares, with exact L1-ball projection, synthetic experiments and numerical comparison with scikit-learn.
+\item Sequential FDR control (Jamieson--Jain): implemented normal-mixture confidence sequences, two-sample inference under control uncertainty, betting/e-process predictability fixes and Successive Rejects across synthetic and megastudy traces.
 \end{cvitems}
-\cventry{Slitherlink Shiny}{2026}{{\fontsize{9}{10.5}\selectfont\enspace \href{https://marouanedaoudi.github.io/projets/slitherlink-shiny/}{Project} · \href{https://github.com/marouanedaoudi/slitherlink-shiny}{Code} · \href{https://marouanedaoudi.github.io/slitherlink-shiny/}{Documentation}}}
+
+\cventry{Statistical Learning and Nested Model Selection (BICAR-ICU)}{2026}{\cvlinks{\href{https://marouanedaoudi.github.io/projets/bicar-icu-statistical-learning/}{Study} $\cdot$ \href{https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction}{Code}}}
+{\fontsize{9.2}{11}\selectfont\color{muted}With Chams-Eddine Bouaziz and Lucas Dupuy; supervised by Ma\"ilis Amico and \'Elodie Brunel-Piccinini.}\par
 \begin{cvitems}
-\item R package with grid validation, constraint propagation, backtracking, puzzle generation and an interactive Shiny interface.
+\item Leakage-free nested 5-fold cross-validation and paired bootstrap comparing MLE/stepwise-AIC/Ridge/LASSO logistic models, PLS-DA and Random Forest ($n=399$); authored data-consistency audit and scientific synthesis.
 \end{cvitems}
-\cventry{Recip Score}{2024}{{\fontsize{9}{10.5}\selectfont\enspace \href{https://marouanedaoudi.github.io/projets/recipscore/}{Project} · \href{https://github.com/akram3409/recip_score}{Code}}}
-{\fontsize{9.7}{11.5}\selectfont With Akram El Mahzoum, Chams-Eddine Bouaziz and Moussa Diagne.}\par
+
+\cventry{Slitherlink Shiny --- Constraint Propagation \& Backtracking}{2026}{\cvlinks{\href{https://marouanedaoudi.github.io/projets/slitherlink-shiny/}{Study} $\cdot$ \href{https://github.com/marouanedaoudi/slitherlink-shiny}{Code} $\cdot$ \href{https://marouanedaoudi.github.io/slitherlink-shiny/}{Docs}}}
 \begin{cvitems}
-\item Python application combining recipe and nutritional data to compute scores and select recipes from available ingredients.
+\item Solo R package combining local deduction rules, backtracking search, BFS single-loop validation and a Shiny interface.
 \end{cvitems}
-\cvsection{Technical skills}
+
+\cvsection{Technical Skills \& Languages}
 \begin{cvitems}
-\item \textbf{Python:} NumPy, pandas, scikit-learn; numerical computation and data analysis.
-\item \textbf{R:} dplyr, Shiny; statistical programming and package development.
-\item \textbf{Tools:} SQL, LaTeX, Git and GitHub.
+\item \textbf{Scientific computing:} Python (NumPy, SciPy, scikit-learn, statsmodels, pandas, pytest), R (package development, Shiny), SQL.
+\item \textbf{Mathematical writing \& engineering:} \LaTeX, Git, GitHub Actions CI, reproducible notebooks and interactive web visualizations.
+\item \textbf{Languages:} French (native) $\cdot$ English (C1) $\cdot$ Arabic (intermediate) $\cdot$ Spanish (basic).
 \end{cvitems}
-\cvsection{Languages}
-English: C1 · Arabic: intermediate · Spanish: basic\par
 
 \end{document}

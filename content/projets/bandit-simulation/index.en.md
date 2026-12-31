@@ -1,22 +1,27 @@
 ---
-title: "Adaptive bandits and multiple testing"
+title: "Adaptive Bandits and Sequential Multiple Testing"
 date: "2026-04-01"
-lastmod: "2026-10-15"
-weight: 1
-description: "Adaptive and uniform allocation for sequential multiple testing: four variants, decision rules and an exploration of actual archived discoveries."
-summary: "Four bandit variants for multiple testing: methods, archived discovery traces and analysis of statistical limitations."
+lastmod: "2026-12-31"
+weight: 3
+period: "2025–2026"
+description: "Sequential multiple testing with FDR control under adaptive and uniform allocation: normal-mixture confidence sequences, e-processes, archived megastudy traces and statistical boundary analysis."
+summary: "Four bandit variants for sequential multiple testing: confidence sequences, archived discovery traces and analysis of statistical assumptions."
 tags: ["Bandits", "Python", "Sequential inference"]
-projectType: "Team research project"
+projectType: "Supervised M1 research project"
 code: "https://github.com/Chams22/bandit_approach_simulation"
 report: "/uploads/bandit.pdf"
-contribution: "Team study and implementation, simulations and comparative analysis."
-outcome: "Earlier discoveries in several experiments, with gains depending on the regime and inference rule."
+methods: "UCB adaptive allocation, LIL & Normal-Mixture confidence sequences, sequential betting / e-processes, Successive Rejects, Benjamini–Hochberg step-up FDR control."
+contribution: "Team project (with I. Bahraoui & C.-E. Bouaziz). Personal commits: Normal-Mixture confidence sequence & closed-form p-value, automatic ρ calibration, two-sample uncertain-control bounds, betting predictability fix and Successive Rejects."
+outcome: "Earlier discoveries across synthetic (330 runs, TPR 0.706–0.857 at empirical FDR ≤ 0.022) and megastudy archives (e.g. 59 arms by step 1,950 vs 22,301 on EFFORT)."
+limitation: "Jamieson–Jain guarantees require known reference and valid anytime p-values; shared online control induces cross-arm dependence and adaptive vs uniform ρ initialization differs in V2."
 imageAlt: "Exact archived discovery curves under adaptive and uniform allocation."
 math: true
 figures: ["bandit"]
 ---
 
 With Ines Bahraoui and Chams-Eddine Bouaziz. Supervision: Adrien Nguyen-Huu and Luka Boisgibault, University of Montpellier, 2025–2026.
+
+**Division of work (verified in Git history):** Within our three-student research team, my personal code contributions focused on implementing the Normal-Mixture confidence sequence, closed-form p-value and median-based $\rho$ calibration (`V2`), extending UCB and Benjamini–Hochberg decisions to the two-sample uncertain-control regime (`VAR`) with an adaptive control-pull rule, fixing predictability in two-sample sequential betting (`V3` e-processes), implementing the Successive Rejects (`SR`) variant, and running positive-arm proportion sensitivity experiments.
 
 ## Research question
 

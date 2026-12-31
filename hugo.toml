@@ -36,10 +36,10 @@ timeout = "60s"
     languageName = "English"
     weight = 1
     [languages.en.params]
-      description = "Marouane Daoudi is a master's student in Statistics and Data Science at the University of Montpellier, interested in machine learning and research."
-      homeTitle = "Marouane Daoudi | Statistics & Machine Learning"
-      profileDescription = "Master's student in Statistics and Data Science at the University of Montpellier, seeking a machine learning research internship in Taiwan and aiming for a PhD in machine learning."
-      jobTitle = "Second-year master's student (M2) in Statistics and Data Science"
+      description = "Marouane Daoudi — M2 Statistics and Data Science at the University of Montpellier. Research in machine learning, statistical learning, optimization, optimal transport and information geometry."
+      homeTitle = "Marouane Daoudi | Mathematics & Machine Learning"
+      profileDescription = "Second-year master's student (M2) in Statistics and Data Science at the University of Montpellier. Upcoming research internship in Taiwan on Optimal Transport and Information Geometry for AI (March–August 2027); seeking PhD opportunities in Machine Learning for Fall 2027."
+      jobTitle = "M2 student in Statistics and Data Science · Machine Learning Research"
     [[languages.en.menu.main]]
       name = "Home"
       pageRef = "/"
@@ -66,10 +66,10 @@ timeout = "60s"
     languageName = "Français"
     weight = 2
     [languages.fr.params]
-      description = "Marouane Daoudi, étudiant en M2 Statistique et science des données à l'Université de Montpellier. Projets et notes en statistiques et apprentissage automatique."
-      homeTitle = "Marouane Daoudi | Statistiques & Machine Learning"
-      profileDescription = "Étudiant en M2 Statistique et science des données à l'Université de Montpellier, à la recherche d'un stage de recherche en machine learning à Taïwan et souhaitant poursuivre en doctorat."
-      jobTitle = "Étudiant en M2 Statistique et science des données"
+      description = "Marouane Daoudi — M2 Statistique et science des données à l'Université de Montpellier. Recherche en machine learning, apprentissage statistique, optimisation, transport optimal et géométrie de l'information."
+      homeTitle = "Marouane Daoudi | Mathématiques & Machine Learning"
+      profileDescription = "Étudiant en M2 Statistique et science des données à l'Université de Montpellier. Stage de recherche à venir à Taïwan sur le transport optimal et la géométrie de l'information pour l'IA (mars–août 2027) ; en recherche d'un doctorat en machine learning pour l'automne 2027."
+      jobTitle = "Étudiant en M2 Statistique et science des données · Recherche en Machine Learning"
     [[languages.fr.menu.main]]
       name = "Accueil"
       pageRef = "/"

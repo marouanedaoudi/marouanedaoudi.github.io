@@ -1,7 +1,7 @@
 """Compile the bilingual one-page A4 academic CVs with pdfLaTeX.
 
 Usage: python scripts/build_cv.py
-Requires pdfLaTeX with Latin Modern, geometry and hyperref, plus pypdf for validation.
+Requires pdfLaTeX with Latin Modern, geometry, xcolor and hyperref, plus pypdf for validation.
 Edit cv/cv-fr.tex and cv/cv-en.tex; keep their factual content aligned with content/cv/.
 Compilation files stay in a temporary directory. Only verified PDFs are published.
 """
@@ -22,6 +22,49 @@ ALIASES = {
     "fr": ("Marouane-Daoudi-CV-fr.pdf", "CV.pdf"),
     "en": ("Marouane-Daoudi-CV-en.pdf",),
 }
+
+REQUIRED_BY_LANG = {
+    "en": (
+        "Marouane",
+        "Daoudi",
+        "Montpellier",
+        "2026",
+        "2027",
+        "PhD",
+        "Taiwan",
+        "Optimal Transport",
+        "Information Geometry",
+        "L1BallPGD",
+        "sinkhorn-from-scratch",
+        "Python",
+    ),
+    "fr": (
+        "Marouane",
+        "Daoudi",
+        "Montpellier",
+        "2026",
+        "2027",
+        "doctorat",
+        "Taïwan",
+        "Transport optimal",
+        "L1BallPGD",
+        "sinkhorn-from-scratch",
+        "Python",
+    ),
+}
+
+FORBIDDEN_TERMS = (
+    "ReportLab",
+    "[PLACEHOLDER]",
+    "TODO",
+    "Biostats",
+    "biostatistique",
+    "conditional offer",
+    "Conditional offer",
+    "offre conditionnelle",
+    "Seeking a machine learning research internship",
+    "recherche d'un stage",
+)
 
 
 def resolve_engine(requested: str | None) -> str:
@@ -46,11 +89,12 @@ def validate_pdf(pdf: Path, language: str) -> None:
     if abs(width - 595.276) > 1 or abs(height - 841.89) > 1:
         raise RuntimeError(f"{pdf.name}: expected A4, found {width:.2f} × {height:.2f} pt")
     text = page.extract_text() or ""
-    for required in ("Marouane", "Daoudi", "Montpellier", "2026", "2027", "L1BallPGD", "Slitherlink", "Recip", "Python"):
-        if required not in text:
+    normalized_text = re.sub(r"\s+", " ", text)
+    for required in REQUIRED_BY_LANG[language]:
+        if required not in normalized_text:
             raise RuntimeError(f"{pdf.name}: expected extractable text missing: {required}")
-    for forbidden in ("ReportLab", "[PLACEHOLDER]", "TODO", "Biostats", "biostatistique"):
-        if forbidden in text:
+    for forbidden in FORBIDDEN_TERMS:
+        if forbidden.lower() in normalized_text.lower():
             raise RuntimeError(f"{pdf.name}: unexpected text: {forbidden}")
     fonts = page["/Resources"].get("/Font", {})
     if not fonts:
@@ -76,11 +120,27 @@ def compile_pdf(engine: str, language: str, work: Path) -> Path:
         raise RuntimeError(f"LaTeX source missing: {source}")
     target = work / language
     target.mkdir()
-    command = [engine, "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error", "-file-line-error", f"-output-directory={target}", str(source)]
+    command = [
+        engine,
+        "-no-shell-escape",
+        "-interaction=nonstopmode",
+        "-halt-on-error",
+        "-file-line-error",
+        f"-output-directory={target}",
+        str(source),
+    ]
     for _ in range(2):
-        result = subprocess.run(command, cwd=source.parent, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
+        result = subprocess.run(
+            command,
+            cwd=source.parent,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=90,
+        )
         if result.returncode:
-            detail = "\n".join(result.stdout.splitlines()[-18:])
+            detail = "\n".join(result.stdout.splitlines()[-22:])
             raise RuntimeError(f"pdfLaTeX failed for {source.name}:\n{detail}")
     log = (target / f"cv-{language}.log").read_text(encoding="utf-8", errors="replace")
     if re.search(r"Overfull \\[hv]box|Missing character:|LaTeX Font Warning", log):
@@ -97,7 +157,6 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT, help="Destination of the two PDFs and historical aliases")
     args = parser.parse_args()
     engine = resolve_engine(args.engine)
-    # Validate both languages before replacing either published file.
     with tempfile.TemporaryDirectory(prefix="marouane-cv-") as directory:
         work = Path(directory)
         compiled = {language: compile_pdf(engine, language, work) for language in ("fr", "en")}

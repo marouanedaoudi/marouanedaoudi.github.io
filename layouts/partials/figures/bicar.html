@@ -1,0 +1,48 @@
+{{ $fr := eq .Language.Lang "fr" }}
+<div data-bicar-figure data-language="{{ .Language.Lang }}" data-source="{{ "data/bicar-benchmark.json" | relURL }}">
+  <figure class="scientific-figure" id="bicar-roc-explorer">
+    <figcaption>{{ if $fr }}Courbes ROC hors plis et illusion de l’accuracy sous déséquilibre des classes{{ else }}Out-of-fold ROC curves and the accuracy trap under class imbalance{{ end }}</figcaption>
+    <p class="figure-source">{{ if $fr }}Prédictions hors plis issues de la validation croisée stratifiée imbriquée à 5 plis (n = 399 cas complets, 106 événements soit 26,6 %). Faites varier le seuil de décision τ pour observer l’effondrement du rappel à τ = 0,50 malgré une accuracy proche ou supérieure au classifieur majoritaire (73,4 %).{{ else }}Out-of-fold predictions from nested 5-fold stratified cross-validation (n = 399 complete cases, 106 events, prevalence 26.6%). Vary the classification threshold τ to observe how sensitivity collapses at τ = 0.50 even when accuracy matches or slightly exceeds the majority-class baseline (73.4%).{{ end }}</p>
+    <div class="figure-controls">
+      <label>{{ if $fr }}Seuil de classification τ{{ else }}Decision threshold τ{{ end }} <input data-bicar-threshold type="range" min="0.05" max="0.75" step="0.01" value="0.50"><output data-bicar-threshold-val>0.50</output></label>
+      <label>{{ if $fr }}Modèle mis en évidence{{ else }}Highlighted model{{ end }}
+        <select data-bicar-model>
+          <option value="aic_fwd">{{ if $fr }}Logistique AIC (9 termes){{ else }}Stepwise AIC Logistic (9 terms){{ end }}</option>
+          <option value="full">{{ if $fr }}Logistique EMV complète (37 termes){{ else }}Full MLE Logistic (37 terms){{ end }}</option>
+          <option value="ridge_fwd">{{ if $fr }}Ridge sur termes AIC (9 termes){{ else }}Ridge on AIC terms (9 terms){{ end }}</option>
+          <option value="plsda">{{ if $fr }}AD-PLS (1 composante){{ else }}PLS-DA (1 component){{ end }}</option>
+          <option value="rf">{{ if $fr }}Forêt aléatoire (100 arbres){{ else }}Random Forest (100 trees){{ end }}</option>
+          <option value="lasso">{{ if $fr }}Logistique LASSO L1 (11 termes){{ else }}L1-penalized LASSO (11 terms){{ end }}</option>
+        </select>
+      </label>
+    </div>
+    <svg data-bicar-roc-svg role="img" viewBox="0 0 620 360" aria-label="{{ if $fr }}Courbes ROC hors plis des six modèles{{ else }}Out-of-fold ROC curves across six models{{ end }}"></svg>
+    <p data-bicar-roc-readout class="figure-readout" aria-live="polite"></p>
+    <details open>
+      <summary>{{ if $fr }}Performances hors plis au seuil τ sélectionné (n = 399){{ else }}Out-of-fold metrics at the selected threshold τ (n = 399){{ end }}</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>{{ if $fr }}Modèle{{ else }}Model{{ end }}</th>
+            <th>AUC [IC 95 %]</th>
+            <th>Accuracy</th>
+            <th>{{ if $fr }}Précision{{ else }}Precision{{ end }}</th>
+            <th>{{ if $fr }}Rappel{{ else }}Recall{{ end }}</th>
+            <th>F1</th>
+            <th>VP / FP / VN / FN</th>
+          </tr>
+        </thead>
+        <tbody data-bicar-table></tbody>
+      </table>
+    </details>
+    <p class="figure-source">{{ if $fr }}Agrégats statistiques uniquement (aucune donnée individuelle de patient). Référence majoritaire « jamais de pneumonie » : accuracy = 0,734, rappel = 0.{{ else }}Aggregated cross-validation curves only (zero patient-level records). Majority-class baseline (“predict no event”): accuracy = 0.734, recall = 0.{{ end }} <a href="{{ "data/bicar-benchmark.json" | relURL }}">[{{ if $fr }}Agrégats JSON{{ else }}Aggregated JSON{{ end }}]</a></p>
+  </figure>
+
+  <figure class="scientific-figure" id="bicar-aic-path">
+    <figcaption>{{ if $fr }}Trajectoire de sélection progressive par AIC : convergence vers 9 prédicteurs{{ else }}Stepwise AIC selection trajectory: convergence to 9 baseline predictors{{ end }}</figcaption>
+    <p class="figure-source">{{ if $fr }}Les sélections ascendante (463,96 → 431,88) et descendante (472,93 → 431,88) convergent exactement vers le même sous-ensemble de 9 variables d’admission ; le bras de traitement randomisé (bicarbonate de sodium) n’est jamais retenu.{{ else }}Forward selection (463.96 → 431.88) and backward elimination (472.93 → 431.88) converge to the exact same 9 baseline predictors; the randomized treatment arm (sodium bicarbonate) is never selected.{{ end }}</p>
+    <svg data-bicar-aic-svg role="img" viewBox="0 0 620 280" aria-label="{{ if $fr }}Décroissance du critère AIC{{ else }}Stepwise AIC decrease across added predictors{{ end }}"></svg>
+  </figure>
+  <p data-bicar-status class="figure-source" role="status">{{ if $fr }}Chargement des résultats de validation croisée…{{ else }}Loading cross-validation results…{{ end }}</p>
+  <script type="application/json" data-bicar-payload>{{ readFile "static/data/bicar-benchmark.json" | safeJS }}</script>
+</div>

@@ -1,4 +1,44 @@
 {{ define "main" }}
-<div class="listing"><header class="page-heading"><h1>{{ .Title }}</h1>{{ with .Content }}<div class="prose lead">{{ . }}</div>{{ end }}</header>
-<ul class="work-list">{{ range .Pages.ByWeight }}{{ partial "work-row.html" . }}{{ end }}</ul></div>
+{{ $fr := eq .Language.Lang "fr" }}
+{{ $all := .Pages.ByWeight }}
+{{ $featured := where $all ".Params.tier" "!=" "archive" }}
+{{ $archived := where $all ".Params.tier" "archive" }}
+<div class="listing listing--wide" data-math-content>
+  <header class="page-heading">
+    <p class="folio-tag">{{ if $fr }}RÉPERTOIRE SCIENTIFIQUE · PROJETS &amp; EXPÉRIMENTATIONS{{ else }}SCIENTIFIC DIRECTORY · PROJECTS &amp; EXPERIMENTS{{ end }}</p>
+    <h1>{{ .Title }}</h1>
+    {{ with .Content }}<div class="prose lead">{{ . }}</div>{{ end }}
+  </header>
+
+  <section class="directory-section" aria-labelledby="selected-projects-heading">
+    <div class="section-heading">
+      <div class="section-title-group">
+        <span class="section-index" aria-hidden="true">§ 01</span>
+        <h2 id="selected-projects-heading">{{ if $fr }}Recherche &amp; méthodes mathématiques du machine learning{{ else }}Machine Learning, Optimization &amp; Statistical Inference{{ end }}</h2>
+      </div>
+    </div>
+    <ul class="work-list">
+      {{ range $idx, $page := $featured }}
+        {{ partial "work-row.html" (dict "Page" $page "Index" (add $idx 1)) }}
+      {{ end }}
+    </ul>
+  </section>
+
+  {{ if gt (len $archived) 0 }}
+  <section class="directory-section directory-section--archive" id="archive" aria-labelledby="archive-projects-heading">
+    <div class="section-heading">
+      <div class="section-title-group">
+        <span class="section-index" aria-hidden="true">§ 02</span>
+        <h2 id="archive-projects-heading">{{ if $fr }}Archive logicielle &amp; algorithmique{{ else }}Algorithmic &amp; Software Archive{{ end }}</h2>
+      </div>
+    </div>
+    <p class="section-caption">{{ if $fr }}Projets antérieurs en algorithmique discrète, développement de packages R et ingénierie de données, conservés avec leurs traces interactives vérifiées sur le code source.{{ else }}Earlier projects in discrete constraint solving, R package engineering and data pipelines, preserved with their source-verified interactive walkthroughs.{{ end }}</p>
+    <ul class="work-list">
+      {{ range $idx, $page := $archived }}
+        {{ partial "work-row.html" (dict "Page" $page "Index" (add $idx 1)) }}
+      {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+</div>
 {{ end }}

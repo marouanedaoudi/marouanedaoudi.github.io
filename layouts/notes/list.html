@@ -1,5 +1,26 @@
 {{ define "main" }}{{ $fr := eq .Language.Lang "fr" }}
-<div class="listing"><header class="page-heading"><h1>{{ .Title }}</h1>{{ with .Content }}<div class="prose lead">{{ . }}</div>{{ end }}</header>
-<div class="note-filter" hidden><label for="note-query">{{ if $fr }}Filtrer les notes{{ else }}Filter notes{{ end }}</label><input id="note-query" type="search" placeholder="{{ if $fr }}Titre ou sujet…{{ else }}Title or topic…{{ end }}" aria-controls="all-notes"><p id="note-count" class="small muted" role="status"></p></div>
-<ul id="all-notes" class="notes-list note-directory">{{ range .Pages.ByDate.Reverse }}<li data-note="{{ lower (printf "%s %s %s" .Title (.Params.subject | default "") (delimit .Params.tags " ")) }}"><a href="{{ .RelPermalink }}">{{ .Title }}</a><span class="note-subject">{{ with .Params.subject }}{{ . }}{{ else }}{{ with .Params.tags }}{{ index . 0 }}{{ end }}{{ end }}</span></li>{{ end }}</ul></div>
+<div class="listing" data-math-content>
+  <header class="page-heading">
+    <p class="folio-tag">{{ if $fr }}CAHIER DE DÉMONSTRATIONS · PROBABILITÉS &amp; MESURE{{ else }}PROOF NOTEBOOK · PROBABILITY &amp; MEASURE THEORY{{ end }}</p>
+    <h1>{{ .Title }}</h1>
+    {{ with .Content }}<div class="prose lead">{{ . }}</div>{{ end }}
+  </header>
+  <div class="note-filter" hidden>
+    <label for="note-query">{{ if $fr }}Filtrer les notes par théorème, concept ou outil{{ else }}Filter notes by theorem, topic or method{{ end }}</label>
+    <input id="note-query" type="search" placeholder="{{ if $fr }}Ex. Slutsky, Borel–Cantelli, gaussienne, répartition…{{ else }}e.g. Slutsky, Borel–Cantelli, Gaussian, CDF…{{ end }}" aria-controls="all-notes">
+    <p id="note-count" class="small muted" role="status"></p>
+  </div>
+  <ul id="all-notes" class="notes-list note-directory">
+    {{ range $idx, $note := .Pages.ByDate.Reverse }}
+    <li data-note="{{ lower (printf "%s %s %s %s" $note.Title ($note.Params.subject | default "") ($note.Params.summary | default "") (delimit $note.Params.tags " ")) }}">
+      <span class="note-folio" aria-hidden="true">{{ printf "N.%02d" (add $idx 1) }}</span>
+      <div class="note-main">
+        <a href="{{ $note.RelPermalink }}">{{ $note.Title }}</a>
+        {{ with $note.Params.summary }}<p class="note-excerpt">{{ . }}</p>{{ end }}
+      </div>
+      <span class="note-subject">{{ with $note.Params.subject }}{{ . }}{{ else }}{{ with $note.Params.tags }}{{ index . 0 }}{{ end }}{{ end }}</span>
+    </li>
+    {{ end }}
+  </ul>
+</div>
 {{ end }}

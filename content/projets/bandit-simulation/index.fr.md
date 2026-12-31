@@ -1,22 +1,27 @@
 ---
-title: "Bandits adaptatifs et tests multiples"
+title: "Bandits adaptatifs et tests multiples séquentiels"
 date: "2026-04-01"
-lastmod: "2026-10-15"
-weight: 1
-description: "Allocations adaptative et uniforme pour les tests multiples séquentiels : quatre variantes, règles de décision et exploration de découvertes réellement archivées."
-summary: "Quatre variantes de bandits pour les tests multiples : méthodes, traces de découvertes archivées et analyse des limites statistiques."
+lastmod: "2026-12-31"
+weight: 3
+period: "2025–2026"
+description: "Tests multiples séquentiels avec contrôle du FDR sous allocations adaptative et uniforme : suites de confiance par mélange gaussien, e-processus, traces archivées et analyse critique des hypothèses."
+summary: "Quatre variantes de bandits pour les tests multiples : suites de confiance, traces de découvertes archivées et analyse des limites statistiques."
 tags: ["Bandits", "Python", "Sequential inference"]
-projectType: "Projet de recherche en équipe"
+projectType: "Projet de recherche encadré (M1)"
 code: "https://github.com/Chams22/bandit_approach_simulation"
 report: "/uploads/bandit.pdf"
-contribution: "Étude et implémentation en équipe, simulations et analyse comparative."
-outcome: "Découvertes plus précoces dans plusieurs expériences, avec un gain dépendant du régime et de la règle d’inférence."
+methods: "Allocation adaptative UCB, suites de confiance LIL et Normal Mixture, richesse de pari séquentiel (e-processus), Successive Rejects et procédure step-up de Benjamini–Hochberg."
+contribution: "Trinôme (avec I. Bahraoui & C.-E. Bouaziz). Commits personnels : suite de confiance Normal Mixture, p-valeur fermée et auto-calibration de ρ, inférence à deux échantillons (contrôle incertain), correction de prévisibilité des paris (V3) et Successive Rejects."
+outcome: "Découvertes accélérées sur scénarios synthétiques (330 runs, TPR 0,706–0,857 pour FDR empirique ≤ 0,022) et archives réelles (59 bras détectés au pas 1 950 vs 22 301 sur EFFORT)."
+limitation: "Le théorème de Jamieson–Jain suppose une référence connue et des p-valeurs anytime valides ; un contrôle partagé crée une dépendance entre bras et l’initialisation de ρ diffère entre adaptatif et uniforme dans V2."
 imageAlt: "Courbes exactes des découvertes archivées : allocation adaptative et uniforme."
 math: true
 figures: ["bandit"]
 ---
 
 Avec Ines Bahraoui et Chams-Eddine Bouaziz. Encadrement : Adrien Nguyen-Huu et Luka Boisgibault, Université de Montpellier, 2025–2026.
+
+**Répartition du travail (vérifiable dans l’historique Git) :** Au sein du trinôme, mes contributions personnelles au code ont porté sur l’implémentation de la suite de confiance par mélange gaussien (*Normal Mixture*), de sa p-valeur en forme fermée et de l’auto-calibration médiane de $\rho$ (`V2`), sur l’extension à deux échantillons avec bras de contrôle incertain (`VAR`) et règle d’échantillonnage du contrôle, sur la correction de prévisibilité du pari séquentiel (`V3`, e-processus), sur l’implémentation de *Successive Rejects* (`SR`) ainsi que sur l’étude d’impact de la proportion de bras positifs.
 
 ## Question de recherche
 

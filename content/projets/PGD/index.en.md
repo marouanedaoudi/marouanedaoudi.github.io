@@ -1,16 +1,19 @@
 ---
-title: "L1-Ball Projected Gradient Descent"
+title: "L1-Ball Projected Gradient Descent & FISTA"
 date: 2025-05-20
-weight: 2
-description: "NumPy implementations of PGD and FISTA for L1-constrained least squares, with O(p log p) projection and numerical comparison with scikit-learn."
+weight: 1
+period: "2025–2026"
+description: "Solo Python/NumPy package implementing PGD and FISTA for L1-constrained least squares, with exact O(p log p) Euclidean projection, automated tests and numerical validation against scikit-learn."
 summary: "PGD and FISTA for the constrained Lasso, with exact L1-ball projection and comparison with scikit-learn."
 tags: ["Optimization", "Python", "NumPy", "FISTA"]
 math: true
-lastmod: "2026-10-15"
+lastmod: "2026-12-31"
 code: "https://github.com/marouanedaoudi/L1BallPGD"
-projectType: "Numerical optimization"
-contribution: "Python implementation of PGD, FISTA and exact L1-ball projection."
-outcome: "Numerical comparison with scikit-learn and a convergence study on a synthetic example."
+projectType: "First-order convex optimization"
+methods: "Smooth convex minimization, Projected Gradient Descent (O(1/k)), Nesterov-accelerated FISTA (O(1/k²)), O(p log p) simplex/L1 projection (Duchi et al.)."
+contribution: "Solo author: package architecture, exact L1-ball projection, PGD & FISTA solvers, pytest/mypy/ruff CI suite and scikit-learn benchmark."
+outcome: "Exact feasibility on all iterates; agreement with scikit-learn within 3.20 × 10⁻⁸ (PGD, 1,250 steps) and 3.12 × 10⁻⁷ (FISTA, 1,137 steps) at p = 200 > n = 100."
+limitation: "High-dimensional Hessian is singular (p > n, no global strong convexity); numerical solver agreement does not guarantee exact support recovery under noise."
 imageAlt: "Comparison of PGD and FISTA convergence trajectories."
 figures: ["pgd"]
 ---

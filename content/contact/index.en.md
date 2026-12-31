@@ -1,11 +1,19 @@
 ---
 title: "Contact"
-lastmod: "2026-10-15"
-description: "Contact details and public profiles of Marouane Daoudi."
+lastmod: "2026-12-31"
+description: "Contact details, PhD inquiries (Fall 2027) and academic profiles of Marouane Daoudi."
 ---
 
-[marouane.daoudi@etu.umontpellier.fr](mailto:marouane.daoudi@etu.umontpellier.fr)
+I welcome academic correspondence regarding **PhD opportunities for Fall 2027** in machine learning, statistical learning, optimization, optimal transport, information geometry and deep learning, as well as questions or discussions about the projects and mathematical notes published here.
 
-Montpellier, France · University of Montpellier
+## Direct correspondence
 
-[GitHub](https://github.com/marouanedaoudi) · [LinkedIn](https://fr.linkedin.com/in/daoudimarouane) · [Curriculum vitae](/cv/)
+- **University email:** [marouane.daoudi@etu.umontpellier.fr](mailto:marouane.daoudi@etu.umontpellier.fr)
+- **Affiliation:** M2 Statistics and Data Science · University of Montpellier, France
+- **Upcoming mobility:** Research internship in Taiwan (*Optimal Transport and Information Geometry for Artificial Intelligence*, March–August 2027)
+
+## Academic & code profiles
+
+- **Code & repositories:** [github.com/marouanedaoudi](https://github.com/marouanedaoudi)
+- **Curriculum vitæ:** [Web version](/cv/) · [English PDF](/uploads/cv-en.pdf) · [French PDF](/uploads/cv-fr.pdf)
+- **Professional profile:** [LinkedIn](https://fr.linkedin.com/in/daoudimarouane)

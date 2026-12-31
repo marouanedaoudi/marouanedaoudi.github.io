@@ -1,24 +1,125 @@
 {{ define "main" }}
 {{ $fr := eq .Language.Lang "fr" }}
-<div class="home">
-  <section class="profile" aria-labelledby="profile-title">
-    <div class="profile-copy">
-    <div class="profile-identity">
-      <h1 id="profile-title">Marouane Daoudi</h1>
-      <img class="profile-photo" src="/images/chalkboard.jpg" width="184" height="184" alt="{{ if $fr }}Marouane Daoudi devant un tableau de mathématiques{{ else }}Marouane Daoudi at a mathematics chalkboard{{ end }}" decoding="async">
+{{ $allProjects := (where .Site.RegularPages "Section" "projets").ByWeight }}
+{{ $featuredProjects := where $allProjects ".Params.tier" "!=" "archive" }}
+{{ $archivedProjects := where $allProjects ".Params.tier" "archive" }}
+{{ $notes := (where .Site.RegularPages "Section" "notes").ByDate.Reverse }}
+
+<div class="home" data-math-content>
+  <section class="dossier" aria-labelledby="profile-title">
+    <div class="dossier-main">
+      <div class="dossier-identity">
+        <div class="dossier-heading">
+          <p class="folio-tag">{{ if $fr }}PROFIL DE RECHERCHE · M2 UNIVERSITÉ DE MONTPELLIER{{ else }}RESEARCH PROFILE · M2 UNIVERSITY OF MONTPELLIER{{ end }}</p>
+          <h1 id="profile-title">Marouane Daoudi</h1>
+          <p class="dossier-fields">{{ if $fr }}Apprentissage statistique · Optimisation · Transport optimal · Géométrie de l’information · Deep learning{{ else }}Statistical learning · Optimization · Optimal transport · Information geometry · Deep learning{{ end }}</p>
+        </div>
+        <figure class="portrait-plate">
+          <img class="profile-photo" src="/images/chalkboard.jpg" width="176" height="176" alt="{{ if $fr }}Marouane Daoudi devant un tableau de mathématiques{{ else }}Marouane Daoudi at a mathematics chalkboard{{ end }}" decoding="async">
+          <figcaption aria-hidden="true">PL. 00 · MONTPELLIER</figcaption>
+        </figure>
+      </div>
+
+      <div class="profile-bio prose">{{ .Content }}</div>
+
+      <dl class="trajectory-ledger" aria-label="{{ if $fr }}Situation académique et perspectives{{ else }}Academic status and upcoming research{{ end }}">
+        <div class="ledger-row ledger-row--active">
+          <dt><span class="signal-dot" aria-hidden="true"></span>{{ if $fr }}OBJECTIF DOCTORAT · AUTOMNE 2027{{ else }}PHD TARGET · FALL 2027{{ end }}</dt>
+          <dd>{{ if $fr }}Recherche d’un doctorat en <strong>machine learning</strong> et dans ses fondements mathématiques (apprentissage statistique, optimisation, transport optimal, géométrie de l’information, deep learning).{{ else }}Seeking PhD opportunities in <strong>Machine Learning</strong> and its mathematical foundations (statistical learning, optimization, optimal transport, information geometry, deep learning).{{ end }}</dd>
+        </div>
+        <div class="ledger-row">
+          <dt><span class="signal-box" aria-hidden="true"></span>{{ if $fr }}STAGE DE RECHERCHE · MARS–AOÛT 2027{{ else }}UPCOMING · MARCH–AUGUST 2027{{ end }}</dt>
+          <dd>
+            <strong>{{ if $fr }}Stage de recherche à venir à Taïwan{{ else }}Upcoming Research Internship in Taiwan{{ end }}</strong>
+            <span class="ledger-sub">{{ if $fr }}Transport optimal et géométrie de l’information pour l’intelligence artificielle · Six mois (mars–août 2027){{ else }}Optimal Transport and Information Geometry for Artificial Intelligence · Six months (March–August 2027){{ end }}</span>
+          </dd>
+        </div>
+      </dl>
+
+      <div class="dossier-actions" aria-label="{{ if $fr }}Documents et profils directs{{ else }}Direct documents and profiles{{ end }}">
+        <a class="action-primary" href="/uploads/cv-{{ .Language.Lang }}.pdf">{{ if $fr }}Curriculum Vitæ (PDF){{ else }}Curriculum Vitæ (PDF){{ end }}</a>
+        <a class="action-link" href="{{ "cv/" | relLangURL }}">{{ if $fr }}CV complet{{ else }}Full CV{{ end }}</a>
+        <a class="action-link" href="{{ .Site.Params.github }}">GitHub</a>
+        <a class="action-link" href="{{ .Site.Params.linkedin }}">LinkedIn</a>
+        <a class="action-link" href="mailto:{{ .Site.Params.email }}">{{ .Site.Params.email }}</a>
+      </div>
     </div>
-    <div class="profile-bio prose">{{ .Content }}</div>
-    <p class="profile-links"><a href="/uploads/cv-{{ .Language.Lang }}.pdf">Curriculum Vitæ (PDF)</a><span aria-hidden="true"> · </span><a href="{{ .Site.Params.github }}">GitHub</a><span aria-hidden="true"> · </span><a href="{{ .Site.Params.linkedin }}">LinkedIn</a><span aria-hidden="true"> · </span><a href="mailto:{{ .Site.Params.email }}">Email</a></p>
-    </div>
-    <aside class="home-notes" aria-labelledby="notes-title">
-      <h2 id="notes-title">{{ if $fr }}Notes mathématiques{{ else }}Mathematical notes{{ end }}</h2>
-      <ul class="notes-list">{{ range first 5 (where .Site.RegularPages "Section" "notes").ByDate.Reverse }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a><span class="note-subject">{{ with .Params.subject }}{{ . }}{{ else }}{{ with .Params.tags }}{{ index . 0 }}{{ end }}{{ end }}</span></li>{{ end }}</ul>
-      <a class="section-more" href="{{ "notes/" | relLangURL }}">{{ if $fr }}Toutes les notes{{ else }}All notes{{ end }}</a>
-    </aside>
+
+    {{ partial "ot-signature.html" . }}
   </section>
+
   <section class="section" aria-labelledby="work-title">
-    <div class="section-heading"><h2 id="work-title">{{ if $fr }}Projets{{ else }}Projects{{ end }}</h2><a class="section-more" href="{{ "projets/" | relLangURL }}">{{ if $fr }}Tous les projets{{ else }}All projects{{ end }}</a></div>
-    <ul class="work-list">{{ range (where .Site.RegularPages "Section" "projets").ByWeight }}{{ partial "work-row.html" . }}{{ end }}</ul>
+    <div class="section-heading">
+      <div class="section-title-group">
+        <span class="section-index" aria-hidden="true">§ 01</span>
+        <h2 id="work-title">{{ if $fr }}Travaux scientifiques sélectionnés{{ else }}Selected Research &amp; Engineering{{ end }}</h2>
+      </div>
+      <a class="section-more" href="{{ "projets/" | relLangURL }}">{{ if $fr }}Tous les projets &amp; archive →{{ else }}All projects &amp; archive →{{ end }}</a>
+    </div>
+    <ul class="work-list">
+      {{ range $idx, $page := $featuredProjects }}
+        {{ partial "work-row.html" (dict "Page" $page "Index" (add $idx 1)) }}
+      {{ end }}
+    </ul>
+    {{ if gt (len $archivedProjects) 0 }}
+    <div class="archive-strip">
+      <span class="archive-strip-label">{{ if $fr }}ARCHIVE LOGICIELLE &amp; ALGORITHMIQUE :{{ else }}ALGORITHMIC &amp; SOFTWARE ARCHIVE:{{ end }}</span>
+      <div class="archive-strip-links">
+        {{ range $archivedProjects }}
+          <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{ end }}
+        <a class="archive-strip-more" href="{{ "projets/" | relLangURL }}#archive">{{ if $fr }}[Voir l’archive]{{ else }}[Browse archive]{{ end }}</a>
+      </div>
+    </div>
+    {{ end }}
+  </section>
+
+  <section class="section home-lower-grid" aria-labelledby="notes-title">
+    <div class="home-notes-block">
+      <div class="section-heading">
+        <div class="section-title-group">
+          <span class="section-index" aria-hidden="true">§ 02</span>
+          <h2 id="notes-title">{{ if $fr }}Notes mathématiques &amp; démonstrations{{ else }}Mathematical Notes &amp; Proofs{{ end }}</h2>
+        </div>
+        <a class="section-more" href="{{ "notes/" | relLangURL }}">{{ if $fr }}Toutes les notes →{{ else }}All notes →{{ end }}</a>
+      </div>
+      <p class="section-caption">{{ if $fr }}Démonstrations complètes et simulations interactives en théorie de la mesure, probabilités et convergence faible.{{ else }}Complete proofs paired with interactive numerical illustrations in measure theory, probability and weak convergence.{{ end }}</p>
+      <ul class="notes-list">
+        {{ range $idx, $note := first 5 $notes }}
+          <li>
+            <span class="note-folio" aria-hidden="true">{{ printf "N.%02d" (add $idx 1) }}</span>
+            <div class="note-main">
+              <a href="{{ $note.RelPermalink }}">{{ $note.Title }}</a>
+              {{ with $note.Params.summary }}<p class="note-excerpt">{{ . }}</p>{{ end }}
+            </div>
+            <span class="note-subject">{{ with $note.Params.subject }}{{ . }}{{ else }}{{ with $note.Params.tags }}{{ index . 0 }}{{ end }}{{ end }}</span>
+          </li>
+        {{ end }}
+      </ul>
+    </div>
+
+    <aside class="home-foundations" aria-labelledby="foundations-title">
+      <div class="section-heading">
+        <div class="section-title-group">
+          <span class="section-index" aria-hidden="true">§ 03</span>
+          <h2 id="foundations-title">{{ if $fr }}Socle scientifique{{ else }}Scientific Foundations{{ end }}</h2>
+        </div>
+      </div>
+      <dl class="foundations-ledger">
+        <div>
+          <dt>{{ if $fr }}01 · MATHÉMATIQUES &amp; OPTIMISATION{{ else }}01 · MATHEMATICS &amp; OPTIMIZATION{{ end }}</dt>
+          <dd>{{ if $fr }}Théorie de la mesure, probabilités, convergence faible, optimisation convexe du premier ordre (PGD, FISTA, géométrie proximale), transport optimal discret et entropique.{{ else }}Measure-theoretic probability, weak convergence, first-order convex optimization (PGD, FISTA, proximal geometry), discrete and entropic optimal transport.{{ end }}</dd>
+        </div>
+        <div>
+          <dt>{{ if $fr }}02 · APPRENTISSAGE STATISTIQUE{{ else }}02 · STATISTICAL LEARNING{{ end }}</dt>
+          <dd>{{ if $fr }}Inférence séquentielle et suites de confiance, contrôle du FDR, modèles linéaires généralisés pénalisés, méthodes bayésiennes et non paramétriques, validation imbriquée et bootstrap.{{ else }}Sequential inference and anytime confidence sequences, FDR control, penalized GLMs, Bayesian and nonparametric estimation, nested cross-validation and bootstrap.{{ end }}</dd>
+        </div>
+        <div>
+          <dt>{{ if $fr }}03 · INGÉNIERIE SCIENTIFIQUE{{ else }}03 · SCIENTIFIC COMPUTING{{ end }}</dt>
+          <dd>{{ if $fr }}Python (<code>NumPy</code>, <code>SciPy</code>, <code>scikit-learn</code>, <code>statsmodels</code>, <code>pytest</code>, <code>mypy</code>), R (packages, <code>Shiny</code>), SQL, LaTeX, Git &amp; intégration continue.{{ else }}Python (<code>NumPy</code>, <code>SciPy</code>, <code>scikit-learn</code>, <code>statsmodels</code>, <code>pytest</code>, <code>mypy</code>), R (packages, <code>Shiny</code>), SQL, LaTeX, Git &amp; GitHub Actions CI.{{ end }}</dd>
+        </div>
+      </dl>
+    </aside>
   </section>
 </div>
 {{ end }}
