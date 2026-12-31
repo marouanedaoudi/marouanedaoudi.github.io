@@ -91,8 +91,6 @@
     const benchmarkControl = pick("benchmark-iteration");
     const geometrySvg = pick("geometry");
     const convergenceSvg = pick("convergence");
-    const presets = Array.from(container.querySelectorAll("[data-pgd-preset]"));
-
     const pedagogical = data.pedagogical;
     const benchmark = data.benchmark;
     const maxBenchmark = Math.max(benchmark.solvers.pgd.iterations, benchmark.solvers.fista.iterations);
@@ -106,12 +104,9 @@
     let playing = false;
     let rafId = 0;
     let lastTick = 0;
-
-    function syncPresetButtons(r) {
-      presets.forEach((btn) => {
-        btn.classList.toggle("is-active", Math.abs(Number(btn.dataset.pgdPreset) - r) < 0.025);
-      });
-    }
+    let phase = 0;
+    const steps = methodControl.closest("details");
+    const number = x => fr ? x.toFixed(2).replace(".", ",") : x.toFixed(2);
 
     function polyPath(pts, sx, sy) {
       return pts.map((p, i) => `${i ? "L" : "M"}${sx(p[0]).toFixed(2)},${sy(p[1]).toFixed(2)}`).join(" ");
@@ -120,28 +115,32 @@
     function drawGeometry() {
       const radius = Number(radiusControl.value);
       const k = Number(iterationControl.value);
-      syncPresetButtons(radius);
-      if (radius !== cachedRadius) {
+      if (radius !== cachedRadius || traces.pgd.length <= k) {
         traces = {
-          pgd: solveTrace({ ...pedagogical, radius, maxIter: max2D, method: "pgd" }),
-          fista: solveTrace({ ...pedagogical, radius, maxIter: max2D, method: "fista" })
+          pgd: solveTrace({ ...pedagogical, radius, maxIter: k, method: "pgd" }),
+          fista: solveTrace({ ...pedagogical, radius, maxIter: k, method: "fista" })
         };
         cachedRadius = radius;
       }
-      pick("radius-value").textContent = radius.toFixed(2);
+      pick("radius-value").textContent = number(radius);
       pick("iteration-value").textContent = String(k);
 
       const W = 520, H = 410;
       geometrySvg.replaceChildren();
-      geometrySvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      geometrySvg.setAttribute("viewBox", `56 0 412 ${H}`);
 
       const pad = { l: 48, r: 22, t: 24, b: 44 };
       const side = Math.min(W - pad.l - pad.r, H - pad.t - pad.b);
       const left = pad.l + ((W - pad.l - pad.r) - side) / 2;
       const top = pad.t;
-      const extent = Math.max(2.75, radius * 1.16);
+      const extent = 3.55;
       const sx = (v) => left + ((v + extent) / (2 * extent)) * side;
       const sy = (v) => top + ((extent - v) / (2 * extent)) * side;
+
+      if (!geometrySvg.classList.contains("scrubbable")) {
+        window.scrubPlot(geometrySvg, radiusControl, (x, y) =>
+          (Math.abs(x - sx(0)) + Math.abs(y - sy(0))) * 2 * extent / side);
+      }
 
       const defs = el("defs");
       const clipId = "pgd-geo-clip";
@@ -152,7 +151,7 @@
 
       // Frame & coordinate grid
       geometrySvg.append(el("rect", { x: left, y: top, width: side, height: side, fill: "none", stroke: "var(--line)" }));
-      const gridStep = extent > 3.2 ? 1.5 : 1.0;
+      const gridStep = 1;
       for (let g = -3; g <= 3; g += gridStep) {
         if (Math.abs(g) > extent) continue;
         geometrySvg.append(
@@ -173,13 +172,17 @@
       geometrySvg.append(marks);
 
       // Quadratic iso-contours of f(b) = 0.5*(b1-2)^2 + 4.5*(b2-1)^2
-      [0.2, 0.65, 1.5, 3.2, 6.0, 10.0].forEach((lvl) => {
-        const pts = Array.from({ length: 101 }, (_, i) => {
-          const th = (i / 100) * 2 * Math.PI;
-          return [2 + Math.sqrt(2 * lvl) * Math.cos(th), 1 + (Math.sqrt(2 * lvl) / 3) * Math.sin(th)];
-        });
-        marks.append(el("path", { d: polyPath(pts, sx, sy), fill: "none", stroke: "var(--muted)", "stroke-width": "0.9", "stroke-opacity": "0.35", "stroke-dasharray": "3 3" }));
-      });
+      const bStar = exactKkt2D(radius);
+      const level = Math.hypot(bStar[0]-2, 3*(bStar[1]-1));
+      const scale = side / (2 * extent);
+      for (const r of [.6, 1.2, 1.8, 2.4, 3, 3.6, 4.2, level]) {
+        const selected = r === level;
+        marks.append(el("ellipse", {
+          cx: sx(2), cy: sy(1), rx: r*scale, ry: r*scale/3, fill: "none",
+          stroke: selected ? "var(--accent)" : "var(--line-strong)",
+          "stroke-opacity": selected ? .95 : .48, "stroke-width": selected ? 1.8 : 1
+        }));
+      }
 
       // Shaded L1 ball diamond ||beta||_1 <= tau
       const diamond = [[radius, 0], [0, radius], [-radius, 0], [0, -radius], [radius, 0]];
@@ -196,84 +199,84 @@
 
       // Unconstrained OLS minimum (2, 1)
       marks.append(el("circle", { cx: sx(2), cy: sy(1), r: "4.2", fill: "var(--plot-bg)", stroke: "var(--ink)", "stroke-width": "1.6" }));
-      marks.append(el("text", { x: sx(2) + 7, y: sy(1) + 4, class: "tick-label" }, "β̂_OLS"));
+      if (radius < 3) marks.append(el("text", { x: sx(2) + 7, y: sy(1) + 4, class: "tick-label" }, "β̂"));
 
-      // Exact KKT constrained minimum beta*(tau)
-      const bStar = exactKkt2D(radius);
-      marks.append(el("circle", { cx: sx(bStar[0]), cy: sy(bStar[1]), r: "5.2", fill: "none", stroke: "var(--accent-3)", "stroke-width": "1.8" }));
-      marks.append(el("circle", { cx: sx(bStar[0]), cy: sy(bStar[1]), r: "2.2", fill: "var(--accent-3)" }));
+      // Solution path, with a kink at the sparsity threshold.
+      marks.append(el("path", {
+        d: polyPath([[0,0],[0,7/9],[2,1]], sx, sy),
+        stroke: "var(--accent-3)", "stroke-width": 1.8, "stroke-dasharray": "4 4", fill:"none"
+      }));
+      marks.append(el("circle", { cx: sx(bStar[0]), cy: sy(bStar[1]), r: "6.4", fill: "var(--accent-3)", stroke: "var(--plot-bg)", "stroke-width": "1.8" }));
+      marks.append(el("text", { x: sx(bStar[0])+8, y: sy(bStar[1])+23, "font-size": 18, fill:"var(--accent-3)" }, "β*"));
 
       // PGD & FISTA trajectories up to iteration k
       const pgdSlice = traces.pgd.slice(0, k + 1);
       const fistaSlice = traces.fista.slice(0, k + 1);
 
-      marks.append(el("path", { d: polyPath(pgdSlice.map((s) => s.beta), sx, sy), class: "series", "stroke-width": "2.1" }));
-      marks.append(el("path", { d: polyPath(fistaSlice.map((s) => s.beta), sx, sy), class: "series-accent", "stroke-width": "2.3" }));
-
-      // Intermediate iterate breadcrumbs
-      pgdSlice.forEach((s, idx) => {
-        if (idx > 0 && idx < k && idx % 3 === 0) {
-          marks.append(el("circle", { cx: sx(s.beta[0]), cy: sy(s.beta[1]), r: "1.8", fill: "var(--accent-2)", "fill-opacity": "0.65" }));
-        }
-      });
-      fistaSlice.forEach((s, idx) => {
-        if (idx > 0 && idx < k && idx % 2 === 0) {
-          marks.append(el("circle", { cx: sx(s.beta[0]), cy: sy(s.beta[1]), r: "1.9", fill: "var(--accent)", "fill-opacity": "0.7" }));
-        }
-      });
-
-      // Step decomposition: evaluationPoint -> unprojected q_k -> projected beta_k
-      const stepMode = methodControl.value;
-      if (stepMode !== "none" && k > 0) {
-        const st = traces[stepMode][k];
-        if (st && st.trial) {
-          marks.append(
-            el("line", {
-              x1: sx(st.evaluationPoint[0]), y1: sy(st.evaluationPoint[1]),
-              x2: sx(st.trial[0]), y2: sy(st.trial[1]),
-              stroke: "var(--muted)", "stroke-width": "1.4", "stroke-dasharray": "3 3"
-            }),
-            el("line", {
-              x1: sx(st.trial[0]), y1: sy(st.trial[1]),
-              x2: sx(st.beta[0]), y2: sy(st.beta[1]),
-              stroke: "var(--accent-3)", "stroke-width": "1.9"
-            }),
-            el("circle", { cx: sx(st.trial[0]), cy: sy(st.trial[1]), r: "3.6", fill: "var(--plot-bg)", stroke: "var(--accent-3)", "stroke-width": "1.6" }),
-            el("text", { x: sx(st.trial[0]) + 6, y: sy(st.trial[1]) - 6, class: "tick-label" }, "qₖ")
-          );
-        }
-      }
-
-      // Current iterate heads
       const pgdCur = pgdSlice[pgdSlice.length - 1];
       const fistaCur = fistaSlice[fistaSlice.length - 1];
-      marks.append(
-        el("circle", { cx: sx(pgdCur.beta[0]), cy: sy(pgdCur.beta[1]), r: "4.3", fill: "var(--accent-2)", stroke: "var(--plot-bg)", "stroke-width": "1.3" }),
-        el("circle", { cx: sx(fistaCur.beta[0]), cy: sy(fistaCur.beta[1]), r: "4.6", fill: "var(--accent)", stroke: "var(--plot-bg)", "stroke-width": "1.3" })
-      );
+      if (steps.open) {
+        marks.append(el("path", { d: polyPath(pgdSlice.map((s) => s.beta), sx, sy), class: "series", "stroke-width": "2.1" }));
+        marks.append(el("path", { d: polyPath(fistaSlice.map((s) => s.beta), sx, sy), class: "series-accent", "stroke-width": "2.3" }));
 
-      // Legend overlay at top-left of plot
-      const leg = el("g");
-      leg.append(
-        el("line", { x1: left + 10, x2: left + 26, y1: top + 14, y2: top + 14, class: "series-accent" }),
-        el("text", { x: left + 31, y: top + 18, class: "tick-label" }, "FISTA"),
-        el("line", { x1: left + 78, x2: left + 94, y1: top + 14, y2: top + 14, class: "series" }),
-        el("text", { x: left + 99, y: top + 18, class: "tick-label" }, "PGD"),
-        el("circle", { cx: left + 143, cy: top + 14, r: "3.6", fill: "none", stroke: "var(--accent-3)", "stroke-width": "1.6" }),
-        el("text", { x: left + 151, y: top + 18, class: "tick-label" }, "β*(τ)")
-      );
-      geometrySvg.append(leg);
+        // Intermediate iterate breadcrumbs
+        pgdSlice.forEach((s, idx) => {
+          if (idx > 0 && idx < k && idx % 3 === 0) {
+            marks.append(el("circle", { cx: sx(s.beta[0]), cy: sy(s.beta[1]), r: "1.8", fill: "var(--accent-2)", "fill-opacity": "0.65" }));
+          }
+        });
+        fistaSlice.forEach((s, idx) => {
+          if (idx > 0 && idx < k && idx % 2 === 0) {
+            marks.append(el("circle", { cx: sx(s.beta[0]), cy: sy(s.beta[1]), r: "1.9", fill: "var(--accent)", "fill-opacity": "0.7" }));
+          }
+        });
 
-      const fStar = loss(pedagogical.X, pedagogical.y, bStar);
-      const sparseNote = radius <= 7 / 9 + 1e-6
-        ? t("sparse vertex solution (β₁* = 0)", "solution parcimonieuse sur sommet (β₁* = 0)")
-        : radius >= 3
-          ? t("interior OLS solution", "solution MCO intérieure")
-          : t("active L1 face (β₁* + β₂* = τ)", "face L1 active (β₁* + β₂* = τ)");
+        // Step decomposition: evaluationPoint -> unprojected q_k -> projected beta_k
+        const stepMode = methodControl.value;
+        if (stepMode !== "none" && k > 0) {
+          const st = traces[stepMode][k];
+          if (st && st.trial) {
+            marks.append(
+              el("line", {
+                x1: sx(st.evaluationPoint[0]), y1: sy(st.evaluationPoint[1]),
+                x2: sx(st.trial[0]), y2: sy(st.trial[1]),
+                stroke: "var(--muted)", "stroke-width": "1.4", "stroke-dasharray": "3 3"
+              }),
+              el("line", {
+                x1: sx(st.trial[0]), y1: sy(st.trial[1]),
+                x2: sx(st.beta[0]), y2: sy(st.beta[1]),
+                stroke: "var(--accent-3)", "stroke-width": "1.9"
+              }),
+              el("circle", { cx: sx(st.trial[0]), cy: sy(st.trial[1]), r: "3.6", fill: "var(--plot-bg)", stroke: "var(--accent-3)", "stroke-width": "1.6" }),
+              el("text", { x: sx(st.trial[0]) + 6, y: sy(st.trial[1]) - 6, class: "tick-label" }, "qₖ")
+            );
+          }
+        }
 
+        // Current iterate heads
+        marks.append(
+          el("circle", { cx: sx(pgdCur.beta[0]), cy: sy(pgdCur.beta[1]), r: "4.3", fill: "var(--accent-2)", stroke: "var(--plot-bg)", "stroke-width": "1.3" }),
+          el("circle", { cx: sx(fistaCur.beta[0]), cy: sy(fistaCur.beta[1]), r: "4.6", fill: "var(--accent)", stroke: "var(--plot-bg)", "stroke-width": "1.3" })
+        );
+
+        // Legend overlay at top-left of plot
+        const leg = el("g");
+        leg.append(
+          el("line", { x1: left + 10, x2: left + 26, y1: top + 14, y2: top + 14, class: "series-accent" }),
+          el("text", { x: left + 31, y: top + 18, class: "tick-label" }, "FISTA"),
+          el("line", { x1: left + 78, x2: left + 94, y1: top + 14, y2: top + 14, class: "series" }),
+          el("text", { x: left + 99, y: top + 18, class: "tick-label" }, "PGD"),
+          el("circle", { cx: left + 143, cy: top + 14, r: "3.6", fill: "none", stroke: "var(--accent-3)", "stroke-width": "1.6" }),
+          el("text", { x: left + 151, y: top + 18, class: "tick-label" }, "β*(τ)")
+        );
+        geometrySvg.append(leg);
+      }
+
+      const state = radius <= 7/9 ? t("First coefficient zero", "Premier coefficient nul")
+        : radius >= 3 ? t("Unconstrained minimum", "Minimum libre")
+        : t("On the edge", "Sur une arête");
       pick("geometry-readout").textContent =
-        `2D (k = ${k}, τ = ${radius.toFixed(2)}) — β*(τ) = (${fmt(bStar[0], 3)}, ${fmt(bStar[1], 3)}) [${sparseNote}, f* = ${fmt(fStar, 4)}] · ` +
-        `PGD: f = ${fmt(pgdCur.loss, 4)} · FISTA: f = ${fmt(fistaCur.loss, 4)}.`;
+        `β* = (${number(bStar[0])} ; ${number(bStar[1])}) · ${state}`;
 
       pick("geometry-values").replaceChildren(...[["PGD", pgdCur], ["FISTA", fistaCur]].map(([name, cur]) => {
         const tr = document.createElement("tr");
@@ -301,7 +304,7 @@
       const bottom = m.t + ph;
       const floor = 1e-12;
       const ref = benchmark.reference.value;
-      const upper = 2; // 10^2 down to 10^-12
+      const upper = 3;
 
       const sx = (kVal) => m.l + ((kVal - 1) / (maxBenchmark - 1)) * pw;
       const sy = (val) => {
@@ -312,11 +315,11 @@
       convergenceSvg.append(el("rect", { x: m.l, y: m.t, width: pw, height: ph, fill: "none", stroke: "var(--line)" }));
 
       // Horizontal log gridlines
-      [2, 0, -2, -4, -6, -8, -10, -12].forEach((p) => {
+      [3, 0, -2, -4, -6, -8, -10, -12].forEach((p) => {
         const yPos = sy(10 ** p);
         convergenceSvg.append(
           el("line", { x1: m.l, x2: m.l + pw, y1: yPos, y2: yPos, class: "grid-rule" }),
-          el("text", { x: m.l - 7, y: yPos + 4, class: "tick-label", "text-anchor": "end" }, p === -12 ? "≤10⁻¹²" : `10^${p}`)
+          el("text", { x: m.l - 7, y: yPos + 4, class: "tick-label", "text-anchor": "end" }, p === -12 ? "≤10⁻¹²" : "10" + String(p).split("").map(c => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(c)]).join(""))
         );
       });
       // Vertical iteration gridlines
@@ -403,12 +406,11 @@
       );
 
       pick("benchmark-readout").textContent =
-        `Benchmark p = 200 (K = ${selected}) — ` +
-        rows.map((r) => `${r.method}: f − f_ref = ${r.gap.toExponential(2)}, ‖β_K‖₀ = ${r.nnz}`).join(" · ") + ".";
+        rows.map(r => `${r.method} ${r.gap.toExponential(2)}`).join(" · ");
 
       pick("benchmark-values").replaceChildren(...rows.map((r) => {
         const tr = document.createElement("tr");
-        [r.method, r.k, r.loss.toFixed(8), r.gap.toExponential(3), `${r.nnz} / ${benchmark.p}`, `${r.total} steps`].forEach((v) => {
+        [r.method, r.k, r.loss.toFixed(8), r.gap.toExponential(3), `${r.nnz} / ${benchmark.p}`, `${r.total} ${t("steps","pas")}`].forEach((v) => {
           const td = document.createElement("td");
           td.textContent = String(v);
           tr.append(td);
@@ -416,63 +418,44 @@
         return tr;
       }));
 
-      convergenceSvg.onclick = (event) => {
-        const bounds = convergenceSvg.getBoundingClientRect();
-        const coord = ((event.clientX - bounds.left) / bounds.width) * W;
-        const kNew = Math.max(1, Math.min(maxBenchmark, Math.round(1 + ((coord - m.l) / pw) * (maxBenchmark - 1))));
-        benchmarkControl.value = String(kNew);
-        drawConvergence();
-      };
+      if (!convergenceSvg.classList.contains("scrubbable")) {
+        window.scrubPlot(convergenceSvg, benchmarkControl, x => 1 + (x-m.l)/pw * (maxBenchmark-1));
+      }
     }
 
     function setPlaying(next) {
       playing = next;
       playBtn.setAttribute("aria-pressed", String(playing));
-      playBtn.textContent = playing ? t("❚❚ Pause", "❚❚ Pause") : t("▶ Animate", "▶ Animer");
+      playBtn.textContent = playing ? "Ⅱ Pause" : t("▷ Vary the radius", "▷ Faire varier le rayon");
+      cancelAnimationFrame(rafId);
       if (playing) {
-        if (Number(iterationControl.value) >= max2D) {
-          iterationControl.value = "0";
-          benchmarkControl.value = "1";
-        }
+        const fraction = (Number(radiusControl.value) - .2) / 3.2;
+        const angle = Math.acos(Math.max(-1, Math.min(1, 2*fraction - 1)));
+        phase = Math.sin(phase) < 0 ? 2*Math.PI-angle : angle;
         lastTick = performance.now();
         rafId = requestAnimationFrame(stepAnim);
-      } else if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
       }
     }
 
     function stepAnim(now) {
       if (!playing) return;
-      if (now - lastTick >= 65) {
-        lastTick = now;
-        const nextK = Number(iterationControl.value) + 1;
-        if (nextK > max2D) {
-          setPlaying(false);
-          return;
-        }
-        iterationControl.value = String(nextK);
-        benchmarkControl.value = String(Math.max(1, Math.min(maxBenchmark, Math.round((nextK / max2D) * maxBenchmark))));
-        drawGeometry();
-        drawConvergence();
-      }
+      phase += Math.min(50, now - lastTick) * Math.PI / 5200;
+      lastTick = now;
+      const previous = radiusControl.value;
+      radiusControl.value = 1.8 + 1.6*Math.cos(phase);
+      if (radiusControl.value !== previous) drawGeometry();
       rafId = requestAnimationFrame(stepAnim);
     }
 
     playBtn.addEventListener("click", () => setPlaying(!playing));
-    presets.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        radiusControl.value = btn.dataset.pgdPreset;
-        drawGeometry();
-      });
-    });
+    steps.addEventListener("toggle", () => { setPlaying(false); drawGeometry(); });
     [radiusControl, iterationControl, methodControl].forEach((ctrl) =>
-      ctrl.addEventListener("input", () => { if (ctrl === iterationControl && playing) setPlaying(false); drawGeometry(); })
+      ctrl.addEventListener("input", () => { if (playing) setPlaying(false); drawGeometry(); })
     );
     benchmarkControl.addEventListener("input", () => { if (playing) setPlaying(false); drawConvergence(); });
 
     pick("benchmark-parameters").textContent =
-      `Benchmark configuration: n = ${benchmark.n}, p = ${benchmark.p}, true sparsity s = ${benchmark.trueSparsity}, σ = ${benchmark.noiseStd}, seed = ${benchmark.seed}, Lasso α = ${benchmark.alpha}, τ = ${benchmark.radius.toFixed(6)}, η = 1/L, tol = ${benchmark.tol}, f_ref = ${benchmark.reference.value.toFixed(8)}.`;
+      `n = ${benchmark.n}, p = ${benchmark.p}, s = ${benchmark.trueSparsity}, σ = ${benchmark.noiseStd}, ${t("seed","graine")} = ${benchmark.seed}, Lasso α = ${benchmark.alpha}, τ = ${benchmark.radius.toFixed(6)}, η = 1/L, tol = ${benchmark.tol}, f_ref = ${benchmark.reference.value.toFixed(8)}.`;
 
     drawGeometry();
     drawConvergence();

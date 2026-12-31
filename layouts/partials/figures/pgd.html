@@ -1,56 +1,29 @@
 {{ $fr := eq .Language.Lang "fr" }}{{ $archived := .Resources.GetMatch "benchmark.png" }}
 <div data-pgd-figure data-language="{{ .Language.Lang }}" data-source="{{ "data/pgd-benchmark.json" | relURL }}">
-  <figure class="scientific-figure" id="pgd-geometry">
-    <figcaption>{{ if $fr }}Figure 1 — Géométrie de la projection euclidienne sur $\mathcal{B}_1(\tau)$ et accélération de Nesterov (PGD vs FISTA){{ else }}Figure 1 — Euclidean $\ell_1$-Ball Projection Geometry &amp; Nesterov Acceleration (PGD vs. FISTA){{ end }}</figcaption>
-    <p class="figure-source">{{ if $fr }}<strong>(a)</strong> Problème quadratique 2D exact ($X = \operatorname{diag}(1,3)$, $y = (2,3)$, $L = 9$, $\hat{\beta}_{\mathrm{OLS}} = (2,1)$) illustrant le pincement parcimonieux sur les sommets du losange $\|\beta\|_1 \le \tau$ lorsque $\tau \le 7/9$. <strong>(b)</strong> Sous-optimalité empirique $f(\beta_k) - f_{\mathrm{ref}}$ sur le benchmark en grande dimension ($n = 100$, $p = 200$, $s = 15$, graine $42$).{{ else }}<strong>(a)</strong> Exact 2D quadratic instance ($X = \operatorname{diag}(1,3)$, $y = (2,3)$, $L = 9$, $\hat{\beta}_{\mathrm{OLS}} = (2,1)$) showing how $\ell_1$ geometry snaps the KKT optimum $\beta^\star(\tau)$ onto a sparse vertex once $\tau \le 7/9$. <strong>(b)</strong> Empirical suboptimality $f(\beta_k) - f_{\mathrm{ref}}$ on the high-dimensional benchmark ($n = 100$, $p = 200$, $s = 15$, seed $42$).{{ end }}</p>
-
-    <div class="figure-controls">
-      <button type="button" class="fig-play-btn" data-pgd-play aria-pressed="false">{{ if $fr }}▶ Animer{{ else }}▶ Animate{{ end }}</button>
-      <label>{{ if $fr }}Rayon $\tau${{ else }}Radius $\tau${{ end }} <input data-pgd-radius type="range" min="0.2" max="3.4" step="0.05" value="2.0"><output data-pgd-radius-value>2.00</output></label>
-      <button type="button" class="fig-preset-btn" data-pgd-preset="0.70">{{ if $fr }}$\tau = 0.70$ (sommet parcimonieux){{ else }}$\tau = 0.70$ (sparse vertex){{ end }}</button>
-      <button type="button" class="fig-preset-btn is-active" data-pgd-preset="2.00">{{ if $fr }}$\tau = 2.00$ (arête active){{ else }}$\tau = 2.00$ (active face){{ end }}</button>
-      <label>{{ if $fr }}Itération 2D $k${{ else }}2D step $k${{ end }} <input data-pgd-iteration type="range" min="0" max="120" step="1" value="18"><output data-pgd-iteration-value>18</output></label>
-      <label>{{ if $fr }}Vecteur $q_k \mapsto P_\tau(q_k)${{ else }}Step $q_k \mapsto P_\tau(q_k)${{ end }}
-        <select data-pgd-method>
+  <figure id="pgd-geometry" class="scientific-figure experiment">
+    <figcaption class="views" aria-label="{{ if $fr }}Vue de la figure{{ else }}Figure view{{ end }}">
+      <button type="button" data-switch="geometry" aria-pressed="true">{{ if $fr }}Projection{{ else }}Projection{{ end }}</button>
+      <button type="button" data-switch="loss" aria-pressed="false">{{ if $fr }}Convergence{{ else }}Convergence{{ end }}</button>
+    </figcaption>
+    <div class="spread">
+      <div class="chart">
+        <div data-view="geometry"><svg data-pgd-geometry role="img" viewBox="0 0 520 410" aria-label="{{ if $fr }}Géométrie de la projection sur la boule L1{{ else }}L1-ball projection geometry{{ end }}"></svg></div>
+        <div data-view="loss"><svg data-pgd-convergence role="img" viewBox="0 0 520 410" aria-label="{{ if $fr }}Écarts de perte numérique de PGD et FISTA{{ else }}PGD and FISTA numerical loss differences{{ end }}"></svg></div>
+      </div>
+      <div class="guide">
+        <div data-view="geometry"><h2>{{ if $fr }}Un minimum sur le bord{{ else }}A minimum on the boundary{{ end }}</h2><p>{{ if $fr }}Resserrez le losange en tirant un sommet vers le centre. Dès que $\tau\le 7/9$, le premier coefficient reste nul.{{ else }}Drag a corner towards the centre. Once the radius drops to $7/9$, the first coefficient stays at zero.{{ end }}</p></div>
+        <div data-view="loss"><h2>{{ if $fr }}PGD et FISTA sur les mêmes données{{ else }}PGD and FISTA on the same data{{ end }}</h2><p>{{ if $fr }}Placez le curseur à une itération donnée. La courbe la plus basse indique la plus petite erreur sur la valeur de l’objectif.{{ else }}At any given iteration, the lower curve is closer to the reference objective value.{{ end }}</p></div>
+        <div class="figure-controls"><div data-view="geometry"><label class="dial"><span>{{ if $fr }}Rayon $\tau${{ else }}Radius $\tau${{ end }}</span><output data-pgd-radius-value>2.00</output><input type="range" min="0.2" max="3.4" step="0.01" value="2.00" data-pgd-radius></label><button type="button" class="fig-play-btn" data-pgd-play aria-pressed="false">{{ if $fr }}▷ Faire varier le rayon{{ else }}▷ Vary the radius{{ end }}</button><details><summary>{{ if $fr }}Tracer les pas de PGD et FISTA{{ else }}Show PGD and FISTA steps{{ end }}</summary><label class="dial"><span>{{ if $fr }}Itération $k${{ else }}Iteration $k${{ end }}</span><output data-pgd-iteration-value>5</output><input type="range" min="0" max="120" step="1" value="5" data-pgd-iteration></label><label>{{ if $fr }}Pas de projection{{ else }}Projection step{{ end }}<select data-pgd-method>
           <option value="fista">FISTA</option>
           <option value="pgd">PGD</option>
-          <option value="none">{{ if $fr }}Masquer{{ else }}Hide{{ end }}</option>
-        </select>
-      </label>
-      <label id="pgd-convergence">{{ if $fr }}Curseur $p=200$ ($K$){{ else }}Benchmark $K${{ end }} <input data-pgd-benchmark-iteration type="range" min="1" max="1250" step="1" value="220"><output data-pgd-benchmark-value>220</output></label>
-    </div>
-
-    <div class="fig-dual-grid">
-      <div class="fig-panel">
-        <p class="fig-panel-title">{{ if $fr }}(a) Trajectoires projetées dans $\mathbb{R}^2$ et solution KKT $\beta^\star(\tau)${{ else }}(a) 2D Projected Trajectories &amp; Exact KKT Optimum $\beta^\star(\tau)${{ end }}</p>
-        <svg data-pgd-geometry role="img" viewBox="0 0 520 410" aria-label="{{ if $fr }}Géométrie de la projection sur la boule L1{{ else }}L1-ball projection geometry{{ end }}"></svg>
-      </div>
-      <div class="fig-panel">
-        <p class="fig-panel-title">{{ if $fr }}(b) Décroissance logarithmique $f(\beta_K) - f_{\mathrm{ref}}$ ($p = 200 > n = 100$){{ else }}(b) Log-Suboptimality Decay $f(\beta_K) - f_{\mathrm{ref}}$ ($p = 200 > n = 100$){{ end }}</p>
-        <svg data-pgd-convergence role="img" viewBox="0 0 520 410" aria-label="{{ if $fr }}Écarts de perte numérique de PGD et FISTA{{ else }}PGD and FISTA numerical loss differences{{ end }}"></svg>
+          <option value="none" selected>{{ if $fr }}Masquer{{ else }}Hide{{ end }}</option>
+        </select></label></details></div><div data-view="loss"><div id="pgd-convergence"><label class="dial"><span>{{ if $fr }}Itération $K${{ else }}Iteration $K${{ end }}</span><output data-pgd-benchmark-value>220</output><input type="range" min="1" max="1250" step="1" value="220" data-pgd-benchmark-iteration></label></div></div></div>
+        <div data-view="geometry"><p class="result" data-pgd-geometry-readout></p></div>
+        <div data-view="loss"><p class="result" data-pgd-benchmark-readout></p></div>
       </div>
     </div>
-
-    <p data-pgd-geometry-readout class="figure-readout" aria-live="polite"></p>
-    <p data-pgd-benchmark-readout class="figure-readout" aria-live="polite"></p>
-
-    <table>
-      <thead>
-        <tr>
-          <th>{{ if $fr }}Solveur ($p=200$){{ else }}Solver ($p=200$){{ end }}</th>
-          <th>$K$</th>
-          <th>$f(\beta_K)$</th>
-          <th>$f(\beta_K) - f_{\mathrm{ref}}$</th>
-          <th>$\|\beta_K\|_0$ ({{ if $fr }}actifs{{ else }}active{{ end }})</th>
-          <th>{{ if $fr }}Convergence totale{{ else }}Total iterations{{ end }}</th>
-        </tr>
-      </thead>
-      <tbody data-pgd-benchmark-values></tbody>
-    </table>
-
-    <details>
-      <summary>{{ if $fr }}Coordonnées exactes de l’instance 2D à l’itération $k${{ else }}Exact 2D coordinates at iteration $k${{ end }}</summary>
-      <table>
+    <details><summary>{{ if $fr }}Données et méthode{{ else }}Data and methods{{ end }}</summary>
+      <div data-view="geometry"><table>
         <thead>
           <tr>
             <th>{{ if $fr }}Méthode{{ else }}Method{{ end }}</th>
@@ -62,11 +35,22 @@
           </tr>
         </thead>
         <tbody data-pgd-geometry-values></tbody>
-      </table>
+      </table></div>
+      <div data-view="loss"><table>
+      <thead>
+        <tr>
+          <th>{{ if $fr }}Solveur ($p=200$){{ else }}Solver ($p=200$){{ end }}</th>
+          <th>$K$</th>
+          <th>$f(\beta_K)$</th>
+          <th>$f(\beta_K) - f_{\mathrm{ref}}$</th>
+          <th>$\|\beta_K\|_0$ ({{ if $fr }}actifs{{ else }}active{{ end }})</th>
+          <th>{{ if $fr }}Convergence totale{{ else }}Total iterations{{ end }}</th>
+        </tr>
+      </thead>
+      <tbody data-pgd-benchmark-values></tbody>
+    </table><p data-pgd-benchmark-parameters></p><p>{{ if $fr }}Profils $1/K$ et $1/K^2$ ajustés au pas 20. Plancher graphique à $10^{-12}$.{{ else }}Reference profiles $1/K$ and $1/K^2$ are matched at step 20. The plot is clipped at $10^{-12}$.{{ end }}</p></div>
+      <a href="/data/pgd-benchmark.json">JSON</a>
     </details>
-
-    <p data-pgd-benchmark-parameters class="figure-source"></p>
-    <p class="figure-source">{{ if $fr }}Courbes $p=200$ recalculées avec <a href="https://github.com/marouanedaoudi/L1BallPGD/blob/3001c0510716078ee3d1117bbef456f54ec5b2fc/scripts/benchmark.py#L27"><code>scripts/benchmark.py</code></a> ($\tau = \|\hat{\beta}_{\mathrm{sklearn}}\|_1$, $f_{\mathrm{ref}}$ meilleure valeur numérique observée, plancher graphique $10^{-12}$).{{ else }}High-dimensional curves recomputed from <a href="https://github.com/marouanedaoudi/L1BallPGD/blob/3001c0510716078ee3d1117bbef456f54ec5b2fc/scripts/benchmark.py#L27"><code>scripts/benchmark.py</code></a> ($\tau = \|\hat{\beta}_{\mathrm{sklearn}}\|_1$, $f_{\mathrm{ref}}$ best observed numerical objective, display floor $10^{-12}$).{{ end }} <a href="{{ "data/pgd-benchmark.json" | relURL }}">JSON</a>.</p>
   </figure>
   <p data-pgd-status class="figure-source" role="status" hidden></p>
   <script type="application/json" data-pgd-payload>{{ readFile "static/data/pgd-benchmark.json" | safeJS }}</script>

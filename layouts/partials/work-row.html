@@ -1,42 +1,15 @@
-{{ $page := . }}
-{{ $index := 0 }}
-{{ if reflect.IsMap . }}
-  {{ $page = .Page }}
-  {{ $index = .Index | default 0 }}
-{{ end }}
-{{ $fr := eq $page.Language.Lang "fr" }}
-{{ $preview := $page.Params.preview | default "" }}
-{{ if not $preview }}
-  {{ if in $page.Params.code "L1BallPGD" }}{{ $preview = "pgd" }}
-  {{ else if in $page.Params.code "sinkhorn-from-scratch" }}{{ $preview = "ot" }}
-  {{ else if in $page.Params.code "bandit_approach_simulation" }}{{ $preview = "bandit" }}
-  {{ else if in $page.Params.code "logit-bicar-pneumo-prediction" }}{{ $preview = "bicar" }}
-  {{ else if in $page.Params.code "slitherlink" }}{{ $preview = "slitherlink" }}
-  {{ else if in $page.Params.code "recip_score" }}{{ $preview = "recip" }}
-  {{ end }}
-{{ end }}
-<article class="paper-card{{ if eq $page.Params.tier "archive" }} paper-card--archive{{ end }}">
-  {{ if and $preview (templates.Exists (printf "partials/previews/%s.html" $preview)) }}
-  <div class="paper-card-visual">
-    {{ partial (printf "previews/%s.html" $preview) $page }}
-  </div>
-  {{ end }}
-  <div class="paper-card-body">
-    <div class="paper-card-meta">
-      {{ with $page.Params.projectType }}<span>{{ . }}</span>{{ end }}
-      <span>{{ with $page.Params.period }}{{ . }}{{ else }}{{ $page.Date.Format "2006" }}{{ end }}</span>
-    </div>
-    <h3 class="paper-card-title"><a href="{{ $page.RelPermalink }}">{{ $page.Params.latexTitle | default $page.Title }}</a></h3>
-    <p class="paper-card-summary">{{ $page.Params.cardLatexSummary | default $page.Summary | markdownify }}</p>
-    {{ with $page.Params.authorsNote }}
-    <p class="paper-card-authors">{{ . }}</p>
-    {{ end }}
-    <div class="paper-card-links">
-      <a class="paper-link-main" href="{{ $page.RelPermalink }}">{{ if $fr }}Lire l’article →{{ else }}Read article →{{ end }}</a>
-      {{ with $page.Params.code }}<a href="{{ . }}">GitHub</a>{{ end }}
-      {{ with $page.Params.report }}<a href="{{ . }}">{{ if $fr }}Rapport PDF{{ else }}Report PDF{{ end }}</a>{{ end }}
-      {{ with $page.Params.poster }}<a href="{{ . }}">Poster PDF</a>{{ end }}
-      {{ with $page.Params.docs }}<a href="{{ . }}">Docs</a>{{ end }}
-    </div>
+{{ $fr := eq .Language.Lang "fr" }}
+<article class="work-row">
+  {{ with .Params.preview }}{{ partial (printf "previews/%s.html" .) $ }}{{ end }}
+  <header class="work-text">
+    <div class="subject">{{ .Params.projectType }}</div>
+    <h3><a href="{{ .RelPermalink }}">{{ .Params.latexTitle | default .Title }}</a></h3>
+  </header>
+  <p>{{ .Params.summary | markdownify }}</p>
+  <div class="work-links">
+      {{ with .Params.code }}<a href="{{ . }}">{{ if $fr }}Code source{{ else }}Source code{{ end }}</a>{{ end }}
+      {{ with .Params.report }}<a href="{{ . }}">{{ if $fr }}Rapport{{ else }}Report{{ end }} (PDF)</a>{{ end }}
+      {{ with .Params.poster }}<a href="{{ . }}">Poster (PDF)</a>{{ end }}
+      {{ with .Params.docs }}<a href="{{ . }}">Documentation</a>{{ end }}
   </div>
 </article>

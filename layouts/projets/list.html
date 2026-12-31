@@ -1,39 +1,18 @@
 {{ define "main" }}
 {{ $fr := eq .Language.Lang "fr" }}
-{{ $all := .Pages.ByWeight }}
-{{ $featured := where $all ".Params.tier" "!=" "archive" }}
-{{ $archived := where $all ".Params.tier" "archive" }}
 <div class="directory-page">
-  <header class="paper-list-header">
-    <h1>{{ .Title }}</h1>
-    {{ with .Content }}<div class="prose lead">{{ . }}</div>{{ end }}
+  <header class="directory-head">
+    <h1 class="page-title">{{ .Title }}</h1>
+    <div class="prose lead">{{ .Content }}</div>
   </header>
-
-  <section class="home-section" aria-labelledby="selected-projects-heading">
-    <div class="section-bar">
-      <h2 id="selected-projects-heading">{{ if $fr }}1. Recherche en Machine Learning, Optimisation &amp; Statistique{{ else }}1. Machine Learning, Optimization &amp; Statistical Inference{{ end }}</h2>
-    </div>
-    <div class="projects-grid">
-      {{ range $idx, $page := $featured }}
-        {{ partial "work-row.html" (dict "Page" $page "Index" (add $idx 1)) }}
-      {{ end }}
+  <div class="work-gallery">
+    {{ range where .Pages.ByWeight ".Params.tier" "!=" "archive" }}{{ partial "work-row.html" . }}{{ end }}
+  </div>
+  <section class="home-section" id="archive">
+    <div class="section-bar"><h2>{{ if $fr }}Archives{{ else }}Archive{{ end }}</h2></div>
+    <div class="work-gallery">
+    {{ range where .Pages.ByWeight ".Params.tier" "archive" }}{{ partial "work-row.html" . }}{{ end }}
     </div>
   </section>
-
-  {{ if gt (len $archived) 0 }}
-  <section class="home-section" id="archive" aria-labelledby="archive-projects-heading">
-    <div class="section-bar">
-      <div>
-        <h2 id="archive-projects-heading">{{ if $fr }}2. Archive logicielle &amp; algorithmique{{ else }}2. Algorithmic &amp; Software Archive{{ end }}</h2>
-        <p class="section-subtitle">{{ if $fr }}Projets antérieurs en résolution de contraintes discrètes (R/Shiny) et ingénierie de données (Python), conservés avec leurs traces interactives.{{ else }}Earlier projects in discrete constraint solving (R/Shiny) and data pipelines (Python), preserved with their interactive walkthroughs.{{ end }}</p>
-      </div>
-    </div>
-    <div class="projects-grid">
-      {{ range $idx, $page := $archived }}
-        {{ partial "work-row.html" (dict "Page" $page "Index" (add $idx 1)) }}
-      {{ end }}
-    </div>
-  </section>
-  {{ end }}
 </div>
 {{ end }}

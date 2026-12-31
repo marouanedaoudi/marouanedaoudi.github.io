@@ -1,16 +1,17 @@
-\documentclass[a4paper,10.5pt]{article}
+\documentclass[a4paper,10pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
+\usepackage{amsfonts}
 \usepackage[top=13mm,bottom=13mm,left=14.5mm,right=14.5mm]{geometry}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \input{glyphtounicode}
 \pdfgentounicode=1
-\definecolor{ink}{HTML}{131824}
-\definecolor{muted}{HTML}{4B5565}
-\definecolor{accent}{HTML}{B82828}
-\definecolor{rule}{HTML}{CBD5E1}
+\definecolor{ink}{gray}{0.07}
+\definecolor{muted}{gray}{0.22}
+\definecolor{accent}{gray}{0.04}
+\definecolor{rule}{gray}{0.53}
 \hypersetup{
   pdftitle={Marouane Daoudi - Curriculum vitae},
   pdfauthor={Marouane Daoudi},
@@ -27,12 +28,12 @@
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 \newcommand{\cvsection}[1]{%
-  \par\vspace{5.2pt}%
-  {\fontsize{10.8}{12.5}\selectfont\scshape #1}%
-  \par\vspace{1.6pt}{\color{rule}\hrule height 0.45pt}\vspace{2.8pt}%
+  \par\vspace{10pt}%
+  {\fontsize{11.3}{12.5}\selectfont\color{accent}\scshape #1}%
+  \par\vspace{1.6pt}{\color{rule}\hrule height 0.36pt}\vspace{2.8pt}%
 }
 \newcommand{\cventry}[3]{%
-  \par\vspace{2.1pt}\textbf{#1}#3\hfill{\fontsize{9.2}{10.8}\selectfont\color{muted}\textit{#2}}\par%
+  \par\vspace{5.5pt}\textbf{#1}#3\hfill{\fontsize{9.2}{10.8}\selectfont\color{muted}\textit{#2}}\par%
 }
 \newcommand{\cvlinks}[1]{{\fontsize{8.8}{10.5}\selectfont\color{muted}\enspace #1}}
 \newenvironment{cvitems}{%
@@ -47,7 +48,7 @@
 }{\end{list}}
 
 \begin{document}
-\fontsize{9.8}{11.75}\selectfont
+\fontsize{10}{12.5}\selectfont
 \raggedright
 
 {\fontsize{20.5}{23}\selectfont\scshape Marouane Daoudi}\hfill{\fontsize{9.4}{11.5}\selectfont\color{muted}Montpellier, France}\\[3pt]
@@ -57,14 +58,12 @@
 \href{https://github.com/marouanedaoudi}{github.com/marouanedaoudi}\enspace\textperiodcentered\enspace
 \href{https://fr.linkedin.com/in/daoudimarouane}{LinkedIn}}\\[5pt]
 {\fontsize{9.8}{11.8}\selectfont\textbf{Seeking PhD opportunities in Machine Learning and its mathematical foundations (Fall 2027).}}\\[2pt]
-{\fontsize{9.4}{11.4}\selectfont\color{muted}\textit{Research interests:} Statistical learning $\cdot$ Optimization $\cdot$ Optimal transport $\cdot$ Information geometry $\cdot$ Deep learning.}
+{\fontsize{9.4}{11.4}\selectfont\color{muted}\textit{Research interests:} Statistical learning $\cdot$ Optimization $\cdot$ Optimal transport $\cdot$ Information geometry.}
 
 \cvsection{Upcoming Research}
-\cventry{Upcoming Research Internship in Taiwan}{March--August 2027}{}
+\cventry{Research internship in Taiwan}{March--August 2027}{}
 {\fontsize{9.6}{11.5}\selectfont\textit{Optimal Transport and Information Geometry for Artificial Intelligence}}\par
-\begin{cvitems}
-\item Six-month Master's research internship dedicated to optimal transport, information geometry and their applications to machine learning and artificial intelligence.
-\end{cvitems}
+
 
 \cvsection{Education}
 \cventry{M2 Statistics and Data Science}{2026--2027}{}
@@ -89,24 +88,22 @@
 \cvsection{Selected Scientific Projects}
 \cventry{L1BallPGD --- First-order solvers for the constrained Lasso}{2025--2026}{\cvlinks{\href{https://marouanedaoudi.github.io/projets/pgd/}{Study} $\cdot$ \href{https://github.com/marouanedaoudi/L1BallPGD}{Code}}}
 \begin{cvitems}
-\item Solo Python/NumPy package implementing PGD and FISTA with exact $\mathcal{O}(p\log p)$ Euclidean projection onto the $\ell_1$ ball (Duchi et al.), typed and tested suite, and numerical validation against \texttt{scikit-learn} ($\ell_2$ gap $\le 3.2\times 10^{-7}$).
+\item Implemented PGD and FISTA in NumPy with $O(p\log p)$ projection onto the $\ell_1$ ball. On a $100\times 200$ design, the coefficient vectors agreed with \texttt{scikit-learn} within $3.2\times10^{-7}$ in Euclidean norm.
 \end{cvitems}
 
 \cventry{Discrete Optimal Transport --- \texttt{sinkhorn-from-scratch}}{2026 (ongoing)}{\cvlinks{\href{https://marouanedaoudi.github.io/projets/optimal-transport-sinkhorn/}{Study} $\cdot$ \href{https://github.com/marouanedaoudi/sinkhorn-from-scratch}{Code}}}
 \begin{cvitems}
-\item Personal NumPy/SciPy implementation notebooks on computational optimal transport: exact Kantorovich linear program and $W_2^2$ coupling verified against POT, extending toward entropic Sinkhorn iterations and dual potentials.
+\item Computed $W_2^2 \simeq 21.3868$ between two empirical measures on $\mathbb{R}^2$ by linear programming (SciPy, POT). Built an interactive demonstration of log-domain Sinkhorn iterations.
 \end{cvitems}
 
 \cventry{Adaptive Bandits and Sequential Multiple Testing}{2025--2026}{\cvlinks{\href{https://marouanedaoudi.github.io/projets/bandit-simulation/}{Study} $\cdot$ \href{https://github.com/Chams22/bandit_approach_simulation}{Code} $\cdot$ \href{https://marouanedaoudi.github.io/uploads/bandit.pdf}{Report (FR)}}}
-{\fontsize{9.2}{11}\selectfont\color{muted}With Ines Bahraoui and Chams-Eddine Bouaziz; supervised by Adrien Nguyen-Huu and Luka Boisgibault.}\par
 \begin{cvitems}
-\item Sequential FDR control (Jamieson--Jain): implemented normal-mixture confidence sequences, two-sample inference under control uncertainty, betting/e-process predictability fixes and Successive Rejects across synthetic and megastudy traces.
+\item Implemented Gaussian mixture bounds, a two-sample comparison with a shared control and Successive Rejects. Corrected the timing of bets in the two-sample procedure.
 \end{cvitems}
 
 \cventry{Statistical Learning and Nested Model Selection (BICAR-ICU)}{2026}{\cvlinks{\href{https://marouanedaoudi.github.io/projets/bicar-icu-statistical-learning/}{Study} $\cdot$ \href{https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction}{Code}}}
-{\fontsize{9.2}{11}\selectfont\color{muted}With Chams-Eddine Bouaziz and Lucas Dupuy; supervised by Ma\"ilis Amico and \'Elodie Brunel-Piccinini.}\par
 \begin{cvitems}
-\item Leakage-free nested 5-fold cross-validation and paired bootstrap comparing MLE/stepwise-AIC/Ridge/LASSO logistic models, PLS-DA and Random Forest ($n=399$); authored data-consistency audit and scientific synthesis.
+\item Compared six classifiers by nested cross-validation ($n=399$). Audited measurement consistency and the treatment of early deaths in the outcome definition. Wrote the project summary and prepared the poster.
 \end{cvitems}
 
 \cventry{Slitherlink Shiny --- Constraint Propagation \& Backtracking}{2026}{\cvlinks{\href{https://marouanedaoudi.github.io/projets/slitherlink-shiny/}{Study} $\cdot$ \href{https://github.com/marouanedaoudi/slitherlink-shiny}{Code} $\cdot$ \href{https://marouanedaoudi.github.io/slitherlink-shiny/}{Docs}}}

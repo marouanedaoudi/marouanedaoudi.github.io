@@ -1,9 +1,9 @@
 ---
-title: "Notes mathématiques & démonstrations"
+title: "Notes de probabilités"
 lastmod: "2026-12-31"
-description: "Notes mathématiques et démonstrations complètes de Marouane Daoudi en théorie de la mesure, convergence faible, fonctions caractéristiques et théorèmes limites presque sûrs."
+description: "Cinq notes de cours sur la convergence en loi et presque sûre, les fonctions de répartition et les lemmes de Borel–Cantelli."
 layout: "list"
 showAuthor: false
 ---
 
-Démonstrations complètes en **probabilités mesurées**, **convergence étroite des mesures de probabilité** et **théorèmes limites**, chacune accompagnée d’une visualisation analytique interactive.
+J’ai repris quelques démonstrations de mon cours de probabilités. Pour le théorème de Slutsky, par exemple, j’utilise deux fois la même variable gaussienne.

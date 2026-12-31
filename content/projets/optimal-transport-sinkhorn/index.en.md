@@ -1,100 +1,90 @@
 ---
-title: 'Computational Optimal Transport: Kantorovich Linear Programming & Entropic Sinkhorn'
+title: "Discrete optimal transport and Sinkhorn’s algorithm"
+short: "An experiment with two point clouds"
+summary: "I solved the Kantorovich problem for two sets of ten points. As the regularization increases in Sinkhorn’s algorithm, each point spreads its mass over more destinations."
+description: "I solved the Kantorovich problem for two sets of ten points. As the regularization increases in Sinkhorn’s algorithm, each point spreads its mass over more destinations."
+abstract: "There are a hundred possible source–target pairs. The optimal plan I found uses just ten. I kept the points fixed to see how entropic regularization changes the assignment."
 date: "2026-12-02"
 lastmod: "2026-12-31"
 weight: 2
 period: "2026 (ongoing)"
-description: "From-scratch discrete Kantorovich optimal transport via Kronecker marginal constraints verified to machine precision against POT, paired with a log-domain Sinkhorn coupling and contraction study."
-summary: 'Exact Kantorovich linear programming verified against POT and log-domain Sinkhorn entropic regularization.'
-cardLatexSummary: 'Exact Kantorovich linear programming $\min_{\pi \in \Pi(a,b)} \langle C, \pi \rangle$ via Kronecker marginal matrices verified to machine precision ($W_2^2 = 21.386766$) against POT, paired with log-domain Sinkhorn scaling $\pi_\varepsilon$ and McCann displacement geodesics.'
-authorsNote: 'Marouane Daoudi · Personal research notebooks (Step 1 committed; Steps 2–5 in progress)'
 paperAuthors: "Marouane Daoudi"
 paperContext: "Université de Montpellier · Computational Optimal Transport · 2026 (Ongoing)"
-abstract: |
-  This ongoing research notebook series (`sinkhorn-from-scratch`) builds computational optimal transport from first principles in NumPy and SciPy in preparation for my upcoming Master’s research internship on optimal transport and information geometry for artificial intelligence (March–August 2027). We formulate the discrete Kantorovich problem over the transport polytope $\Pi(a,b)$ as a finite-dimensional linear program using explicit Kronecker-product marginal constraints, verifying machine-precision agreement ($W_2^2(\mu,\nu) = 21.386765751526347$) and Birkhoff–von Neumann vertex sparsity against the Python Optimal Transport (`POT`) library. We pair this exact solver with an interactive log-domain Sinkhorn–Knopp laboratory analyzing entropic smoothing $\varepsilon > 0$, Gibbs dual potentials, and Hilbert-metric marginal contraction.
 tags: ["Optimal Transport", "Linear Programming", "Sinkhorn", "NumPy"]
-projectType: "Computational Optimal Transport"
+projectType: "Optimal transport"
 code: "https://github.com/marouanedaoudi/sinkhorn-from-scratch"
 math: true
 figures: ["ot"]
 preview: "ot"
 ---
 
-## 1. Discrete Kantorovich Relaxation & Kronecker LP Structure
+## 1. When mass has to split
 
-Let $\mu = \sum_{i=1}^n a_i \delta_{x_i}$ and $\nu = \sum_{j=1}^m b_j \delta_{y_j}$ be two discrete probability measures on $\mathbb{R}^d$ with weights $(a, b) \in \Delta_n \times \Delta_m$ and squared Euclidean cost matrix $C_{ij} = \|x_i - y_j\|_2^2$. Kantorovich’s relaxation replaces Monge maps by couplings in the transport polytope $\Pi(a,b)$:
+{{< plate "monge" >}}
+In [1781](https://math.univ-lyon1.fr/~gentil/web-these.pdf#page=105), Gaspard Monge posed an earthmoving problem. Given the current and desired shapes of the terrain, where should each shovelful of earth go to minimise the total work?
+
+Now put all the soil at a single point and dig two holes of equal volume. A map $T$ assigns that point a single destination. A transport plan can send half the mass to each hole.
+
+The distinction fits into one row of a Kantorovich matrix. To go from $\delta_0$ to $(\delta_{-1}+\delta_1)/2$, the only possible row is $(1/2,1/2)$.
+{{< /plate >}}
+
+The figure on my [home page](/) pairs equal quantiles. If $U$ is uniform on $(0,1)$, the points $Q_0(U)$ and $Q_1(U)$ have the required laws. Pairing them in this order minimizes the mean squared distance on the line. In the plane there is no such ordering, so I started with a small problem where I could inspect every entry of the solution.
+
+Write $\mu=\sum_i a_i\delta_{x_i}$ and $\nu=\sum_j b_j\delta_{y_j}$, with strictly positive weights summing to one on each side. The entry $\pi_{ij}$ is the mass sent from $x_i$ to $y_j$. For $C_{ij}=\|x_i-y_j\|_2^2$, the problem is
+
+{{< equations >}}
+$$W_2^2(\mu,\nu)=\min_{\pi\in\Pi(a,b)} \sum_{i,j} C_{ij}\pi_{ij},$$
+$$\Pi(a,b)=\{\pi\ge 0\mid \pi\mathbf1=a,\ \pi^\top\mathbf1=b\}.$$
+{{< /equations >}}
+
+I flatten the matrix row by row. The first block below sums adjacent entries, the second sums every $m$-th entry.
 
 $$
-W_2^2(\mu, \nu) = \min_{\pi \in \Pi(a, b)} \langle C, \pi \rangle_F = \min_{\pi \in \Pi(a, b)} \sum_{i=1}^n \sum_{j=1}^m C_{ij}\,\pi_{ij},
-\qquad
-\Pi(a, b) = \left\{\pi \in \mathbb{R}_+^{n \times m} : \pi\,\mathbf{1}_m = a,\ \pi^\top \mathbf{1}_n = b\right\}.
-$$
-
-Vectorizing $\pi$ row-wise into $z = \operatorname{vec}(\pi) \in \mathbb{R}_+^{nm}$ casts the problem into standard primal linear-programming form $\min_{z \ge 0} \operatorname{vec}(C)^\top z$ subject to $A_{\mathrm{eq}} z = b_{\mathrm{eq}}$, where the marginal incidence operator admits the Kronecker block structure{{< sidenote id="ot-rank" n="1" >}}Summing the first $n$ row equations and subtracting the last $m$ column equations yields $(\mathbf{1}_n^\top \otimes \mathbf{1}_m^\top)z - (\mathbf{1}_n^\top \otimes \mathbf{1}_m^\top)z = 0$. Thus $\operatorname{rank}(A_{\mathrm{eq}}) = n + m - 1$, implying that basic feasible solutions of $\Pi(a,b)$ have at most $n + m - 1$ nonzero entries.{{< /sidenote >}}
-
-$$
-A_{\mathrm{eq}} =
 \begin{pmatrix}
-I_n \otimes \mathbf{1}_m^\top \\
-\mathbf{1}_n^\top \otimes I_m
-\end{pmatrix} \in \mathbb{R}^{(n+m)\times nm},
-\qquad
-b_{\mathrm{eq}} = \begin{pmatrix} a \\ b \end{pmatrix}.
+ I_n\otimes\mathbf1_m^\top \\
+ \mathbf1_n^\top\otimes I_m
+\end{pmatrix}
+\operatorname{vec}_{\rm row}(\pi)
+=\begin{pmatrix}a\\ b\end{pmatrix}.
 $$
 
-In [`notebooks/01_exact_ot.ipynb`](https://github.com/marouanedaoudi/sinkhorn-from-scratch/blob/dea349f403ace00dbdfa438d09f614832234db1e/notebooks/01_exact_ot.ipynb), we sample two uniform 10-atom point clouds in $\mathbb{R}^2$ (`seed = 0`, $x_i \sim \mathcal{N}(0, I_2)$, $y_j \sim \mathcal{N}(3\mathbf{1}, I_2)$, $a_i = b_j = 1/10$), cross-check loop and tensorized cost evaluations, and solve the resulting $20 \times 100$ LP via HiGHS (`scipy.optimize.linprog`), matching `ot.emd2` in [POT](https://pythonot.github.io/) to all $15$ IEEE-754 significant digits:
+In the [first notebook](https://github.com/marouanedaoudi/sinkhorn-from-scratch/blob/dea349f403ace00dbdfa438d09f614832234db1e/notebooks/01_exact_ot.ipynb) I drew ten points from each of $\mathcal N(0,I_2)$ and $\mathcal N((3,3)^\top,I_2)$ with seed 0. HiGHS and POT both give $W_2^2\approx21.386766$. There are 100 variables and 20 equations. One equation is redundant because both blocks sum to the same total mass.
+
+## 2. Why ten nonzero entries?
+
+All weights equal $1/10$, so $10\pi$ is doubly stochastic. By the Birkhoff–von Neumann theorem it is a convex combination of permutation matrices. A linear cost on this combination is a weighted average. At least one permutation must therefore attain the minimum. Ties can also give denser optimal plans.
+
+## 3. Adding entropy
+
+I ordered the columns so the ten assignments in the exact plan lie on the diagonal. At the other extreme, if destinations were independent of starting points, every entry would be $1/100$. This second plan, $ab^\top$, is the reference inside the logarithm below.
+
+To let each point send mass to several destinations, I add a penalty with $\varepsilon>0$.
 
 $$
-W_2^2(\mu, \nu)_{\mathrm{HiGHS}} = 21.386765751526347 = W_2^2(\mu, \nu)_{\mathrm{POT}}.
+\min_{\pi\in\Pi(a,b)}\left\{
+ \langle C,\pi\rangle+
+ \varepsilon\sum_{i,j}\pi_{ij}\log\frac{\pi_{ij}}{a_i b_j}
+ \right\}.
 $$
 
-## 2. Entropic Regularization & Log-Domain Bregman Projections
+The terms involving $\log a_i$ and $\log b_j$ are constant on the feasible set. Absorbing them into the dual potentials gives $\pi_{ij}=\exp((f_i+g_j-C_{ij})/\varepsilon)$. Sinkhorn alternates row and column corrections. Writing $\operatorname{LSE}(v)=\log\sum_j e^{v_j}$, one sweep is
 
-While exact network-simplex solvers scale super-quadratically ($\mathcal{O}(n^3 \log n)$) and return non-differentiable extreme points of $\Pi(a,b)$, entropic optimal transport (Cuturi, 2013; Peyré & Cuturi, 2019) regularizes the primal objective with the Kullback–Leibler divergence relative to the product measure $a \otimes b$:
+{{< equations >}}
+$$f_i \gets \varepsilon\left[\log a_i-\operatorname{LSE}_j\left(\frac{g_j-C_{ij}}{\varepsilon}\right)\right],$$
+$$g_j \gets \varepsilon\left[\log b_j-\operatorname{LSE}_i\left(\frac{f_i-C_{ij}}{\varepsilon}\right)\right].$$
+{{< /equations >}}
 
-$$
-W_{2,\varepsilon}^2(\mu, \nu) := \min_{\pi \in \Pi(a,b)} \langle C, \pi \rangle_F + \varepsilon\,\mathrm{KL}(\pi \,\|\, a \otimes b),
-\qquad
-\mathrm{KL}(\pi \,\|\, a \otimes b) = \sum_{i,j} \pi_{ij}\!\left(\log\frac{\pi_{ij}}{a_i b_j} - 1\right) + 1.
-$$
+I subtract the largest argument before exponentiating and add it back after taking the logarithm. This avoids forming the tiny entries of $\exp(-C/\varepsilon)$ directly.
 
-{{< statement kind="proposition" title="Birkhoff vertex sparsity vs. Entropic Gibbs duality" >}}
-1. **Unregularized limit ($\varepsilon = 0$, $n = m$, $a = b = \mathbf{1}_n/n$):** By the Birkhoff–von Neumann theorem, $\Pi(\mathbf{1}_n/n, \mathbf{1}_n/n) = \frac{1}{n}\operatorname{conv}(\mathcal{S}_n)$, so the exact LP admits an optimal coupling $P^\star = \frac{1}{n} P_{\sigma^\star}$ supported on at most $n$ permutation edges.
-2. **Entropic regime ($\varepsilon > 0$):** The objective is $\varepsilon$-strongly convex in relative entropy on $\Pi(a,b)$ and admits a unique strictly positive minimizer $\pi_\varepsilon \in \mathbb{R}_{++}^{n\times m}$ of Gibbs form
+## 4. Reading the residual
 
-$$
-(\pi_\varepsilon)_{ij} = \exp\!\left(\frac{f_{\varepsilon,i} + g_{\varepsilon,j} - C_{ij}}{\varepsilon}\right),
-$$
+In the [Matrix view](#ot-matrix), decrease $\varepsilon$ and watch the diagonal sharpen. The browser stops after 120 sweeps. The last update fixes the columns, so check the [row residual](#ot-sinkhorn-contraction) before comparing costs. An infeasible iterate can cost less than the exact optimum.
 
-where $(f_\varepsilon, g_\varepsilon) \in \mathbb{R}^n \times \mathbb{R}^m$ solve the concave dual $\max_{f,g} \langle f, a \rangle + \langle g, b \rangle - \varepsilon \sum_{i,j} \exp\!\big((f_i + g_j - C_{ij})/\varepsilon\big) + \varepsilon$, and $\pi_\varepsilon \to P^\star$ as $\varepsilon \downarrow 0$ when $P^\star$ is unique.
-{{< /statement >}}
-
-Direct matrix scaling $u \leftarrow a \oslash (K v)$ on the Gibbs kernel $K_{ij} = e^{-C_{ij}/\varepsilon}$ suffers numerical underflow whenever $\max_{i,j} C_{ij}/\varepsilon \gtrsim 710$. Executing alternating Bregman projections directly on dual potentials via stabilized Log-Sum-Exp ($\operatorname{LSE}$) reductions preserves precision down to small $\varepsilon$:{{< sidenote id="ot-hilbert" n="2" >}}Although log-domain stabilization prevents IEEE-754 underflow, Sinkhorn’s linear convergence rate is governed by Birkhoff’s contraction coefficient $\tanh(\Delta(C)/(4\varepsilon))$ in Hilbert’s projective metric, which approaches $1$ as $\varepsilon \downarrow 0$.{{< /sidenote >}}
-
-{{< algorithm n="1" title="Stabilized Log-Domain Sinkhorn–Knopp Iterations" input="Cost matrix $C \in \mathbb{R}^{n\times m}$, marginals $(a, b) \in \Delta_n \times \Delta_m$, regularization $\varepsilon > 0$." output="Dual potentials $(f, g)$ and coupling $\pi_\varepsilon = \exp((f \oplus g - C)/\varepsilon)$." >}}
-1. Initialize dual potentials $f^{(0)} = 0 \in \mathbb{R}^n$ and $g^{(0)} = 0 \in \mathbb{R}^m$.
-2. Row projection: for $i = 1,\dots,n$, set $f_i^{(k+1)} = \varepsilon \log a_i - \varepsilon \operatorname{LSE}_{j=1}^m\!\big((g_j^{(k)} - C_{ij})/\varepsilon\big)$.
-3. Column projection: for $j = 1,\dots,m$, set $g_j^{(k+1)} = \varepsilon \log b_j - \varepsilon \operatorname{LSE}_{i=1}^n\!\big((f_i^{(k+1)} - C_{ij})/\varepsilon\big)$.
-4. Iterate Steps 2–3 until $\|\pi_\varepsilon^{(k)}\mathbf{1}_m - a\|_1 < \text{tol}$, evaluating $\operatorname{LSE}(u) = u_{\max} + \log \sum_r e^{u_r - u_{\max}}$.
-{{< /algorithm >}}
-
-## 3. Interactive Laboratory: Spatial Coupling, Birkhoff Diagonal & Sinkhorn Contraction
-
-Figure 1 loads the exact `seed = 0` point clouds and LP solution $P^\star$ from `01_exact_ot.ipynb` and runs Algorithm 1 live. Ordering the columns of $\pi_\varepsilon$ by the optimal Birkhoff assignment $\sigma^\star$ in Panel (b) makes the $\varepsilon \downarrow 0$ concentration onto the $10$-edge permutation diagonal immediately visible, while animating $t \in [0,1]$ traces McCann’s displacement particles $(1-t)x_i + t y_j$.
+In the *Transport* view, I move each particle along $(1-t)x_i+ty_j$. With the exact plan these trajectories trace a Wasserstein geodesic. The Sinkhorn plan can split the mass of $x_i$ across several destinations. Its quadratic cost need no longer equal $W_2^2$.
 
 {{< explorable "ot" >}}
 
-## 4. Repository Status & Research Roadmap
-
-The `sinkhorn-from-scratch` repository is structured as a progressive five-notebook study leading into my March–August 2027 research internship. At the current commit (`dea349f`), Step 1 is implemented and verified in the repository, while Steps 2–5 define the upcoming notebook sequence (with Step 2 previewed interactively above):
-
-| Step | Notebook in `sinkhorn-from-scratch` | Mathematical scope | Status at `dea349f` |
-|---|---|---|---|
-| **1** | `01_exact_ot.ipynb` | Discrete Kantorovich LP, Kronecker marginal operator $A_{\mathrm{eq}}$, Birkhoff plan $P^\star$, POT verification | **Completed** |
-| **2** | `02_sinkhorn.ipynb` | Entropic regularization $\varepsilon > 0$, log-domain Sinkhorn scaling, plan entropy & sparsity tradeoff | Planned (live interactive lab above) |
-| **3** | `03_dual_potentials.ipynb` | Dual Kantorovich/Sinkhorn potentials $(f_\varepsilon, g_\varepsilon)$ and $c$-transform regularity across $\varepsilon$ | Planned |
-| **4** | `04_sinkhorn_divergence.ipynb` | Debiased Sinkhorn divergence $S_\varepsilon(\mu,\nu) = \mathrm{OT}_\varepsilon(\mu,\nu) - \frac{1}{2}\mathrm{OT}_\varepsilon(\mu,\mu) - \frac{1}{2}\mathrm{OT}_\varepsilon(\nu,\nu)$ interpolating $W_2^2$ and $\mathrm{MMD}^2$ | Planned |
-| **5** | `05_noisy_gradient_flow.ipynb` | Eulerian/Lagrangian Wasserstein particle gradient flow driven by $\nabla g_\varepsilon$ under noisy perturbations | Planned |
+At commit `dea349f`, the repository contains the linear program. I wrote the Sinkhorn comparison for this page. The notebooks on regularization, dual potentials, Sinkhorn divergence and noisy gradient flows are planned.
 
 ## References
 

@@ -1,7 +1,7 @@
 {{ $fr := eq .Language.Lang "fr" }}
 <footer class="site-footer">
   <div class="footer-colophon">
-    <p>© {{ now.Year }} Marouane Daoudi · {{ if $fr }}M2 Statistique &amp; Science des Données, Université de Montpellier{{ else }}M2 Statistics &amp; Data Science, Université de Montpellier{{ end }}</p>
+    <p>© {{ now.Year }} Marouane Daoudi · Université de Montpellier</p>
   </div>
   <nav aria-label="{{ if $fr }}Pied de page{{ else }}Footer{{ end }}">
     <a href="/uploads/cv-{{ .Language.Lang }}.pdf">CV (PDF)</a>

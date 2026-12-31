@@ -1,0 +1,45 @@
+{{ $kind := .Params.mathFigure }}
+<article data-note="{{ printf "%s %s %s %s" .Title .Params.subject .Params.summary (delimit .Params.tags " ") }}">
+  <a href="{{ .RelPermalink }}">
+    <div class="sketch" aria-hidden="true">
+      <svg viewBox="0 0 240 106" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        {{ if eq $kind "slutsky" }}
+          <path fill="currentColor" fill-opacity=".09" stroke="none" d="M12 91 C100 91 82 13 178 13 H228 C140 13 158 91 62 91 Z"/>
+          <path stroke-width="1" stroke-dasharray="4 4" d="M12 91 C100 91 82 13 178 13 M62 91 C158 91 140 13 228 13"/>
+          <path d="M37 91 C129 91 111 13 203 13"/>
+          <path class="ink" d="M95 47v10m0-5h50m0-5v10"/>
+        {{ else if eq $kind "gaussian" }}
+          <path class="axis" d="M10 92H230M120 4V92"/>
+          {{ range $width := slice 40 26 18 13 }}
+            <path stroke-opacity="{{ div 13.0 $width }}" d="{{ range $i := seq -105 105 }}{{ if eq $i -105 }}M{{ else }}L{{ end }}{{ add 120 $i }} {{ printf "%.2f" (sub 92 (mul (div 1080.0 $width) (math.Pow 2.718281828 (mul -0.5 (math.Pow (div (float $i) $width) 2))))) }} {{ end }}"/>
+          {{ end }}
+        {{ else if eq $kind "cdf" }}
+          <path d="M16 91Q78 91 120 67 M120 33 Q155 12 224 12"/>
+          <path class="ink" d="M120 33 v34" stroke-dasharray="2 4"/>
+          <circle cx="120" cy="67" r="4.3" fill="var(--paper)"/><circle cx="120" cy="33" r="4" fill="currentColor"/>
+          <path class="ink" d="M137 33h6m-3 0v34m-3 0h6"/>
+        {{ else if eq $kind "series" }}
+          <path class="axis" d="M10 63H230"/>
+          <path d="M15 90L34 50 53 73 72 56 91 69 110 58 129 67 148 60 167 66 186 61 205 65 224 62"/>
+          <path class="ink" d="M34 50L53 14 72 56 91 36 110 58"/>
+          <g fill="var(--accent)" stroke="none"><circle cx="53" cy="14" r="3.5"/><circle cx="91" cy="36" r="3.5"/></g>
+        {{ else if eq $kind "borel" }}
+          <path class="axis" d="M10 92H230"/>
+          {{ range $i := seq 1 24 }}
+            <path stroke-width="4" d="M{{ add 5 (mul 9 $i) }} 91v-{{ div 80.0 $i }}"/>
+          {{ end }}
+        {{ end }}
+      </svg>
+      <div>
+        {{ if eq $kind "slutsky" }}$X_n + Y_n \xrightarrow{\mathcal L} X$
+        {{ else if eq $kind "gaussian" }}$\varphi_n(t)=e^{-\sigma_n^2 t^2/2}$
+        {{ else if eq $kind "cdf" }}$F(x)-F(x^-) = \mathbb P(X=x)$
+        {{ else if eq $kind "series" }}$\sum_n \mathbb P(X_n\ne a_n)<\infty$
+        {{ else if eq $kind "borel" }}$\limsup_n A_n=\bigcap_N\bigcup_{n\ge N} A_n$
+        {{ end }}
+      </div>
+    </div>
+    <h3>{{ .Title }}</h3>
+  </a>
+  <p>{{ .Params.summary }}</p>
+</article>

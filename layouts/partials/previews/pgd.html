@@ -1,32 +1,18 @@
-{{ $fr := eq .Language.Lang "fr" }}{{ $id := printf "preview-pgd-%s" .Language.Lang }}
 <figure class="work-preview">
-  <a href="{{ .RelPermalink }}" aria-label="{{ if $fr }}Lire l’étude PGD et FISTA{{ else }}Read the PGD and FISTA study{{ end }}">
-    <svg viewBox="0 0 380 176" role="img" aria-labelledby="{{ $id }}-title">
-      <title id="{{ $id }}-title">{{ if $fr }}Convergence PGD vs FISTA et géométrie de la boule L1{{ else }}PGD vs FISTA convergence and L1-ball geometry{{ end }}</title>
-      <!-- Left mini-panel: L1 diamond & projected trajectory -->
-      <line x1="20" y1="88" x2="132" y2="88" class="grid-rule"/>
-      <line x1="76" y1="32" x2="76" y2="144" class="grid-rule"/>
-      <ellipse cx="106" cy="58" rx="34" ry="18" transform="rotate(-18 106 58)" class="reference" stroke-opacity="0.45"/>
-      <ellipse cx="106" cy="58" rx="18" ry="9.5" transform="rotate(-18 106 58)" class="reference" stroke-opacity="0.45"/>
-      <polygon points="76,42 122,88 76,134 30,88" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="1.3"/>
-      <path d="M76,88 L93,76 L104,68 L112,78 L122,88" class="series" stroke-width="1.8"/>
-      <path d="M76,88 L98,70 L118,74 L122,88" class="series-accent" stroke-width="2"/>
-      <circle cx="106" cy="58" r="2.6" fill="none" stroke="var(--muted)" stroke-width="1.3"/>
-      <circle cx="122" cy="88" r="3.4" fill="var(--accent)"/>
-      <text x="76" y="160" text-anchor="middle" class="tick-label">‖β‖₁ ≤ τ</text>
-
-      <!-- Right mini-panel: Log-suboptimality curve (p = 200) -->
-      <line x1="176" y1="48" x2="360" y2="48" class="grid-rule"/>
-      <line x1="176" y1="88" x2="360" y2="88" class="grid-rule"/>
-      <line x1="176" y1="128" x2="360" y2="128" class="grid-rule"/>
-      <path d="M176,22 V142 H362" class="axis"/>
-      <path d="M176,28 L184,38 L198,52 L218,68 L246,84 L282,104 L322,124 L356,140" class="series"/>
-      <path d="M176,28 L182,46 L194,69 L210,82 L228,99 L250,106 L276,133 L298,127 L324,138 L340,141" class="series-accent"/>
-      <text x="170" y="30" text-anchor="end" class="tick-label">10²</text>
-      <text x="170" y="142" text-anchor="end" class="tick-label">10⁻¹²</text>
-      <text x="356" y="118" text-anchor="end" class="tick-label" style="fill:var(--accent-2)!important">PGD O(1/k)</text>
-      <text x="320" y="158" text-anchor="middle" class="tick-label" style="fill:var(--accent)!important">FISTA O(1/k²)</text>
+  <a href="{{ .RelPermalink }}" aria-label="{{ .Title }}">
+    <!-- X = diag(1,3), y = (2,3). With radius 2 the tangency is at (1.1,0.9). -->
+    <svg viewBox="0 0 250 146" aria-hidden="true">
+      <path d="M8 78H244 M85 5V145" class="axis"/>
+      <path d="M85 16 147 78 85 140 23 78Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+      <g fill="none" stroke="var(--accent-2)" stroke-width="1.1">
+        {{ range $r := slice 10 20 29.40918 40 52 65 79 94 }}
+        <ellipse cx="147" cy="47" rx="{{ $r }}" ry="{{ div $r 3.0 }}" opacity="{{ sub 1 (div $r 145.0) }}"/>
+        {{ end }}
+      </g>
+      <path d="M85 78 91.89 47 98.01 47 103.46 47 108.30 47 112.6 47 116.42 47.42 119.1 50.1" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+      <circle cx="119.1" cy="50.1" r="4" fill="var(--accent)" stroke="var(--paper)"/>
+      <circle cx="147" cy="47" r="2.6" fill="var(--accent-2)"/>
+      <text x="128" y="71" font-style="italic" fill="var(--ink)" font-size="16">β*</text>
     </svg>
   </a>
-  <figcaption>{{ if $fr }}Projection euclidienne exacte sur la boule $\ell_1$ et accélération de Nesterov ($p = 200, n = 100$).{{ else }}Exact $\ell_1$-ball Euclidean projection and Nesterov acceleration ($p = 200, n = 100$).{{ end }}</figcaption>
 </figure>

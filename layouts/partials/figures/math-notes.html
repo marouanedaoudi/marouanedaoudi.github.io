@@ -1,13 +1,28 @@
 {{ $fr := eq .Language.Lang "fr" }}{{ $kind := .Params.mathFigure }}
 <figure class="scientific-figure math-explorable" data-math-figure="{{ $kind }}">
   <figcaption>
-    {{- if eq $kind "gaussian" -}}{{ if $fr }}Figure 1 — Convergence étroite d’une suite gaussienne et théorème de continuité de Lévy{{ else }}Figure 1 — Weak Convergence of a Gaussian Sequence &amp; Lévy’s Continuity Theorem{{ end }}
-    {{- else if eq $kind "cdf" -}}{{ if $fr }}Figure 1 — Saut de la fonction de répartition $F(x_0) - F(x_0^-) = \mathbb{P}(X = x_0)$ en présence d’un atome{{ else }}Figure 1 — CDF Jump Discontinuity $F(x_0) - F(x_0^-) = \mathbb{P}(X = x_0)$ Induced by a Point Mass{{ end }}
-    {{- else if eq $kind "slutsky" -}}{{ if $fr }}Figure 1 — Perturbation dépendante $Y_n = Z/n \xrightarrow{\mathbb{P}} 0$ et encadrement d’epsilon de Slutsky{{ else }}Figure 1 — Dependent Vanishing Perturbation $Y_n = Z/n \xrightarrow{\mathbb{P}} 0$ &amp; Slutsky $\varepsilon$-Sandwiching{{ end }}
-    {{- else if eq $kind "series" -}}{{ if $fr }}Figure 1 — Invariance de la convergence des sommes partielles par modification d’un nombre fini de termes{{ else }}Figure 1 — Invariance of Partial-Sum Convergence Under Finite-Term Modification{{ end }}
-    {{- else -}}{{ if $fr }}Figure 1 — Probabilité des unions de queue $\mathbb{P}(\bigcup_{k=N}^M A_k)$ : régime sommable ($1/k^2$) vs divergent ($1/k$){{ else }}Figure 1 — Tail-Union Probability $\mathbb{P}(\bigcup_{k=N}^M A_k)$: Summable ($1/k^2$) vs. Divergent ($1/k$) Regimes{{ end }}{{- end -}}
+    Figure 1 —
+    {{ if eq $kind "gaussian" }}{{ if $fr }}Limite gaussienne et cas dégénéré{{ else }}Gaussian and degenerate limits{{ end }}
+    {{ else if eq $kind "cdf" }}{{ if $fr }}Un atome à l’origine{{ else }}An atom at the origin{{ end }}
+    {{ else if eq $kind "slutsky" }}{{ if $fr }}Deux variables dépendantes{{ else }}Two dependent variables{{ end }}, $X_n=Z$ {{ if $fr }}et{{ else }}and{{ end }} $Y_n=Z/n$
+    {{ else if eq $kind "series" }}{{ if $fr }}Deux termes modifiés dans la série harmonique alternée{{ else }}Changing two terms of the alternating harmonic series{{ end }}
+    {{ else }}{{ if $fr }}Probabilité d’au moins une occurrence entre $N$ et $M$ {{ else }}Probability of at least one occurrence between $N$ and $M$ {{ end }}{{ end }}
   </figcaption>
 
+  {{ if in (slice "slutsky" "gaussian" "cdf") $kind }}
+    <div class="views">
+      <button type="button" data-panel="first" aria-pressed="true">
+        {{ if eq $kind "slutsky" }}{{ if $fr }}Encadrement{{ else }}Bounds{{ end }}
+        {{ else }}{{ if $fr }}Répartition{{ else }}Distribution{{ end }}{{ end }}
+      </button>
+      <button type="button" data-panel="second" aria-pressed="false">
+        {{ if eq $kind "slutsky" }}{{ if $fr }}Probabilité de dépassement{{ else }}Tail probability{{ end }}
+        {{ else if eq $kind "gaussian" }}{{ if $fr }}Fonction caractéristique{{ else }}Characteristic function{{ end }}
+        {{ else }}{{ if $fr }}Limite à gauche{{ else }}Left limit{{ end }}{{ end }}
+      </button>
+    </div>
+  {{ end }}
+  <div data-math-chart data-panel="first"></div>
   <div class="figure-controls">
     <button type="button" class="fig-play-btn" data-math-play aria-pressed="false">{{ if $fr }}▶ Animer{{ else }}▶ Animate{{ end }}</button>
     {{ if eq $kind "gaussian" }}
@@ -37,7 +52,17 @@
     {{ end }}
   </div>
 
-  <div data-math-chart></div>
+
   <p class="figure-readout" data-math-readout aria-live="polite"></p>
-  <p class="figure-source">{{ if $fr }}Visualisation analytique exacte des quantités de la démonstration ci-dessous.{{ else }}Exact analytical visualization of the proof quantities derived below.{{ end }}</p>
+  {{ if eq $kind "gaussian" }}
+    <p class="figure-source">{{ if $fr }}Les tirets indiquent la limite. Pour $\sigma=0$, la fonction de répartition limite a un saut en zéro.{{ else }}The dashed line is the limit. When $\sigma=0$, the limiting distribution function jumps at zero.{{ end }}</p>
+  {{ else if eq $kind "slutsky" }}
+    <p class="figure-source">{{ if $fr }}Ici $Z$ suit la loi normale centrée réduite. La bande utilise $r_n=\mathbb P(|Y_n|>\varepsilon)$.{{ else }}Here $Z$ is standard normal. The shaded band uses $r_n=\mathbb P(|Y_n|>\varepsilon)$.{{ end }}</p>
+    $$\begin{aligned}
+    \Phi(x-\varepsilon)-r_n &\le F_{X_n+Y_n}(x)\\
+                              &\le \Phi(x+\varepsilon)+r_n.
+    \end{aligned}$$
+  {{ else if eq $kind "borel" }}
+    <p class="figure-source">{{ if $fr }}Les événements sont indépendants. La courbe en tirets représente le majorant{{ else }}The events are independent. The dashed curve shows the upper bound{{ end }} $\min(1,\sum_{k=N}^M\mathbb P(A_k))$.</p>
+  {{ end }}
 </figure>

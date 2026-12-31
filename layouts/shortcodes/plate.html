@@ -1,0 +1,14 @@
+{{ $fr := eq .Page.Language.Lang "fr" }}
+{{ $monge := eq (.Get 0) "monge" }}
+{{ $file := cond $monge "Monge,_PA01708.jpg" "The_Seven_Bridges_of_K%C3%B6nigsberg,_Fig._1.png" }}
+<div class="historical-plate {{ if $monge }}portrait{{ end }}">
+  <figure>
+    {{ if $monge }}
+      <img src="/images/monge.jpg" width="1301" height="1895" loading="lazy" alt="{{ if $fr }}Portrait gravé de Gaspard Monge{{ else }}Engraved portrait of Gaspard Monge{{ end }}">
+    {{ else }}
+      <img src="/images/konigsberg.png" width="1073" height="543" loading="lazy" alt="{{ if $fr }}Cinq ponts touchent l’île A. Les régions B, C et D ont chacune trois ponts.{{ else }}Five bridges meet at island A. Regions B, C and D each have three.{{ end }}">
+    {{ end }}
+    <figcaption>{{ if $monge }}F. L. Couché{{ else }}L. Euler{{ end }} · <a href="https://commons.wikimedia.org/wiki/File:{{ $file }}">{{ if $fr }}Domaine public{{ else }}Public domain{{ end }}</a></figcaption>
+  </figure>
+  <div>{{ .Inner | .Page.RenderString (dict "display" "block") }}</div>
+</div>

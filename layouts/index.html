@@ -1,121 +1,50 @@
 {{ define "main" }}
 {{ $fr := eq .Language.Lang "fr" }}
-{{ $allProjects := (where .Site.RegularPages "Section" "projets").ByWeight }}
-{{ $featuredProjects := where $allProjects ".Params.tier" "!=" "archive" }}
-{{ $archivedProjects := where $allProjects ".Params.tier" "archive" }}
+{{ $projects := (where .Site.RegularPages "Section" "projets").ByWeight }}
 {{ $notes := (where .Site.RegularPages "Section" "notes").ByDate.Reverse }}
-
 <div class="home">
   <section class="hero-grid" aria-labelledby="profile-title">
     <div class="hero-bio">
-      <div class="hero-person">
-        <img class="profile-photo" src="/images/chalkboard.jpg" width="96" height="96" alt="{{ if $fr }}Marouane Daoudi devant un tableau de mathématiques{{ else }}Marouane Daoudi at a mathematics chalkboard{{ end }}" decoding="async">
-        <div>
-          <h1 id="profile-title">Marouane Daoudi</h1>
-          <p class="hero-role">{{ if $fr }}M2 Statistique et Science des Données · Université de Montpellier{{ else }}M2 Statistics &amp; Data Science · Université de Montpellier{{ end }}</p>
-        </div>
-      </div>
-
-      <div class="profile-prose prose">{{ .Content }}</div>
-
-      <div class="academic-timeline" aria-label="{{ if $fr }}Parcours de recherche à venir{{ else }}Upcoming research trajectory{{ end }}">
-        <div class="timeline-item">
-          <span class="timeline-date">{{ if $fr }}Mars – Août 2027{{ else }}Mar – Aug 2027{{ end }}</span>
-          <div class="timeline-body">
-            <strong>{{ if $fr }}Stage de recherche à venir à Taïwan{{ else }}Upcoming Research Internship in Taiwan{{ end }}</strong>
-            <span>{{ if $fr }}Transport optimal et géométrie de l’information pour l’intelligence artificielle (6 mois){{ else }}Optimal Transport and Information Geometry for Artificial Intelligence (6 months){{ end }}</span>
-          </div>
-        </div>
-        <div class="timeline-item timeline-item--highlight">
-          <span class="timeline-date">{{ if $fr }}Automne 2027{{ else }}Fall 2027{{ end }}</span>
-          <div class="timeline-body">
-            <strong>{{ if $fr }}Candidatures en doctorat (Machine Learning){{ else }}PhD Applications in Machine Learning{{ end }}</strong>
-            <span>{{ if $fr }}Apprentissage statistique, optimisation, transport optimal, géométrie de l’information et deep learning{{ else }}Statistical learning, optimization, optimal transport, information geometry and deep learning{{ end }}</span>
-          </div>
-        </div>
-      </div>
-
+      <h1 class="page-title" id="profile-title">Marouane Daoudi</h1>
+      <div class="profile-prose">{{ .Content }}</div>
       <div class="hero-links">
-        <a class="btn-primary" href="/uploads/cv-{{ .Language.Lang }}.pdf">{{ if $fr }}Curriculum Vitæ (PDF){{ else }}Curriculum Vitæ (PDF){{ end }}</a>
-        <a class="btn-secondary" href="{{ "cv/" | relLangURL }}">{{ if $fr }}Version web{{ else }}Web CV{{ end }}</a>
-        <a class="btn-ghost" href="{{ .Site.Params.github }}">GitHub</a>
-        <a class="btn-ghost" href="{{ .Site.Params.linkedin }}">LinkedIn</a>
-        <a class="btn-ghost" href="mailto:{{ .Site.Params.email }}">{{ if $fr }}Courriel{{ else }}Email{{ end }}</a>
+        <a href="mailto:{{ .Site.Params.email }}">{{ if $fr }}M’écrire{{ else }}Email{{ end }}</a>
+        <a href="/uploads/cv-{{ .Language.Lang }}.pdf">CV (PDF)</a>
+        <a href="{{ .Site.Params.github }}">GitHub</a>
+        <a href="{{ .Site.Params.linkedin }}">LinkedIn</a>
       </div>
     </div>
-
     {{ partial "ot-signature.html" . }}
   </section>
 
   <section class="home-section" aria-labelledby="work-title">
     <div class="section-bar">
-      <div>
-        <h2 id="work-title">{{ if $fr }}Travaux de recherche &amp; projets scientifiques{{ else }}Selected Research &amp; Scientific Projects{{ end }}</h2>
-        <p class="section-subtitle">{{ if $fr }}Implémentations mathématiques, études théoriques et protocoles expérimentaux reproductibles.{{ else }}Mathematical implementations, theoretical analysis and reproducible numerical experiments.{{ end }}</p>
-      </div>
-      <a class="section-link" href="{{ "projets/" | relLangURL }}">{{ if $fr }}Tous les projets ({{ len $allProjects }}) →{{ else }}All projects ({{ len $allProjects }}) →{{ end }}</a>
+      <h2 id="work-title">{{ if $fr }}Projets{{ else }}Projects{{ end }}</h2>
+      <a href="{{ "projets/" | relLangURL }}">{{ if $fr }}Projets et archives{{ else }}Projects and archive{{ end }}</a>
     </div>
-
-    <div class="projects-grid">
-      {{ range $idx, $page := $featuredProjects }}
-        {{ partial "work-row.html" (dict "Page" $page "Index" (add $idx 1)) }}
+    <div class="project-index">
+      {{ range where $projects ".Params.tier" "!=" "archive" }}
+        <article>
+          {{ partial (printf "previews/%s.html" .Params.preview) . }}
+          <div>
+            <h3><a href="{{ .RelPermalink }}">{{ .Params.latexTitle | default .Title }}</a></h3>
+            <p class="subject">{{ .Params.short }}</p>
+          </div>
+        </article>
       {{ end }}
     </div>
-
-    {{ if gt (len $archivedProjects) 0 }}
-    <p class="archive-note">
-      {{ if $fr }}Projets logiciels antérieurs conservés dans l’<a href="{{ "projets/" | relLangURL }}#archive">archive algorithmique</a> :{{ else }}Earlier software engineering projects preserved in the <a href="{{ "projets/" | relLangURL }}#archive">algorithmic archive</a>:{{ end }}
-      {{ range $i, $p := $archivedProjects }}{{ if gt $i 0 }} · {{ end }}<a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>{{ end }}.
-    </p>
-    {{ end }}
   </section>
 
-  <section class="home-section home-bottom-split" aria-labelledby="notes-title">
-    <div>
-      <div class="section-bar">
-        <div>
-          <h2 id="notes-title">{{ if $fr }}Notes mathématiques &amp; démonstrations{{ else }}Mathematical Notes &amp; Proofs{{ end }}</h2>
-          <p class="section-subtitle">{{ if $fr }}Théorie de la mesure, convergence faible et théorèmes limites accompagnés de simulations interactives.{{ else }}Measure theory, weak convergence and limit theorems paired with interactive numerical illustrations.{{ end }}</p>
-        </div>
-        <a class="section-link" href="{{ "notes/" | relLangURL }}">{{ if $fr }}Toutes les notes →{{ else }}All notes →{{ end }}</a>
-      </div>
-      <ol class="latex-notes-list">
-        {{ range $idx, $note := first 5 $notes }}
-          <li>
-            <span class="latex-sec-num">§{{ add $idx 1 }}</span>
-            <div class="latex-note-body">
-              <div class="latex-note-head">
-                <a href="{{ $note.RelPermalink }}">{{ $note.Params.latexTitle | default $note.Title }}</a>
-                <span class="latex-note-topic">{{ with $note.Params.subject }}{{ . }}{{ end }}</span>
-              </div>
-              {{ with $note.Params.summary }}<p>{{ . }}</p>{{ end }}
-            </div>
-          </li>
-        {{ end }}
-      </ol>
+  <section class="home-section" aria-labelledby="notes-title">
+    <div class="section-bar">
+      <h2 id="notes-title">{{ if $fr }}Notes de probabilités{{ else }}Probability notes{{ end }}</h2>
+      <a href="{{ "notes/" | relLangURL }}">{{ if $fr }}Toutes les notes{{ else }}All notes{{ end }}</a>
     </div>
-
-    <aside class="curriculum-card" aria-labelledby="formation-title">
-      <h2 id="formation-title">{{ if $fr }}Formation &amp; socle mathématique{{ else }}Academic Training &amp; Core{{ end }}</h2>
-      <ul class="degree-list">
-        <li>
-          <div class="degree-top"><strong>{{ if $fr }}M2 Statistique &amp; Science des Données{{ else }}M2 Statistics &amp; Data Science{{ end }}</strong><span>2026–2027</span></div>
-          <p>{{ if $fr }}Université de Montpellier — Apprentissage statistique, inférence en grande dimension, bayésien, non-paramétrique, variables latentes.{{ else }}Université de Montpellier — Statistical learning, high-dimensional inference, Bayesian &amp; nonparametric methods, latent models.{{ end }}</p>
-        </li>
-        <li>
-          <div class="degree-top"><strong>{{ if $fr }}M1 Mathématiques Appliquées{{ else }}M1 Applied Mathematics{{ end }}</strong><span>2025–2026</span></div>
-          <p>{{ if $fr }}Université de Montpellier — Processus stochastiques, optimisation, théorie de l’information et de la décision, inférence.{{ else }}Université de Montpellier — Stochastic processes, optimization, information &amp; decision theory, statistical inference.{{ end }}</p>
-        </li>
-        <li>
-          <div class="degree-top"><strong>{{ if $fr }}L3 Mathématiques &amp; CPGE Scientifique{{ else }}BSc Mathematics &amp; CPGE{{ end }}</strong><span>2022–2025</span></div>
-          <p>{{ if $fr }}Université de Montpellier &amp; Lycée Descartes (Tours) — Théorie de la mesure, topologie, calcul différentiel, analyse numérique.{{ else }}Université de Montpellier &amp; Lycée Descartes (Tours) — Measure theory, topology, differential calculus, numerical analysis.{{ end }}</p>
-        </li>
-      </ul>
-      <div class="stack-row">
-        <strong>{{ if $fr }}Outils scientifiques :{{ else }}Scientific stack:{{ end }}</strong>
-        <span>Python (NumPy, SciPy, scikit-learn, statsmodels, pytest), R (Shiny), SQL, $\LaTeX$, Git/CI.</span>
-      </div>
-    </aside>
+    <div class="note-gallery">
+      {{ range where $notes "Params.mathfigure" "in" (slice "slutsky" "gaussian" "cdf") }}
+        {{ partial "note-sketch.html" . }}
+      {{ end }}
+    </div>
   </section>
 </div>
 {{ end }}

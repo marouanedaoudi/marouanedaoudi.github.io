@@ -1,16 +1,17 @@
-\documentclass[a4paper,10.5pt]{article}
+\documentclass[a4paper,10pt]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
+\usepackage{amsfonts}
 \usepackage[top=13mm,bottom=13mm,left=14.5mm,right=14.5mm]{geometry}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \input{glyphtounicode}
 \pdfgentounicode=1
-\definecolor{ink}{HTML}{131824}
-\definecolor{muted}{HTML}{4B5565}
-\definecolor{accent}{HTML}{B82828}
-\definecolor{rule}{HTML}{CBD5E1}
+\definecolor{ink}{gray}{0.07}
+\definecolor{muted}{gray}{0.22}
+\definecolor{accent}{gray}{0.04}
+\definecolor{rule}{gray}{0.53}
 \hypersetup{
   pdftitle={Marouane Daoudi - Curriculum vitae},
   pdfauthor={Marouane Daoudi},
@@ -27,12 +28,12 @@
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 \newcommand{\cvsection}[1]{%
-  \par\vspace{5.2pt}%
-  {\fontsize{10.8}{12.5}\selectfont\scshape #1}%
-  \par\vspace{1.6pt}{\color{rule}\hrule height 0.45pt}\vspace{2.8pt}%
+  \par\vspace{10pt}%
+  {\fontsize{11.3}{12.5}\selectfont\color{accent}\scshape #1}%
+  \par\vspace{1.6pt}{\color{rule}\hrule height 0.36pt}\vspace{2.8pt}%
 }
 \newcommand{\cventry}[3]{%
-  \par\vspace{2.1pt}\textbf{#1}#3\hfill{\fontsize{9.2}{10.8}\selectfont\color{muted}\textit{#2}}\par%
+  \par\vspace{5.5pt}\textbf{#1}#3\hfill{\fontsize{9.2}{10.8}\selectfont\color{muted}\textit{#2}}\par%
 }
 \newcommand{\cvlinks}[1]{{\fontsize{8.8}{10.5}\selectfont\color{muted}\enspace #1}}
 \newenvironment{cvitems}{%
@@ -47,7 +48,7 @@
 }{\end{list}}
 
 \begin{document}
-\fontsize{9.8}{11.75}\selectfont
+\fontsize{10}{12.5}\selectfont
 \raggedright
 
 {\fontsize{20.5}{23}\selectfont\scshape Marouane Daoudi}\hfill{\fontsize{9.4}{11.5}\selectfont\color{muted}Montpellier, France}\\[3pt]
@@ -57,14 +58,12 @@
 \href{https://github.com/marouanedaoudi}{github.com/marouanedaoudi}\enspace\textperiodcentered\enspace
 \href{https://fr.linkedin.com/in/daoudimarouane}{LinkedIn}}\\[5pt]
 {\fontsize{9.65}{11.6}\selectfont\textbf{Recherche de doctorat en machine learning et fondements math\'ematiques de l'IA (automne 2027).}}\\[2pt]
-{\fontsize{9.25}{11.2}\selectfont\color{muted}\textit{Axes de recherche :} Apprentissage statistique $\cdot$ Optimisation $\cdot$ Transport optimal $\cdot$ G\'eom\'etrie de l'information $\cdot$ Deep learning.}
+{\fontsize{9.25}{11.2}\selectfont\color{muted}\textit{Axes de recherche :} Apprentissage statistique $\cdot$ Optimisation $\cdot$ Transport optimal $\cdot$ G\'eom\'etrie de l'information.}
 
 \cvsection{Recherche \`a venir}
 \cventry{Stage de recherche \`a venir \`a Ta\"iwan}{Mars -- ao\^ut 2027}{}
 {\fontsize{9.6}{11.5}\selectfont\textit{Transport optimal et g\'eom\'etrie de l'information pour l'intelligence artificielle}}\par
-\begin{cvitems}
-\item Stage de recherche de fin de master (six mois) consacr\'e au transport optimal, \`a la g\'eom\'etrie de l'information et \`a leurs applications en apprentissage automatique et intelligence artificielle.
-\end{cvitems}
+
 
 \cvsection{Formation}
 \cventry{M2 Statistique et science des donn\'ees}{2026--2027}{}
@@ -89,24 +88,22 @@
 \cvsection{Projets scientifiques s\'electionn\'es}
 \cventry{L1BallPGD --- Solveurs du premier ordre pour le Lasso contraint}{2025--2026}{\cvlinks{\href{https://marouanedaoudi.github.io/fr/projets/pgd/}{\'Etude} $\cdot$ \href{https://github.com/marouanedaoudi/L1BallPGD}{Code}}}
 \begin{cvitems}
-\item Package Python/NumPy personnel impl\'ementant PGD et FISTA avec projection euclidienne exacte en $\mathcal{O}(p\log p)$ sur la boule $\ell_1$ (Duchi et al.), tests automatis\'es et validation num\'erique face \`a \texttt{scikit-learn} (\'ecart $\ell_2 \le 3{,}2\times 10^{-7}$).
+\item Implémentation de PGD et FISTA en NumPy avec projection sur la boule $\ell_1$ en $O(p\log p)$. Sur une matrice $100\times 200$, écart en norme euclidienne à \texttt{scikit-learn} inférieur à $3{,}2\times10^{-7}$.
 \end{cvitems}
 
 \cventry{Transport optimal discret --- \texttt{sinkhorn-from-scratch}}{2026 (en cours)}{\cvlinks{\href{https://marouanedaoudi.github.io/fr/projets/optimal-transport-sinkhorn/}{\'Etude} $\cdot$ \href{https://github.com/marouanedaoudi/sinkhorn-from-scratch}{Code}}}
 \begin{cvitems}
-\item Cahiers d'impl\'ementation personnels en NumPy/SciPy : programmation lin\'eaire exacte du probl\`eme de Kantorovich et couplage $W_2^2$ v\'erifi\'e face \`a POT, avec feuille de route vers la r\'egularisation entropique de Sinkhorn et les potentiels duaux.
+\item Calcul de $W_2^2 \simeq 21{,}3868$ entre deux mesures empiriques sur $\mathbb{R}^2$ par programmation linéaire (SciPy, POT). Visualisation des itérations de Sinkhorn en domaine logarithmique.
 \end{cvitems}
 
 \cventry{Bandits adaptatifs et tests multiples s\'equentiels}{2025--2026}{\cvlinks{\href{https://marouanedaoudi.github.io/fr/projets/bandit-simulation/}{\'Etude} $\cdot$ \href{https://github.com/Chams22/bandit_approach_simulation}{Code} $\cdot$ \href{https://marouanedaoudi.github.io/uploads/bandit.pdf}{Rapport}}}
-{\fontsize{9.2}{11}\selectfont\color{muted}Avec Ines Bahraoui et Chams-Eddine Bouaziz ; encadrement : Adrien Nguyen-Huu et Luka Boisgibault.}\par
 \begin{cvitems}
-\item Contr\^ole s\'equentiel du FDR (Jamieson--Jain) : impl\'ementation des suites de confiance par m\'elange gaussien, inf\'erence \`a deux \'echantillons sous r\'ef\'erence incertaine, corrections d'e-processus et Successive Rejects.
+\item Implémentation des bornes par mélange gaussien, du test à deux échantillons avec témoin partagé et de Successive Rejects. Correction de la prévisibilité des mises.
 \end{cvitems}
 
 \cventry{Apprentissage statistique et s\'election imbriqu\'ee de mod\`eles (BICAR-ICU)}{2026}{\cvlinks{\href{https://marouanedaoudi.github.io/fr/projets/bicar-icu-statistical-learning/}{\'Etude} $\cdot$ \href{https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction}{Code}}}
-{\fontsize{9.2}{11}\selectfont\color{muted}Avec Chams-Eddine Bouaziz et Lucas Dupuy ; encadrement : Ma\"ilis Amico et \'Elodie Brunel-Piccinini.}\par
 \begin{cvitems}
-\item Validation crois\'ee stratifi\'ee imbriqu\'ee sans fuite d'information et bootstrap appari\'e comparant logistiques (EMV, AIC, Ridge, LASSO), AD-PLS et for\^et al\'eatoire ($n=399$) ; audit de coh\'erence des donn\'ees et synth\`ese scientifique.
+\item Comparaison de six modèles par validation croisée imbriquée ($n=399$). Audit des mesures et du traitement des décès précoces dans la définition de la réponse. Rédaction de la synthèse et du poster.
 \end{cvitems}
 
 \cventry{Slitherlink Shiny --- Propagation de contraintes et backtracking}{2026}{\cvlinks{\href{https://marouanedaoudi.github.io/fr/projets/slitherlink-shiny/}{\'Etude} $\cdot$ \href{https://github.com/marouanedaoudi/slitherlink-shiny}{Code} $\cdot$ \href{https://marouanedaoudi.github.io/slitherlink-shiny/}{Docs}}}

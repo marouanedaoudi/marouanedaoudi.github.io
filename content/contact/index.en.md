@@ -4,16 +4,10 @@ lastmod: "2026-12-31"
 description: "Contact details, PhD inquiries (Fall 2027) and academic profiles of Marouane Daoudi."
 ---
 
-I welcome academic correspondence regarding **PhD opportunities for Fall 2027** in machine learning, statistical learning, optimization, optimal transport, information geometry and deep learning, as well as questions or discussions about the projects and mathematical notes published here.
+[marouane.daoudi@etu.umontpellier.fr](mailto:marouane.daoudi@etu.umontpellier.fr)
 
-## Direct correspondence
+I’m looking for a PhD position in machine learning starting in autumn 2027. I’d be glad to discuss projects in optimal transport or optimization.
 
-- **University email:** [marouane.daoudi@etu.umontpellier.fr](mailto:marouane.daoudi@etu.umontpellier.fr)
-- **Affiliation:** M2 Statistics and Data Science · University of Montpellier, France
-- **Upcoming mobility:** Research internship in Taiwan (*Optimal Transport and Information Geometry for Artificial Intelligence*, March–August 2027)
+If you spot a mistake in a proof or in my code, a link to the relevant passage would help me find it.
 
-## Academic & code profiles
-
-- **Code & repositories:** [github.com/marouanedaoudi](https://github.com/marouanedaoudi)
-- **Curriculum vitæ:** [Web version](/cv/) · [English PDF](/uploads/cv-en.pdf) · [French PDF](/uploads/cv-fr.pdf)
-- **Professional profile:** [LinkedIn](https://fr.linkedin.com/in/daoudimarouane)
+[English CV](/uploads/cv-en.pdf) · [French CV](/uploads/cv-fr.pdf) · [GitHub](https://github.com/marouanedaoudi) · [LinkedIn](https://fr.linkedin.com/in/daoudimarouane)

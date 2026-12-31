@@ -1,0 +1,25 @@
+{{ $fr := eq .Language.Lang "fr" }}
+<article class="curriculum">
+  <header class="cv-heading">
+    <div>
+      <p class="rubric">{{ .Title }}</p>
+      <h1 class="page-title">Marouane Daoudi</h1>
+      <p>{{ if $fr }}M2 Statistique et science des données{{ else }}MSc student in Statistics and Data Science{{ end }}<br>Université de Montpellier</p>
+      <div class="cv-downloads">
+        <a class="download" href="{{ .Params.pdf }}" download>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
+          {{ if $fr }}CV français{{ else }}English CV{{ end }} (PDF)
+        </a>
+        <a href="/uploads/cv-{{ if $fr }}en{{ else }}fr{{ end }}.pdf">{{ if $fr }}English CV{{ else }}CV français{{ end }} (PDF)</a>
+        <button data-print hidden>{{ if $fr }}Imprimer{{ else }}Print{{ end }}</button>
+      </div>
+    </div>
+    <img src="/images/chalkboard.jpg" width="175" height="175" alt="{{ if $fr }}Marouane au tableau{{ else }}Marouane at the blackboard{{ end }}">
+  </header>
+  <div class="cv-contact">
+    <a href="mailto:{{ .Site.Params.email }}">{{ .Site.Params.email }}</a>
+    <a href="{{ .Site.Params.github }}">GitHub ↗</a>
+    <a href="{{ .Site.Params.linkedin }}">LinkedIn ↗</a>
+  </div>
+  {{ .Content }}
+</article>

@@ -1,49 +1,31 @@
 {{ $fr := eq .Language.Lang "fr" }}
-<div class="research-layout">
-  <aside class="reading-rail" aria-label="{{ if $fr }}Plan de l’article{{ else }}Paper outline{{ end }}">
-    <a class="rail-back" href="{{ .Parent.RelPermalink }}">← {{ .Parent.Title }}</a>
-    <details open>
-      <summary>{{ if $fr }}Plan{{ else }}Outline{{ end }}</summary>
-      {{ .TableOfContents }}
-    </details>
-    <div class="reading-progress" role="progressbar" aria-label="{{ if $fr }}Progression de lecture{{ else }}Reading progress{{ end }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
-    <p class="reading-position" aria-hidden="true">0 %</p>
-  </aside>
-
-  <article class="research-article article neurips-paper">
-    <header class="neurips-header">
-      <div class="neurips-top-rule"></div>
-      <h1>{{ .Params.latexTitle | default .Title }}</h1>
-      <div class="neurips-bottom-rule"></div>
-
-      <div class="neurips-authors">
-        <p class="neurips-author-names">{{ with .Params.paperAuthors }}{{ . }}{{ else }}Marouane Daoudi{{ end }}</p>
-        <p class="neurips-affil">
-          {{ with .Params.paperContext }}{{ . }}{{ else }}Université de Montpellier{{ with .Params.subject }} · {{ . }}{{ end }}{{ end }}
-        </p>
-      </div>
-
-      <div class="neurips-links">
-        {{ if .Params.mathFigure }}<a class="pill-link" href="#statement">{{ if $fr }}Énoncé{{ else }}Theorem Statement{{ end }}</a>{{ end }}
-        {{ with .Params.code }}<a class="pill-link pill-link--primary" href="{{ . }}">GitHub Repository</a>{{ end }}
-        {{ with .Params.report }}<a class="pill-link" href="{{ . }}">{{ if $fr }}Rapport (PDF){{ else }}Report (PDF){{ end }}</a>{{ end }}
-        {{ with .Params.poster }}<a class="pill-link" href="{{ . }}">Poster (PDF)</a>{{ end }}
-        {{ with .Params.docs }}<a class="pill-link" href="{{ . }}">Documentation</a>{{ end }}
-      </div>
-
-      {{ $abs := .Params.abstract | default .Description }}
-      {{ if $abs }}
-      <div class="neurips-abstract">
-        <p class="neurips-abstract-title">{{ if $fr }}Résumé{{ else }}Abstract{{ end }}</p>
-        <div class="neurips-abstract-body">{{ $abs | markdownify }}</div>
-      </div>
-      {{ end }}
-    </header>
-
-    <div class="prose article-body" data-math-content>{{ .Content }}</div>
-
-    <footer class="article-end">
-      <a href="{{ .Parent.RelPermalink }}">← {{ if $fr }}Retour : {{ else }}Back to {{ end }}{{ .Parent.Title }}</a>
-    </footer>
-  </article>
-</div>
+{{ $project := eq .Section "projets" }}
+<article class="research-article{{ if $project }} project-study{{ end }}">
+  <header class="study-heading">
+    <div class="study-meta">
+      <a href="{{ .Parent.RelPermalink }}">← {{ .Parent.Title }}</a>
+      {{ if $project }}<span>{{ .Params.projectType }}</span><span>{{ .Params.period }}</span>{{ else }}<span>{{ .Params.subject }}</span>{{ end }}
+    </div>
+    <h1 class="page-title">{{ .Params.latexTitle | default .Title }}</h1>
+    <div class="standfirst">{{ .Params.abstract }}</div>
+    <nav class="study-links" aria-label="{{ if $fr }}Accès rapide{{ else }}Quick links{{ end }}">
+      {{ if and $project (ne .Params.tier "archive") }}<a href="#article">{{ if $fr }}Passer au texte{{ else }}Skip to text{{ end }}</a>{{ end }}
+      {{ with .Params.code }}<a href="{{ . }}">{{ if $fr }}Code source{{ else }}Source code{{ end }}</a>{{ end }}
+      {{ with .Params.report }}<a href="{{ . }}">{{ if $fr }}Rapport{{ else }}Report{{ end }} (PDF)</a>{{ end }}
+      {{ with .Params.poster }}<a href="{{ . }}">Poster (PDF)</a>{{ end }}
+      {{ with .Params.docs }}<a href="{{ . }}">Documentation</a>{{ end }}
+      <details class="contents">
+        <summary>{{ if $fr }}Sommaire{{ else }}Contents{{ end }}</summary>
+        {{ .TableOfContents }}
+      </details>
+    </nav>
+  </header>
+  {{ if and $project (ne .Params.tier "archive") }}
+    <div id="experiment">{{ partial (printf "figures/%s.html" .Params.preview) . }}</div>
+  {{ end }}
+  <div id="article" class="prose article-body" data-math-content>{{ .Content }}</div>
+  <footer class="article-end">
+    <a href="{{ .Parent.RelPermalink }}">← {{ .Parent.Title }}</a>
+    <a href="#top">{{ if $fr }}Haut de page{{ else }}Back to top{{ end }} ↑</a>
+  </footer>
+</article>

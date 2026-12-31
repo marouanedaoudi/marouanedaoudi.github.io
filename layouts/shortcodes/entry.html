@@ -1,0 +1,7 @@
+<div class="entry">
+  <span class="period">{{ .Get 0 }}</span>
+  <div>
+    <h3>{{ with .Get 2 }}<a href="{{ . | relLangURL }}">{{ end }}{{ .Get 1 }}{{ if .Get 2 }} ↗</a>{{ end }}</h3>
+    {{ .Inner | markdownify }}
+  </div>
+</div>

@@ -7,91 +7,76 @@ showDate: false
 showAuthor: false
 ---
 
-**Marouane Daoudi** · Montpellier, France  
-[marouane.daoudi@etu.umontpellier.fr](mailto:marouane.daoudi@etu.umontpellier.fr) · [GitHub](https://github.com/marouanedaoudi) · [LinkedIn](https://fr.linkedin.com/in/daoudimarouane)
+## Recherche
 
-**En recherche d’opportunités de doctorat en machine learning et dans ses fondements mathématiques (automne 2027).**  
-*Intérêts de recherche :* Apprentissage statistique · Optimisation · Transport optimal · Géométrie de l’information · Deep learning.
+{{< entry "Mars – août 2027" "Stage de recherche à Taïwan" >}}
+Transport optimal et géométrie de l’information pour l’intelligence artificielle.
+{{< /entry >}}
 
-## Recherche à venir
-
-<div class="cv-entry"><h3>Stage de recherche à venir à Taïwan</h3><span class="cv-date">Mars–août 2027</span></div>
-
-*Transport optimal et géométrie de l’information pour l’intelligence artificielle*
-
-- Stage de recherche de fin de master de six mois consacré au transport optimal, à la géométrie de l’information et à leurs applications en apprentissage automatique et intelligence artificielle.
+{{< entry "Automne 2027" "Projet de doctorat" >}}
+Je cherche une thèse en apprentissage statistique, en particulier en transport optimal ou en optimisation.
+{{< /entry >}}
 
 ## Formation
 
-<div class="cv-entry"><h3>M2 Statistique et science des données</h3><span class="cv-date">2026–2027</span></div>
-
-Université de Montpellier · En cours
-
-- [Enseignements](https://formations.umontpellier.fr/fr/formations/master-XB/master-mathematiques-ME157/statistique-et-science-des-donnees-ssd-KKIDCY8N/m2-statistique-et-science-des-donnees-ssd-biostats-KKIDDT0T.html) : apprentissage statistique, inférence pénalisée et en grande dimension, statistique bayésienne, estimation non paramétrique, modèles linéaires généralisés, analyse multivariée et modèles à variables latentes.
-
-<div class="cv-entry"><h3>M1 Mathématiques appliquées</h3><span class="cv-date">2025–2026</span></div>
-
+{{< entry "2026–2027" "M2 Statistique et science des données" >}}
 Université de Montpellier
 
-- Probabilités et processus stochastiques, statistique inférentielle, optimisation, théories de l’information et de la décision, séries temporelles, analyse multidimensionnelle, modèles linéaires et développement logiciel.
+Apprentissage statistique, inférence en grande dimension, statistique bayésienne et modèles à variables latentes. [Programme](https://formations.umontpellier.fr/fr/formations/master-XB/master-mathematiques-ME157/statistique-et-science-des-donnees-ssd-KKIDCY8N/m2-statistique-et-science-des-donnees-ssd-biostats-KKIDDT0T.html)
+{{< /entry >}}
 
-<div class="cv-entry"><h3>Licence 3 Mathématiques</h3><span class="cv-date">2024–2025</span></div>
-
+{{< entry "2025–2026" "M1 Mathématiques appliquées" >}}
 Université de Montpellier
 
-- Théorie de la mesure et intégration, probabilités, optimisation convexe, analyse numérique, calcul différentiel et topologie.
+Processus stochastiques, optimisation, statistique inférentielle, théorie de l’information et de la décision.
+{{< /entry >}}
 
-<div class="cv-entry"><h3>Classes préparatoires scientifiques (CPGE)</h3><span class="cv-date">2022–2024</span></div>
+{{< entry "2024–2025" "Licence de mathématiques" >}}
+Université de Montpellier
 
+Théorie de la mesure, probabilités, optimisation convexe, analyse numérique et topologie.
+{{< /entry >}}
+
+{{< entry "2022–2024" "Classes préparatoires scientifiques" >}}
 Lycée Descartes, Tours
+{{< /entry >}}
 
-- Formation intensive en mathématiques, physique et informatique.
+{{< entry "2022" "Baccalauréat général, mention bien" >}}
+Lycée Jean Moulin, Béziers
+{{< /entry >}}
 
-<div class="cv-entry"><h3>Baccalauréat général</h3><span class="cv-date">2022</span></div>
+## Projets
 
-Lycée Jean Moulin, Béziers · Mention Bien
+{{< entry "2026" "Transport optimal discret" "projets/optimal-transport-sinkhorn/" >}}
+Pour deux nuages de dix points dans $\mathbb R^2$, j’ai calculé $W_2^2\simeq21{,}3868$ par programmation linéaire. J’ai vérifié le résultat avec POT, puis visualisé les itérations de Sinkhorn.
+{{< /entry >}}
 
-## Projets scientifiques sélectionnés
+{{< entry "2025–2026" "Lasso sous contrainte" "projets/pgd/" >}}
+J’ai implémenté le gradient projeté et FISTA dans L1BallPGD (NumPy). La projection sur la boule $\ell_1$ coûte $O(p\log p)$ pour $p$ coefficients.
+{{< /entry >}}
 
-<div class="cv-entry"><h3>L1BallPGD — Solveurs du premier ordre pour le Lasso contraint</h3><span class="cv-date">2025–2026</span></div>
+{{< entry "2025–2026" "Bandits et tests multiples" "projets/bandit-simulation/" >}}
+J’ai implémenté les bornes par mélange gaussien, la comparaison avec un témoin partagé et la méthode Successive Rejects.
+{{< /entry >}}
 
-- Package Python/NumPy personnel implémentant PGD et FISTA avec projection euclidienne exacte en $\mathcal{O}(p\log p)$ sur la boule $\ell_1$ (Duchi et al.), suite de tests typée (`pytest`, `mypy`) et validation numérique face à `scikit-learn`.
+{{< entry "2026" "BICAR-ICU" "projets/bicar-icu-statistical-learning/" >}}
+J’ai vérifié la cohérence des données, étudié le rôle des décès précoces et rédigé la synthèse et le poster.
+{{< /entry >}}
 
-[Étude](/fr/projets/pgd/) · [Code](https://github.com/marouanedaoudi/L1BallPGD)
+{{< entry "2026" "Slitherlink" "projets/slitherlink-shiny/" >}}
+Solveur de grilles en R et interface Shiny.
+{{< /entry >}}
 
-<div class="cv-entry"><h3>Transport optimal discret — sinkhorn-from-scratch</h3><span class="cv-date">2026 (en cours)</span></div>
+## Outils et langues
 
-- Cahiers d’implémentation personnels en NumPy/SciPy : résolution exacte par programmation linéaire du problème de Kantorovich et couplage $W_2^2$ vérifié face à POT, avec feuille de route vers la régularisation entropique de Sinkhorn et les potentiels duaux.
+{{< entry "Calcul" "Python, R, SQL" >}}
+NumPy, SciPy, scikit-learn, statsmodels, pandas, pytest, Shiny.
+{{< /entry >}}
 
-[Étude](/fr/projets/optimal-transport-sinkhorn/) · [Code](https://github.com/marouanedaoudi/sinkhorn-from-scratch)
+{{< entry "Rédaction" "LaTeX, Git, GitHub Actions" >}}
+Cahiers reproductibles et figures interactives.
+{{< /entry >}}
 
-<div class="cv-entry"><h3>Bandits adaptatifs et tests multiples séquentiels</h3><span class="cv-date">2025–2026</span></div>
-
-Avec Ines Bahraoui et Chams-Eddine Bouaziz ; encadrement : Adrien Nguyen-Huu et Luka Boisgibault.
-
-- Contrôle séquentiel du FDR (Jamieson–Jain) : implémentation personnelle des suites de confiance par mélange gaussien, de l’inférence à deux échantillons sous contrôle incertain, des corrections de prévisibilité des e-processus et de Successive Rejects.
-
-[Étude](/fr/projets/bandit-simulation/) · [Code](https://github.com/Chams22/bandit_approach_simulation) · [Rapport](/uploads/bandit.pdf)
-
-<div class="cv-entry"><h3>Apprentissage statistique et sélection imbriquée de modèles (BICAR-ICU)</h3><span class="cv-date">2026</span></div>
-
-Avec Chams-Eddine Bouaziz et Lucas Dupuy ; encadrement : Maïlis Amico et Élodie Brunel-Piccinini.
-
-- Validation croisée stratifiée imbriquée sans fuite d’information et bootstrap apparié comparant régressions logistiques (EMV, AIC, Ridge, LASSO), AD-PLS et forêt aléatoire ($n=399$) ; rédaction de l’audit de cohérence des données et de la synthèse scientifique.
-
-[Étude](/fr/projets/bicar-icu-statistical-learning/) · [Code](https://github.com/marouanedaoudi/logit-bicar-pneumo-prediction)
-
-<div class="cv-entry"><h3>Slitherlink Shiny — Propagation de contraintes &amp; backtracking</h3><span class="cv-date">2026</span></div>
-
-- Package R personnel combinant validation de grilles, règles de déduction locale, recherche par retour sur trace, validation topologique par parcours en largeur et interface Shiny interactive.
-
-[Étude](/fr/projets/slitherlink-shiny/) · [Code](https://github.com/marouanedaoudi/slitherlink-shiny) · [Documentation](https://marouanedaoudi.github.io/slitherlink-shiny/)
-
-## Compétences techniques
-
-- **Calcul scientifique :** Python (NumPy, SciPy, scikit-learn, statsmodels, pandas, pytest), R (développement de packages, Shiny), SQL.
-- **Rédaction mathématique & ingénierie :** LaTeX, Git, GitHub Actions CI, cahiers reproductibles et visualisations scientifiques interactives.
-
-## Langues
-
-Français : langue maternelle · Anglais : C1 · Arabe : intermédiaire · Espagnol : scolaire
+{{< entry "Langues" "Français et anglais" >}}
+Français langue maternelle, anglais C1, arabe intermédiaire, espagnol scolaire.
+{{< /entry >}}

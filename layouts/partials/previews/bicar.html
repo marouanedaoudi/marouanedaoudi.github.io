@@ -1,34 +1,16 @@
-{{ $fr := eq .Language.Lang "fr" }}{{ $id := printf "preview-bicar-%s" .Language.Lang }}
+{{ $d := transform.Unmarshal (os.ReadFile "static/data/bicar-benchmark.json") }}
 <figure class="work-preview">
-  <a href="{{ .RelPermalink }}" aria-label="{{ if $fr }}Lire l’étude comparative BICAR-ICU{{ else }}Read the BICAR-ICU statistical learning study{{ end }}">
-    <svg viewBox="0 0 380 176" role="img" aria-labelledby="{{ $id }}-title">
-      <title id="{{ $id }}-title">{{ if $fr }}Courbes ROC hors plis et compromis précision-rappel{{ else }}Out-of-fold ROC curves and threshold sensitivity tradeoff{{ end }}</title>
-      <!-- Left: OOF ROC -->
-      <line x1="34" y1="62" x2="184" y2="62" class="grid-rule"/>
-      <line x1="34" y1="102" x2="184" y2="102" class="grid-rule"/>
-      <path d="M34,22 V142 H184" class="axis"/>
-      <line x1="34" y1="142" x2="184" y2="22" class="reference"/>
-      <path d="M34,142 L38,136 L47,125 L62,110 L76,101 L113,68 L138,45 L168,32 L184,22" class="series" stroke-opacity="0.75"/>
-      <path d="M34,142 L36,133 L47,125 L54,112 L66,100 L82,91 L98,74 L118,59 L144,41 L168,28 L184,22 L184,142 Z" fill="var(--accent-soft)"/>
-      <path d="M34,142 L36,133 L47,125 L54,112 L66,100 L82,91 L98,74 L118,59 L144,41 L168,28 L184,22" class="series-accent"/>
-      <circle cx="49" cy="124" r="3.2" fill="var(--accent)"/>
-      <text x="109" y="160" text-anchor="middle" class="tick-label">ROC (AUC = 0.603)</text>
-
-      <!-- Right: Accuracy vs Recall threshold trap -->
-      <line x1="216" y1="54" x2="362" y2="54" class="grid-rule"/>
-      <line x1="216" y1="102" x2="362" y2="102" class="grid-rule"/>
-      <path d="M216,22 V142 H362" class="axis"/>
-      <line x1="312" y1="22" x2="312" y2="142" class="reference"/>
-      <!-- Accuracy curve plateauing near 0.734 -->
-      <path d="M216,108 Q255,66 290,54 T362,53" class="series-secondary"/>
-      <!-- Recall curve dropping sharply to 0.15 / 0.02 at tau=0.5 -->
-      <path d="M216,26 Q262,48 292,102 T362,141" class="series-accent"/>
-      <circle cx="312" cy="54" r="2.8" fill="var(--accent-3)"/>
-      <circle cx="312" cy="123" r="2.8" fill="var(--accent)"/>
-      <text x="358" y="47" text-anchor="end" class="tick-label" style="fill:var(--accent-3)!important">Acc 0.73</text>
-      <text x="362" y="114" text-anchor="end" class="tick-label" style="fill:var(--accent)!important">Rec ≤ 0.20</text>
-      <text x="312" y="160" text-anchor="middle" class="tick-label">τ = 0.50</text>
+  <a href="{{ .RelPermalink }}" aria-label="{{ .Title }}">
+    <svg viewBox="0 0 250 146" aria-hidden="true">
+      <path d="M20 10V126H230" class="axis"/>
+      <path d="M155 10V126" class="reference"/>
+      {{ range $j := slice 0 2 }}
+        <polyline fill="none" stroke="{{ if $j }}var(--accent){{ else }}var(--accent-2){{ end }}" stroke-width="1.8"
+          points="{{ range $i, $row := $d.models.lasso.sweep }}{{ add 20 (mul 3 $i) }},{{ sub 126 (mul 116 (index $row $j)) }} {{ end }}"/>
+      {{ end }}
+      <text x="155" y="143" text-anchor="middle" fill="var(--muted)" font-size="14">τ = 0.50</text>
+      <text x="230" y="32" text-anchor="end" fill="var(--accent-2)" font-size="14">{{ if eq .Language.Lang "fr" }}Exactitude{{ else }}Accuracy{{ end }}</text>
+      <text x="230" y="115" text-anchor="end" fill="var(--accent)" font-size="14">{{ if eq .Language.Lang "fr" }}Rappel{{ else }}Recall{{ end }}</text>
     </svg>
   </a>
-  <figcaption>{{ if $fr }}Validation croisée imbriquée ($n = 399$) : ROC hors plis et effondrement du rappel à $\tau = 0{,}50$.{{ else }}Nested 5-fold CV ($n = 399$): out-of-fold ROC and recall collapse at $\tau = 0.50$.{{ end }}</figcaption>
 </figure>

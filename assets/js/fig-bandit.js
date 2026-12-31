@@ -77,8 +77,8 @@ const BanditNumerics = (() => {
     let eventSteps = [];
     let playing = false, rafId = 0, lastTs = 0;
 
-    const W = 760, H = 315;
-    const pad = { l: 56, r: 26, t: 26, b: 44 };
+    const W = 520, H = 350;
+    const pad = { l: 48, r: 36, t: 26, b: 44 };
     const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
 
     function sx(step) { return pad.l + (step / Math.max(1, archive.maxStep)) * pw; }
@@ -133,10 +133,7 @@ const BanditNumerics = (() => {
       const uTot = archive.uniform.events.length;
       const diff = a - u;
 
-      readout.textContent = t(
-        `Step t = ${intFmt.format(budget)} / ${intFmt.format(archive.maxStep)} — Adaptive UCB: ${a} discoveries · Uniform: ${u} discoveries (lead: ${diff >= 0 ? "+" : ""}${diff}).`,
-        `Pas t = ${intFmt.format(budget)} / ${intFmt.format(archive.maxStep)} — Adaptatif UCB : ${a} découvertes · Uniforme : ${u} découvertes (avance : ${diff >= 0 ? "+" : ""}${diff}).`
-      );
+      readout.textContent = t(`Adaptive ${a} · Uniform ${u}`, `Adaptatif ${a} · Uniforme ${u}`);
 
       tbody.replaceChildren(
         ...[
@@ -199,14 +196,14 @@ const BanditNumerics = (() => {
       }
 
       svg.append(
-        el("text", { x: pad.l + pw, y: pad.t + ph + 36, class: "tick-label", "text-anchor": "end" }, t("Archived pull step t", "Pas d’échantillonnage archivé t")),
+        el("text", { x: pad.l + pw, y: pad.t + ph + 36, class: "tick-label", "text-anchor": "end" }, t("Pulls", "Tirages")),
         el("path", { d: shadedLeadPath(), fill: "var(--accent-soft)", stroke: "none" }),
         el("path", { d: stepPath(archive.uniform.curve), class: "series", "stroke-dasharray": "5 3" }),
         el("path", { d: stepPath(archive.adaptive.curve), class: "series-accent" })
       );
 
       // Legend bottom-right inside plot (always unobstructed by monotonically rising discovery curves)
-      const lx = pad.l + pw - 156, ly = pad.t + ph - 34;
+      const lx = pad.l + pw - 170, ly = pad.t + ph - 34;
       svg.append(
         el("line", { x1: lx, x2: lx + 20, y1: ly, y2: ly, class: "series-accent" }),
         el("text", { x: lx + 26, y: ly + 4, class: "tick-label" }, t("Adaptive UCB", "Adaptatif UCB")),
@@ -215,7 +212,7 @@ const BanditNumerics = (() => {
       );
 
       const modeLabel = mode === "fixed" ? t("Known baseline μ₀", "Référence connue μ₀") : t("Resampled control (VAR)", "Contrôle rééchantillonné (VAR)");
-      caption.textContent = `${dataset.label} benchmark · Jamieson–Jain sequential regime · ${modeLabel} (horizon = ${intFmt.format(archive.maxStep)} pulls, m = ${dataset.maxCount} arms inspected).`;
+      caption.textContent = `${dataset.label} · ${modeLabel} · ${intFmt.format(archive.maxStep)} ${t("pulls","tirages")} · ${dataset.maxCount} ${t("arms","bras")}`;
       const source = find("[data-archive-source]");
       source.href = dataset.sources.discovery.url;
       source.textContent = `${dataset.sources.discovery.path}`;
@@ -223,12 +220,14 @@ const BanditNumerics = (() => {
       updateBudget(reset ? Math.min(archive.maxStep, mode === "fixed" ? dataset.defaultBudget : Math.round(archive.maxStep / 4)) : budget);
     }
 
+    let replayPosition;
     function setPlaying(nextState) {
       playing = nextState;
       playBtn.setAttribute("aria-pressed", String(playing));
       playBtn.textContent = playing ? t("❚❚ Pause", "❚❚ Pause") : t("▶ Replay", "▶ Rejouer");
       if (playing) {
         if (budget >= archive.maxStep) updateBudget(0);
+        replayPosition = Math.sqrt(budget / archive.maxStep);
         lastTs = performance.now();
         rafId = requestAnimationFrame(tickReplay);
       } else if (rafId) {
@@ -241,8 +240,9 @@ const BanditNumerics = (() => {
       if (!playing) return;
       const dt = Math.min(0.06, (now - lastTs) / 1000);
       lastTs = now;
-      const inc = Math.max(1, Math.round(archive.maxStep * dt * 0.22));
-      const nextB = budget + inc;
+      // A quadratic clock gives early discoveries more screen time.
+      replayPosition += dt/9;
+      const nextB = archive.maxStep * replayPosition ** 2;
       if (nextB >= archive.maxStep) {
         updateBudget(archive.maxStep);
         setPlaying(false);
@@ -264,12 +264,7 @@ const BanditNumerics = (() => {
       if (playing) setPlaying(false);
       updateBudget(eventSteps.find((s) => s > budget) ?? archive.maxStep);
     });
-    svg.addEventListener("click", (event) => {
-      if (playing) setPlaying(false);
-      const box = svg.getBoundingClientRect();
-      const xClick = ((event.clientX - box.left) / box.width) * W;
-      updateBudget(((xClick - pad.l) / pw) * archive.maxStep);
-    });
+    window.scrubPlot(svg, range, x => (x - pad.l) / pw * archive.maxStep);
 
     // ── Figure 2: Anytime Confidence Sequences & BH Step-Up Plot ──
     const example = data.workedExample;
@@ -446,8 +441,7 @@ const BanditNumerics = (() => {
 
       const names = result.retained.map((id) => example.arms[id].label).join(", ") || t("none", "aucun");
       find("[data-example-readout]").textContent =
-        `n = ${n} · δ = ${delta.toFixed(2)} · ρ = ${example.rho} · k* = ${result.k} · α_eff = ${fmtNum(alpha)} · ` +
-        t(`Rejected arms: ${names}.`, `Bras découverts : ${names}.`);
+        t(`Selected arms · ${names}`, `Bras retenus · ${names}`);
       find("[data-example-note]").textContent = online
         ? t("Two-sample VAR mode: both treatment and control radii are summed at level α/2 with denominator m + 1 = 4 (exact V2 convention).", "Mode bi-échantillon VAR : les rayons du bras traité et du contrôle sont additionnés au niveau α/2 avec dénominateur m + 1 = 4 (convention exacte de V2).")
         : t("Known baseline μ₀ = 0.20: closed-form Normal-Mixture anytime p-values sorted against the Benjamini–Hochberg step-up line δk/m.", "Référence connue μ₀ = 0,20 : p-valeurs séquentielles analytiques triées face à la droite de Benjamini–Hochberg δk/m.");

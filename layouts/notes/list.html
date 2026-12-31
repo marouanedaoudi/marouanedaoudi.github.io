@@ -1,27 +1,18 @@
 {{ define "main" }}{{ $fr := eq .Language.Lang "fr" }}
 <div class="notes-page">
-  <header class="paper-list-header">
-    <h1>{{ .Title }}</h1>
+  <header class="notes-heading">
+    <h1 class="page-title">{{ .Title }}</h1>
     {{ with .Content }}<div class="prose lead">{{ . }}</div>{{ end }}
-  </header>
   <div class="note-filter" hidden>
     <label for="note-query">{{ if $fr }}Rechercher un théorème ou un thème{{ else }}Filter by theorem or topic{{ end }}</label>
-    <input id="note-query" type="search" placeholder="{{ if $fr }}Slutsky, Borel–Cantelli, gaussienne, fonction de répartition…{{ else }}Slutsky, Borel–Cantelli, Gaussian, cumulative distribution…{{ end }}" aria-controls="all-notes">
+    <input id="note-query" type="search" placeholder="{{ if $fr }}Slutsky, Borel–Cantelli, gaussienne…{{ else }}Slutsky, Borel–Cantelli, Gaussian…{{ end }}" aria-controls="all-notes">
     <p id="note-count" class="small muted" role="status"></p>
   </div>
-  <ol id="all-notes" class="latex-notes-list">
-    {{ range $idx, $note := .Pages.ByDate.Reverse }}
-    <li data-note="{{ lower (printf "%s %s %s %s" $note.Title ($note.Params.subject | default "") ($note.Params.summary | default "") (delimit $note.Params.tags " ")) }}">
-      <span class="latex-sec-num">§{{ add $idx 1 }}</span>
-      <div class="latex-note-body">
-        <div class="latex-note-head">
-          <a href="{{ $note.RelPermalink }}">{{ $note.Params.latexTitle | default $note.Title }}</a>
-          <span class="latex-note-topic">{{ with $note.Params.subject }}{{ . }}{{ else }}{{ with $note.Params.tags }}{{ index . 0 }}{{ end }}{{ end }}</span>
-        </div>
-        {{ with $note.Params.summary }}<p>{{ . }}</p>{{ end }}
-      </div>
-    </li>
+  </header>
+  <div id="all-notes" class="note-gallery">
+    {{ range .Pages.ByDate.Reverse }}
+      {{ partial "note-sketch.html" . }}
     {{ end }}
-  </ol>
+  </div>
 </div>
 {{ end }}

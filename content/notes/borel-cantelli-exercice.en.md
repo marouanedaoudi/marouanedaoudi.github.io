@@ -1,12 +1,12 @@
 ---
-title: "Almost-Sure Convergence of Random Series via Borel–Cantelli Coupling"
+title: "Random series with finitely many changes"
+summary: "The last change can depend on the outcome."
+description: "The last change can depend on the outcome."
+abstract: "The first Borel–Cantelli lemma reduces convergence of this random series to a fact about partial sums."
 date: 2025-02-14
 lastmod: "2026-12-31"
 tags: ["Borel-Cantelli", "Almost-Sure Convergence"]
 math: true
-summary: 'Pathwise coupling of $\sum_n X_n$ to a convergent deterministic series $\sum_n a_n$ whenever $\sum_n \mathbb{P}(X_n \neq a_n) < \infty$.'
-description: "Almost-sure convergence of a random series whose termwise deviations from a convergent deterministic series have summable probabilities."
-abstract: 'Whenever a deterministic series $\sum_{n\ge 0} a_n$ converges and $\sum_{n\ge 0} \mathbb{P}(X_n \neq a_n) < +\infty$, the First Borel–Cantelli lemma implies eventual pathwise coincidence $X_n(\omega) = a_n$ for all $n \ge N(\omega)$ almost surely, guaranteeing almost-sure convergence of $\sum_{n\ge 0} X_n$ without moment or independence assumptions.'
 paperContext: "Université de Montpellier · Almost-Sure Convergence & Random Series"
 subject: "Almost-sure convergence"
 figures: ["math-notes"]
@@ -14,41 +14,26 @@ mathFigure: "series"
 ---
 
 {{< statement kind="proposition" id="statement" >}}
-Let $(X_n)_{n \in \mathbb{N}}$ be a sequence of real random variables on a probability space $(\Omega, \mathcal{A}, P)$. Suppose there exists a sequence of real numbers $(a_n)_{n \in \mathbb{N}}$ such that both series
-
-$$\sum_{n \in \mathbb{N}}a_n \quad \text{and} \quad \sum_{n \in \mathbb{N}}P(X_n \neq a_n)$$
-
-are convergent. Prove that the series $\sum_{n \in \mathbb{N}}X_n$ converges a.s.
+Let $(X_n)$ be real random variables and $(a_n)$ real numbers. If $\sum_n a_n$ converges and $\sum_n \mathbb P(X_n\ne a_n)<\infty$, then $\sum_n X_n$ converges almost surely.
 {{< /statement >}}
 
-## Illustration
+## Two terms of the alternating harmonic series
+
+I add $0.6$ to the second term and subtract $0.2$ from a later term. Moving the second correction changes the graph between the two indices. From that point on, the partial sums differ by exactly $0.4$.
 
 {{< explorable "math-notes" >}}
 
-{{< proof-start >}}
+## When do the changes stop?
 
-## Solution
+Set $A_n=\{X_n\ne a_n\}$. By the [first Borel–Cantelli lemma](/notes/lemme-borel-cantelli-demo/), $\mathbb P(\limsup_n A_n)=0$. For almost every $\omega$, there is an index $N=N(\omega)$ such that $X_n(\omega)=a_n$ for every $n\ge N$.
 
-The convergence of $\sum P(X_n \neq a_n)$ naturally points toward the Borel-Cantelli lemma.
-Since $\sum_{n \in \mathbb{N}}P(X_n \neq a_n)<+\infty$, we have $P(\limsup_{n \rightarrow +\infty}\{X_n \neq a_n\})=0$.
+Fix one such outcome. For all $m\ge N$,
 
-This means the set of $\omega \in \Omega$ such that $X_n(\omega) \neq a_n$ for infinitely many $n$ has measure zero. Consequently, for almost every $\omega \in \Omega$, there exists a rank $N(\omega) \in \mathbb{N}$ such that for all $n \geq N(\omega)$, $X_n(\omega) = a_n$.
+$$
+\sum_{n=1}^{m} X_n(\omega)-\sum_{n=1}^{m} a_n
+=\sum_{n<N}\bigl(X_n(\omega)-a_n\bigr).
+$$
 
-{{< sidenote id="series-1" n="1" >}}
-The index $N$ depends on the path $\omega$. Borel–Cantelli gives almost-sure eventual equality, not one deterministic index shared by all paths.
-{{< /sidenote >}}
-
-Therefore, for almost every $\omega$, splitting the series at rank $N(\omega)$:
-
-$$\sum_{n \in \mathbb{N}}X_n(\omega)=\sum_{n < N(\omega)}X_n(\omega)+\sum_{n \geq N(\omega)}a_n$$
-
-
-{{< sidenote id="series-2" n="2" >}}
-Changing finitely many terms preserves convergence of a series. It need not preserve its sum, as the offset in the figure illustrates.
-{{< /sidenote >}}
-
-The first term is a finite sum of real numbers, hence finite. The second converges because $\sum_{n \in \mathbb{N}}a_n$ is convergent by hypothesis, so its tail $\sum_{n \geq N}a_n$ is well-defined. Thus $\sum_{n \in \mathbb{N}}X_n$ converges a.s.
+The right side is constant in $m$. The random partial sums therefore converge to the sum of the original series plus this constant. Both $N$ and the shift can depend on $\omega$.
 
 {{< proof-end >}}
-
-See also the [proofs of the two Borel–Cantelli lemmas](/notes/lemme-borel-cantelli-demo/).

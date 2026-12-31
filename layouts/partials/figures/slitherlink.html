@@ -1,9 +1,9 @@
 {{ $fr := eq .Language.Lang "fr" }}
 <figure class="scientific-figure" data-figure="slitherlink">
-  <figcaption>{{ if $fr }}Figure 1 — Trace exacte de propagation de contraintes et backtracking sur grille Slitherlink{{ else }}Figure 1 — Exact Constraint-Propagation &amp; Backtracking Trace on a Slitherlink Grid{{ end }}</figcaption>
+  <figcaption>{{ if $fr }}Figure 1 — Les choix du solveur, coup par coup{{ else }}Figure 1 — The solver’s decisions, one move at a time{{ end }}</figcaption>
   <div class="figure-controls" hidden>
     <button type="button" class="fig-play-btn" data-slither-play aria-pressed="false">{{ if $fr }}▶ Exécuter{{ else }}▶ Auto-step{{ end }}</button>
-    <label>{{ if $fr }}Instance du package R{{ else }}Repository instance{{ end }}
+    <label>{{ if $fr }}Grille{{ else }}Grid{{ end }}
       <select>
         <option value="medium_4x4">medium_4x4 (4×4)</option>
         <option value="easy_3x3">easy_3x3 (3×3)</option>
@@ -15,5 +15,5 @@
   </div>
   <svg role="img" style="max-width:420px;margin-inline:auto" aria-label="Slitherlink grid" viewBox="0 0 306 306"></svg>
   <p class="figure-readout" data-step-status role="status"></p>
-  <p class="figure-source">{{ if $fr }}Portage fidèle de l’ordre d’exploration et de propagation de <a href="https://github.com/marouanedaoudi/slitherlink-shiny/blob/a64660ef4eecb22d16721c3a4b8065c041c140ea/R/solver.R"><code>R/solver.R</code></a> et <a href="https://github.com/marouanedaoudi/slitherlink-shiny/blob/a64660ef4eecb22d16721c3a4b8065c041c140ea/R/puzzles.R"><code>R/puzzles.R</code></a>.{{ else }}Exact JavaScript port of the fixed-point propagation and minimum-slack branching rules in <a href="https://github.com/marouanedaoudi/slitherlink-shiny/blob/a64660ef4eecb22d16721c3a4b8065c041c140ea/R/solver.R"><code>R/solver.R</code></a> and <a href="https://github.com/marouanedaoudi/slitherlink-shiny/blob/a64660ef4eecb22d16721c3a4b8065c041c140ea/R/puzzles.R"><code>R/puzzles.R</code></a>.{{ end }}</p>
+  <p class="figure-source">{{ if $fr }}Règles et grilles tirées de <a href="https://github.com/marouanedaoudi/slitherlink-shiny/blob/a64660ef4eecb22d16721c3a4b8065c041c140ea/R/solver.R"><code>R/solver.R</code></a> et <a href="https://github.com/marouanedaoudi/slitherlink-shiny/blob/a64660ef4eecb22d16721c3a4b8065c041c140ea/R/puzzles.R"><code>R/puzzles.R</code></a>.{{ else }}Rules and grids from <a href="https://github.com/marouanedaoudi/slitherlink-shiny/blob/a64660ef4eecb22d16721c3a4b8065c041c140ea/R/solver.R"><code>R/solver.R</code></a> and <a href="https://github.com/marouanedaoudi/slitherlink-shiny/blob/a64660ef4eecb22d16721c3a4b8065c041c140ea/R/puzzles.R"><code>R/puzzles.R</code></a>.{{ end }}</p>
 </figure>

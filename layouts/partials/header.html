@@ -2,8 +2,7 @@
 <header class="site-header">
   <div class="header-inner">
     <a class="site-brand" href="{{ .Site.Home.RelPermalink }}">
-      <span class="site-name">Marouane Daoudi</span>
-      <span class="site-affil">{{ if $fr }}Mathématiques &amp; Machine Learning{{ else }}Mathematics &amp; Machine Learning{{ end }}</span>
+      <span class="torus" aria-hidden="true"></span><span class="visually-hidden">Marouane Daoudi</span>
     </a>
     <nav class="primary-nav" aria-label="{{ if $fr }}Navigation principale{{ else }}Main navigation{{ end }}">
       {{ $current := . }}
@@ -19,12 +18,11 @@
         {{ end }}
       </nav>
       <button class="icon-button" data-search-open type="button" aria-label="{{ if $fr }}Rechercher dans le site{{ else }}Search the site{{ end }}" title="{{ if $fr }}Rechercher (/){{ else }}Search (/){{ end }}" hidden>
-        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
       </button>
       <button class="theme-button" data-theme-toggle type="button" aria-label="{{ if $fr }}Changer de thème{{ else }}Toggle color theme{{ end }}" aria-pressed="true" hidden>
-        <svg class="icon-sun" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2 12h2.4M19.6 12H22M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
-        <svg class="icon-moon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
-        <span data-theme-label>{{ if $fr }}Papier{{ else }}Paper{{ end }}</span>
+        <svg class="icon-sun" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2 12h2.4M19.6 12H22M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
+        <svg class="icon-moon" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
       </button>
     </div>
   </div>

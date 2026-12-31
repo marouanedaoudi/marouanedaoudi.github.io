@@ -1,21 +1,12 @@
-{{ define "main" }}{{ $fr := eq .Language.Lang "fr" }}{{ $project := eq .Section "projets" }}{{ $note := eq .Section "notes" }}{{ $cv := eq .RelPermalink ("cv/" | relLangURL) }}
-{{ if or $project $note }}{{ partial "research-article.html" . }}{{ else }}
-<div class="article-layout">
-  <article class="article neurips-paper{{ if $cv }} cv-page{{ end }}">
-    <header class="neurips-header neurips-header--left">
-      <div class="neurips-top-rule"></div>
-      <h1>{{ .Title }}</h1>
-      <div class="neurips-bottom-rule"></div>
-      <div class="neurips-links neurips-links--left">
-        {{ with .Params.pdf }}<a class="btn-primary" href="{{ . }}">{{ if $fr }}Télécharger le CV (PDF){{ else }}Download CV (PDF){{ end }}</a>{{ end }}
-        {{ if $cv }}
-          {{ if $fr }}<a class="btn-secondary" href="/uploads/cv-en.pdf">English PDF</a>{{ else }}<a class="btn-secondary" href="/uploads/cv-fr.pdf">PDF en français</a>{{ end }}
-          <button class="btn-ghost" data-print type="button" hidden>{{ if $fr }}Imprimer{{ else }}Print{{ end }}</button>
-        {{ end }}
-      </div>
-    </header>
-    <div class="prose article-body" data-math-content>{{ .Content }}</div>
+{{ define "main" }}
+{{ if in (slice "projets" "notes") .Section }}
+  {{ partial "research-article.html" . }}
+{{ else if .Params.pdf }}
+  {{ partial "curriculum.html" . }}
+{{ else }}
+  <article class="article-layout">
+    <h1 class="page-title">{{ .Title }}</h1>
+    <div class="prose">{{ .Content }}</div>
   </article>
-</div>
 {{ end }}
 {{ end }}

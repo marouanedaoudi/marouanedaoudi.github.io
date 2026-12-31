@@ -1,1 +1,6 @@
-{{ partial (printf "figures/%s.html" (.Get 0)) .Page }}
+{{ $name := .Get 0 }}
+{{ if in (slice "pgd" "ot" "bicar" "bandit") $name }}
+  <a class="revisit" href="#experiment">↑ {{ if eq .Page.Language.Lang "fr" }}Revoir la figure{{ else }}Return to the figure{{ end }}</a>
+{{ else }}
+  {{ partial (printf "figures/%s.html" $name) .Page }}
+{{ end }}

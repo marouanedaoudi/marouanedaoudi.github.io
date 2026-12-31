@@ -135,3 +135,27 @@
     }
   });
 })();
+
+// Map a pointer in SVG coordinates to the same control used by keyboard users.
+// Client rectangles alone do not account for viewBox scaling or letterboxing.
+window.scrubPlot = function (svg, range, valueAt) {
+  let active;
+  svg.classList.add('scrubbable');
+  function move(event) {
+    if (active !== event.pointerId) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const previous = range.value;
+    range.value = valueAt(point.x, point.y);
+    if (previous !== range.value || event.type === 'pointerdown') {
+      range.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+  }
+  svg.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    active = event.pointerId;
+    svg.setPointerCapture(active);
+    move(event);
+  });
+  svg.addEventListener('pointermove', move);
+  svg.addEventListener('lostpointercapture', () => { active = undefined; });
+};

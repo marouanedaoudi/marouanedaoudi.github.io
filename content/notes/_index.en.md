@@ -1,9 +1,9 @@
 ---
-title: "Mathematical Notes & Proofs"
+title: "Probability notes"
 lastmod: "2026-12-31"
-description: "Rigorous mathematical notes and complete proofs by Marouane Daoudi in measure-theoretic probability, weak convergence, characteristic functions, and almost-sure limit theorems."
+description: "Five notes on convergence in distribution, almost sure convergence, distribution functions and the Borel–Cantelli lemmas."
 layout: "list"
 showAuthor: false
 ---
 
-Self-contained proofs in **measure-theoretic probability**, **weak convergence of probability measures**, and **asymptotic limit theorems**, each paired with an interactive analytical simulation.
+These are proofs I revisited after my probability course. In the note on Slutsky’s theorem, for instance, I use the same Gaussian variable twice.

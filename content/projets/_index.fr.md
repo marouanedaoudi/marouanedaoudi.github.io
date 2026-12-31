@@ -1,9 +1,9 @@
 ---
-title: "Projets & ingénierie scientifique"
+title: "Projets"
 lastmod: "2026-12-31"
 description: "Projets scientifiques et logiciels de Marouane Daoudi : optimisation convexe du premier ordre, transport optimal discret, bandits adaptatifs et apprentissage statistique."
 layout: "list"
 showAuthor: false
 ---
 
-Travaux scientifiques sélectionnés en **optimisation convexe**, **transport optimal numérique**, **tests multiples séquentiels** et **apprentissage statistique**, hiérarchisés selon leur pertinence pour la recherche en machine learning. Les projets antérieurs d’algorithmique et de développement logiciel demeurent consultables dans l’[archive](#archive) en bas de page.
+J’ai écrit les deux premiers programmes pour étudier le Lasso et le transport optimal. Les deux études statistiques sont des travaux en équipe à Montpellier. Mes premiers projets en R et en Python sont dans les [archives](#archive).

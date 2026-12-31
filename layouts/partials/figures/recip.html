@@ -1,8 +1,8 @@
 {{ $fr := eq .Language.Lang "fr" }}
 <figure class="scientific-figure" data-figure="recip" data-source="{{ "data/recip-examples.json" | relURL }}">
-  <figcaption>{{ if $fr }}Figure 1 — Décomposition étape par étape du pipeline de score nutritionnel sur les recettes du dépôt{{ else }}Figure 1 — Four-Stage Nutritional Scoring Pipeline Audit Across Repository Recipes{{ end }}</figcaption>
+  <figcaption>{{ if $fr }}Figure 1 — Du poids des ingrédients à la note finale{{ else }}Figure 1 — From ingredient weights to the final grade{{ end }}</figcaption>
   <div class="figure-controls" hidden>
-    <label>{{ if $fr }}Recette archivée{{ else }}Repository recipe{{ end }} <select style="max-width:100%"><option>Loading…</option></select></label>
+    <label>{{ if $fr }}Recette{{ else }}Recipe{{ end }} <select style="max-width:100%"><option>Loading…</option></select></label>
     <button type="button" data-previous>{{ if $fr }}← Étape préc.{{ else }}← Prev stage{{ end }}</button>
     <button type="button" data-next>{{ if $fr }}Étape suiv. →{{ else }}Next stage →{{ end }}</button>
     <button type="button" data-reset>{{ if $fr }}Étape 1{{ else }}Stage 1{{ end }}</button>
@@ -10,6 +10,6 @@
   <p class="figure-readout" data-step-status role="status"></p>
   <svg role="img" aria-label="Score points breakdown" viewBox="0 0 540 220" hidden></svg>
   <div data-recip-details></div>
-  <p class="figure-source">{{ if $fr }}Reproduction exacte de <a href="https://github.com/akram3409/recip_score/blob/555fd16f85f032bfe999311d2bb26f5a57f88f35/backend/nutriscore_calculation.py"><code>backend/nutriscore_calculation.py</code></a> (seuils historiques appliqués aux kcal, lipides totaux et règle de plafonnement des protéines pour $A \ge 11$).{{ else }}Exact reproduction of <a href="https://github.com/akram3409/recip_score/blob/555fd16f85f032bfe999311d2bb26f5a57f88f35/backend/nutriscore_calculation.py"><code>backend/nutriscore_calculation.py</code></a> (historical thresholds applied to kcal, total fat, and the $A \ge 11$ protein-exclusion rule).{{ end }}</p>
+  <p class="figure-source">{{ if $fr }}Calcul selon <a href="https://github.com/akram3409/recip_score/blob/555fd16f85f032bfe999311d2bb26f5a57f88f35/backend/nutriscore_calculation.py"><code>backend/nutriscore_calculation.py</code></a> (seuils historiques appliqués aux kcal, lipides totaux et règle de plafonnement des protéines pour $A \ge 11$).{{ else }}Scoring rule from <a href="https://github.com/akram3409/recip_score/blob/555fd16f85f032bfe999311d2bb26f5a57f88f35/backend/nutriscore_calculation.py"><code>backend/nutriscore_calculation.py</code></a> (historical thresholds applied to kcal, total fat, and the $A \ge 11$ protein-exclusion rule).{{ end }}</p>
   <script type="application/json" data-recip-payload>{{ readFile "static/data/recip-examples.json" | safeJS }}</script>
 </figure>

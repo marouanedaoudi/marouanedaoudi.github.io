@@ -1,30 +1,53 @@
 {{ $fr := eq .Language.Lang "fr" }}
 <div data-ot-figure data-language="{{ .Language.Lang }}" data-source="{{ "data/ot-kantorovich.json" | relURL }}">
-  <figure class="scientific-figure" id="ot-coupling-lab">
-    <figcaption>{{ if $fr }}Figure 1 — Du programme linéaire de Kantorovich au couplage entropique $\pi_\varepsilon$ et à la géodésique de McCann{{ else }}Figure 1 — From the Exact Kantorovich Linear Program to Entropic Coupling $\pi_\varepsilon$ &amp; McCann Geodesic{{ end }}</figcaption>
-    <p class="figure-source">{{ if $fr }}Nuages empiriques uniformes exacts ($n = m = 10$, graine $0$) et sommet de Birkhoff $P^\star$ ($W_2^2(\mu,\nu) = 21.386766$) issus de <code>notebooks/01_exact_ot.ipynb</code>. En <strong>(b)</strong>, les colonnes de $\pi_\varepsilon$ sont ordonnées selon la permutation optimale $\sigma^\star$ de $P^\star$ : lorsque $\varepsilon \to 0$, la masse entropique se concentre sur la diagonale principale ($1/10$ par cellule).{{ else }}Exact uniform empirical clouds ($n = m = 10$, seed $0$) and Birkhoff permutation vertex $P^\star$ ($W_2^2(\mu,\nu) = 21.386766$) exported from <code>notebooks/01_exact_ot.ipynb</code>. In <strong>(b)</strong>, columns of $\pi_\varepsilon$ are ordered by the optimal assignment $\sigma^\star$ of $P^\star$: as $\varepsilon \to 0$, entropic mass concentrates strictly onto the main diagonal ($1/10$ per cell).{{ end }}</p>
-
-    <div class="figure-controls">
-      <button type="button" class="fig-play-btn" data-ot-play aria-pressed="false">{{ if $fr }}▶ Animer $t${{ else }}▶ Animate $t${{ end }}</button>
-      <label>{{ if $fr }}Régularisation $\varepsilon${{ else }}Regularization $\varepsilon${{ end }} <input data-ot-reg type="range" min="0.02" max="2.50" step="0.02" value="0.20"><output data-ot-reg-val>0.20</output></label>
-      <label>{{ if $fr }}Déplacement $t${{ else }}Displacement $t${{ end }} <input data-ot-time type="range" min="0" max="1" step="0.01" value="0.35"><output data-ot-time-val>0.35</output></label>
-      <label><input data-ot-show-lp type="checkbox" checked> {{ if $fr }}Superposer $P^\star$ (PL exact){{ else }}Overlay exact LP $P^\star${{ end }}</label>
-    </div>
-
-    <div class="fig-dual-grid">
-      <div class="fig-panel">
-        <p class="fig-panel-title">{{ if $fr }}(a) Couplage spatial $\pi_\varepsilon$ dans $\mathbb{R}^2$ et particules $(1-t)x_i + t y_j${{ else }}(a) 2D Spatial Coupling $\pi_\varepsilon$ &amp; McCann Particles $(1-t)x_i + t y_j${{ end }}</p>
-        <svg data-ot-plan-svg role="img" viewBox="0 0 520 400" aria-label="{{ if $fr }}Couplage de transport optimal en dimension 2{{ else }}Two-dimensional optimal transport coupling{{ end }}"></svg>
+  <figure id="ot-coupling-lab" class="scientific-figure experiment">
+    <figcaption class="views" aria-label="{{ if $fr }}Vue de la figure{{ else }}Figure view{{ end }}">
+      <button type="button" data-switch="plan" aria-pressed="true">{{ if $fr }}Transport{{ else }}Transport{{ end }}</button>
+      <button type="button" data-switch="matrix" aria-pressed="false">{{ if $fr }}Matrice{{ else }}Matrix{{ end }}</button>
+      <button type="button" data-switch="residual" aria-pressed="false">{{ if $fr }}Erreur{{ else }}Error{{ end }}</button>
+    </figcaption>
+    <div class="spread">
+      <div class="chart">
+        <div data-view="plan"><svg data-ot-plan-svg role="img" viewBox="0 0 520 400" aria-label="{{ if $fr }}Couplage de transport optimal en dimension 2{{ else }}Two-dimensional optimal transport coupling{{ end }}"></svg></div>
+        <div id="ot-matrix" data-view="matrix"><svg data-ot-matrix-svg role="img" viewBox="0 0 430 400" aria-label="{{ if $fr }}Matrice de couplage entropique{{ else }}Entropic coupling matrix heatmap{{ end }}"></svg></div>
+        <div data-view="residual"><div id="ot-sinkhorn-contraction"><svg data-ot-conv-svg role="img" viewBox="0 0 760 300" aria-label="{{ if $fr }}Convergence de l’algorithme de Sinkhorn{{ else }}Sinkhorn marginal error convergence{{ end }}"></svg></div></div>
       </div>
-      <div class="fig-panel">
-        <p class="fig-panel-title">{{ if $fr }}(b) Matrice de couplage $\pi_\varepsilon \in \mathbb{R}_+^{10\times 10}$ (colonnes permutées par $\sigma^\star$){{ else }}(b) Coupling Matrix Heatmap $\pi_\varepsilon \in \mathbb{R}_+^{10\times 10}$ (Permuted by $\sigma^\star$){{ end }}</p>
-        <svg data-ot-matrix-svg role="img" viewBox="0 0 430 400" aria-label="{{ if $fr }}Matrice de couplage entropique{{ else }}Entropic coupling matrix heatmap{{ end }}"></svg>
+      <div class="guide">
+        <div data-view="plan"><h2>{{ if $fr }}Dix points de chaque côté{{ else }}Ten points on each side{{ end }}</h2><p>{{ if $fr }}Faites avancer les points ocres. Dans le plan optimal, chacun rejoint une seule destination. Avec Sinkhorn, sa masse peut se répartir entre plusieurs points.{{ else }}Move the ochre dots forward. Each source has one destination in the optimal plan. With Sinkhorn, its mass can split across several points.{{ end }}</p></div>
+        <div data-view="matrix"><h2>{{ if $fr }}Une ligne par point de départ{{ else }}One row per source point{{ end }}</h2><p>{{ if $fr }}Les colonnes correspondent aux destinations. Quand $\varepsilon$ augmente, la masse se répartit davantage entre elles.{{ else }}Each column is a destination. Increasing $\varepsilon$ spreads the mass across columns.{{ end }}</p></div>
+        <div data-view="residual"><h2>{{ if $fr }}L’erreur sur les marges{{ else }}Marginal error{{ end }}</h2><p>{{ if $fr }}Chaque ligne doit avoir pour somme $1/10$. On mesure l’écart après chaque itération de Sinkhorn.{{ else }}Each row should sum to $1/10$. We measure the discrepancy after each Sinkhorn iteration.{{ end }}</p></div>
+        <div class="figure-controls">
+          <div data-view="plan">
+            <label>{{ if $fr }}Couplage{{ else }}Coupling{{ end }}
+              <select data-ot-kind>
+                <option value="exact">{{ if $fr }}Optimal (exact){{ else }}Optimal (exact){{ end }}</option>
+                <option value="regularized">Sinkhorn</option>
+              </select>
+            </label>
+            <label class="dial"><span>{{ if $fr }}Temps{{ else }}Time{{ end }} $t$</span>
+              <output data-ot-time-val>0.35</output>
+              <input type="range" min="0" max="1" step="0.001" value="0.35" data-ot-time>
+            </label>
+            <button type="button" class="fig-play-btn" data-ot-play aria-pressed="false">{{ if $fr }}▷ Animer{{ else }}▷ Play{{ end }}</button>
+          </div>
+          <div data-view="matrix residual">
+            <label class="dial"><span>{{ if $fr }}Régularisation{{ else }}Regularization{{ end }} $\varepsilon$</span>
+              <output data-ot-reg-val>0.20</output>
+              <input type="range" min="0.02" max="2.50" step="0.02" value="0.20" data-ot-reg>
+            </label>
+          </div>
+          <div data-view="plan">
+            <p class="hint" data-ot-hint></p>
+          </div>
+        </div>
+        <div data-view="matrix"><p class="result" data-ot-plan-readout></p></div>
+        <div data-view="residual"><p class="result" data-ot-conv-readout></p></div>
       </div>
     </div>
-
-    <p data-ot-plan-readout class="figure-readout" aria-live="polite"></p>
-
-    <table>
+    <details><summary>{{ if $fr }}Données et méthode{{ else }}Data and methods{{ end }}</summary>
+      <div data-view="matrix"><label><input data-ot-show-lp type="checkbox"> {{ if $fr }}Superposer $P^\star$ (PL exact){{ else }}Overlay exact LP $P^\star${{ end }}</label></div>
+      <p>{{ if $fr }}Le plan de Sinkhorn est approché après 120 tours. La matrice et l’erreur concernent ce plan. Les particules de masse inférieure à 0,004 sont masquées. Les colonnes suivent la permutation optimale.{{ else }}The matrix and error refer to the Sinkhorn plan after 120 sweeps. Particles with mass below 0.004 are hidden. Columns follow the optimal permutation.{{ end }}</p>
+      <table>
       <thead>
         <tr>
           <th>{{ if $fr }}Solveur{{ else }}Solver{{ end }}</th>
@@ -37,17 +60,9 @@
       </thead>
       <tbody data-ot-plan-table></tbody>
     </table>
-
-    <p class="figure-source">{{ if $fr }}Anneaux bleus : atomes sources $\mu = \frac{1}{10}\sum_i \delta_{x_i}$ ; disques corail : atomes cibles $\nu = \frac{1}{10}\sum_j \delta_{y_j}$ ; pointillés : arêtes de $P^\star$ ; disques émeraude : interpolation de déplacement $(1-t)x_i + t y_j$.{{ else }}Blue rings: source atoms $\mu = \frac{1}{10}\sum_i \delta_{x_i}$; coral discs: target atoms $\nu = \frac{1}{10}\sum_j \delta_{y_j}$; dashed segments: optimal LP permutation $P^\star$; emerald discs: McCann displacement particles $(1-t)x_i + t y_j$.{{ end }} <a href="{{ "data/ot-kantorovich.json" | relURL }}">JSON</a>.</p>
+      <a href="/data/ot-kantorovich.json">JSON</a>
+    </details>
   </figure>
-
-  <figure class="scientific-figure" id="ot-sinkhorn-contraction">
-    <figcaption>{{ if $fr }}Figure 2 — Vitesse de contraction marginale de Sinkhorn en domaine logarithmique selon $\varepsilon${{ else }}Figure 2 — Log-Domain Sinkhorn Marginal Contraction Rate Across Regularization Regimes $\varepsilon${{ end }}</figcaption>
-    <p class="figure-source">{{ if $fr }}Résidu marginal $\|\pi_\varepsilon^{(k)}\mathbf{1}_m - a\|_1$ au cours des projections de Bregman alternées ($k = 1 \dots 120$), comparant le paramètre $\varepsilon$ sélectionné aux régimes faible ($\varepsilon = 0.06$, contraction lente dans la métrique de Hilbert) et fort ($\varepsilon = 1.20$).{{ else }}Marginal $\ell_1$ violation $\|\pi_\varepsilon^{(k)}\mathbf{1}_m - a\|_1$ over alternating Bregman projections ($k = 1 \dots 120$), comparing the active $\varepsilon$ against weak ($\varepsilon = 0.06$, slow Hilbert-metric contraction) and strong ($\varepsilon = 1.20$) entropic smoothing.{{ end }}</p>
-    <svg data-ot-conv-svg role="img" viewBox="0 0 760 300" aria-label="{{ if $fr }}Convergence de l’algorithme de Sinkhorn{{ else }}Sinkhorn marginal error convergence{{ end }}"></svg>
-    <p data-ot-conv-readout class="figure-readout" aria-live="polite"></p>
-  </figure>
-
   <p data-ot-status class="figure-source" role="status" hidden></p>
   <script type="application/json" data-ot-payload>{{ readFile "static/data/ot-kantorovich.json" | safeJS }}</script>
 </div>

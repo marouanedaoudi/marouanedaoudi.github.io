@@ -1,44 +1,43 @@
 {{ $fr := eq .Language.Lang "fr" }}
 <div data-bicar-figure data-language="{{ .Language.Lang }}" data-source="{{ "data/bicar-benchmark.json" | relURL }}">
-  <figure class="scientific-figure" id="bicar-roc-explorer">
-    <figcaption>{{ if $fr }}Figure 1 — Courbes ROC hors plis (CV stratifiée imbriquée $5\times 5$) et paradoxe de l’accuracy sous prévalence $26{,}6\,\%${{ else }}Figure 1 — Nested $5\times 5$ Out-of-Fold ROC Curves &amp; The Accuracy Paradox Under $26.6\%$ Class Imbalance{{ end }}</figcaption>
-    <p class="figure-source">{{ if $fr }}Prédictions hors plis sur $n = 399$ patients complets ($106$ événements, prévalence $\pi = 0.266$). <strong>(a)</strong> Superposition des $6$ familles de modèles et aire AUC du modèle actif. <strong>(b)</strong> Courbes de compromis sensibilité / précision / $F_1$ / accuracy en fonction du seuil $\tau \in [0.05, 0.75]$ : à $\tau = 0.50$, le LASSO affiche $73{,}7\,\%$ d’accuracy mais seulement $1{,}9\,\%$ de rappel ($2/106$).{{ else }}Out-of-fold predictions across $n = 399$ complete cases ($106$ events, prevalence $\pi = 0.266$). <strong>(a)</strong> Six model families overlaid with shaded AUC for the active estimator. <strong>(b)</strong> Threshold tradeoff curves across $\tau \in [0.05, 0.75]$: at $\tau = 0.50$, $\ell_1$-penalized LASSO achieves $73.7\%$ accuracy while collapsing to $1.9\%$ recall ($2/106$ events).{{ end }}</p>
-
-    <div class="figure-controls">
-      <label>{{ if $fr }}Modèle actif{{ else }}Active model{{ end }}
+  <figure id="bicar-roc-explorer" class="scientific-figure experiment">
+    <figcaption class="views" aria-label="{{ if $fr }}Vue de la figure{{ else }}Figure view{{ end }}">
+      <button type="button" data-switch="threshold" aria-pressed="true">{{ if $fr }}Seuil{{ else }}Threshold{{ end }}</button>
+      <button type="button" data-switch="roc" aria-pressed="false">{{ if $fr }}Courbe ROC{{ else }}ROC curve{{ end }}</button>
+      <button type="button" data-switch="aic" aria-pressed="false">{{ if $fr }}Sélection AIC{{ else }}AIC selection{{ end }}</button>
+    </figcaption>
+    <div class="spread">
+      <div class="chart">
+        <div data-view="threshold"><svg data-bicar-sweep-svg role="img" viewBox="0 0 480 370" aria-label="{{ if $fr }}Compromis selon le seuil de décision{{ else }}Decision threshold tradeoff curves{{ end }}"></svg></div>
+        <div data-view="roc"><svg data-bicar-roc-svg role="img" viewBox="0 0 480 370" aria-label="{{ if $fr }}Courbes ROC hors plis des six modèles{{ else }}Out-of-fold ROC curves across six models{{ end }}"></svg></div>
+        <div data-view="aic"><div id="bicar-aic-path"><svg data-bicar-aic-svg role="img" viewBox="0 0 760 285" aria-label="{{ if $fr }}Décroissance du critère AIC{{ else }}Stepwise AIC decrease across added predictors{{ end }}"></svg></div></div>
+      </div>
+      <div class="guide">
+        <div data-view="threshold"><h2>{{ if $fr }}Le coût d’un seuil plus bas{{ else }}The cost of lowering the threshold{{ end }}</h2><p>{{ if $fr }}Faites glisser le trait vers la gauche. Pour chaque cas supplémentaire détecté, combien de faux positifs comptez-vous ?{{ else }}Drag the line to the left. How many more false positives do you get for each extra case detected?{{ end }}</p></div>
+        <div data-view="roc"><h2>{{ if $fr }}Un modèle, plusieurs seuils{{ else }}One model at different thresholds{{ end }}</h2><p>{{ if $fr }}Le point indique le taux de vrais positifs en fonction du taux de faux positifs. Le seuil le déplace sans changer l’aire sous la courbe.{{ else }}The point shows the true positive rate against the false positive rate. Changing the threshold moves the point while the area stays fixed.{{ end }}</p></div>
+        <div data-view="aic"><h2>{{ if $fr }}Entrée des variables dans le modèle{{ else }}Adding predictors one at a time{{ end }}</h2><p>{{ if $fr }}À chaque étape, une variable entre dans le modèle logistique. Sur les données complètes, le critère d’Akaike passe de 463,96 à 431,88.{{ else }}At each step a variable enters the logistic model. On the full sample, the Akaike information criterion falls from 463.96 to 431.88.{{ end }}</p></div>
+        <div data-view="roc threshold"><div class="figure-controls"><label>{{ if $fr }}Modèle{{ else }}Model{{ end }}
         <select data-bicar-model>
           <option value="aic_fwd">{{ if $fr }}Logistique AIC (9 termes){{ else }}Stepwise AIC Logistic (9 terms){{ end }}</option>
-          <option value="lasso">{{ if $fr }}Logistique LASSO ℓ₁ (11 termes){{ else }}ℓ₁-Penalized LASSO (11 terms){{ end }}</option>
+          <option value="lasso" selected>{{ if $fr }}Logistique LASSO ℓ₁ (11 termes){{ else }}ℓ₁-Penalized LASSO (11 terms){{ end }}</option>
           <option value="ridge_fwd">{{ if $fr }}Ridge sur support AIC (9 termes){{ else }}Ridge on AIC support (9 terms){{ end }}</option>
           <option value="full">{{ if $fr }}Logistique EMV complète (37 termes){{ else }}Full MLE Logistic (37 terms){{ end }}</option>
           <option value="plsda">{{ if $fr }}AD-PLS (1 composante){{ else }}PLS-DA (1 component){{ end }}</option>
           <option value="rf">{{ if $fr }}Forêt aléatoire (100 arbres){{ else }}Random Forest (100 trees){{ end }}</option>
         </select>
-      </label>
-      <label>{{ if $fr }}Seuil $\tau${{ else }}Threshold $\tau${{ end }} <input data-bicar-threshold type="range" min="0.05" max="0.75" step="0.01" value="0.50"><output data-bicar-threshold-val>0.50</output></label>
-      <button type="button" class="fig-preset-btn" data-bicar-preset="0.27">{{ if $fr }}$\tau = 0.27$ (prévalence){{ else }}$\tau = 0.27$ (prevalence){{ end }}</button>
-      <button type="button" class="fig-preset-btn is-active" data-bicar-preset="0.50">{{ if $fr }}$\tau = 0.50$ (naïf){{ else }}$\tau = 0.50$ (naive){{ end }}</button>
-    </div>
-
-    <div class="fig-dual-grid">
-      <div class="fig-panel">
-        <p class="fig-panel-title">{{ if $fr }}(a) Courbes ROC hors plis et point de fonctionnement $(\mathrm{FPR}(\tau), \mathrm{TPR}(\tau))${{ else }}(a) Out-of-Fold ROC Curves &amp; Operating Point $(\mathrm{FPR}(\tau), \mathrm{TPR}(\tau))${{ end }}</p>
-        <svg data-bicar-roc-svg role="img" viewBox="0 0 480 370" aria-label="{{ if $fr }}Courbes ROC hors plis des six modèles{{ else }}Out-of-fold ROC curves across six models{{ end }}"></svg>
-      </div>
-      <div class="fig-panel">
-        <p class="fig-panel-title">{{ if $fr }}(b) Sensibilité, Précision, $F_1$ et Accuracy du modèle actif selon $\tau${{ else }}(b) Active Model Recall, Precision, $F_1$ &amp; Accuracy Across $\tau${{ end }}</p>
-        <svg data-bicar-sweep-svg role="img" viewBox="0 0 480 370" aria-label="{{ if $fr }}Compromis selon le seuil de décision{{ else }}Decision threshold tradeoff curves{{ end }}"></svg>
+      </label><label class="dial"><span>{{ if $fr }}Seuil $\tau${{ else }}Threshold $\tau${{ end }}</span><output data-bicar-threshold-val>0.50</output><input type="range" min="0.05" max="0.75" step="0.01" value="0.50" data-bicar-threshold></label></div></div>
+        <div data-view="threshold"><p class="result" data-bicar-roc-readout></p></div>
+        <div data-view="roc"><p class="result" data-bicar-auc></p></div>
       </div>
     </div>
-
-    <p data-bicar-roc-readout class="figure-readout" aria-live="polite"></p>
-
-    <table>
+    <details><summary>{{ if $fr }}Données et méthode{{ else }}Data and methods{{ end }}</summary>
+      <p>{{ if $fr }}Résultats agrégés sur cinq plis externes. Le seuil choisi s’applique aux six modèles.{{ else }}Aggregate results over five outer folds. The chosen threshold applies to all six models.{{ end }}</p>
+      <table>
       <thead>
         <tr>
           <th>{{ if $fr }}Modèle (validation croisée imbriquée){{ else }}Model (nested 5-fold OOF){{ end }}</th>
           <th>AUC [95% CI]</th>
-          <th>Accuracy</th>
+          <th>{{ if $fr }}Exactitude{{ else }}Accuracy{{ end }}</th>
           <th>{{ if $fr }}Précision{{ else }}Precision{{ end }}</th>
           <th>{{ if $fr }}Rappel (TPR){{ else }}Recall (TPR){{ end }}</th>
           <th>$F_1$</th>
@@ -47,16 +46,9 @@
       </thead>
       <tbody data-bicar-table></tbody>
     </table>
-
-    <p class="figure-source">{{ if $fr }}Agrégats statistiques hors plis uniquement (aucun enregistrement individuel de patient). Classifieur majoritaire nul ($\hat{y} \equiv 0$) : accuracy $= 0.734$, rappel $= 0$.{{ else }}Aggregated out-of-fold cross-validation curves only (zero patient-level records). Trivial majority classifier ($\hat{y} \equiv 0$): accuracy $= 0.734$, recall $= 0$.{{ end }} <a href="{{ "data/bicar-benchmark.json" | relURL }}">JSON</a>.</p>
+      <a href="/data/bicar-benchmark.json">JSON</a>
+    </details>
   </figure>
-
-  <figure class="scientific-figure" id="bicar-aic-path">
-    <figcaption>{{ if $fr }}Figure 2 — Convergence bidirectionnelle de la sélection par critère d’Akaike ($\mathrm{AIC} : 463.96 \to 431.88$){{ else }}Figure 2 — Bidirectional Stepwise Akaike Selection Trajectory ($\mathrm{AIC}: 463.96 \to 431.88$){{ end }}</figcaption>
-    <p class="figure-source">{{ if $fr }}La sélection ascendante ($463.96 \to 431.88$) et l’élimination descendante ($472.93 \to 431.88$) convergent vers le même sous-ensemble de $9$ covariables d’admission ; le bras de traitement randomisé (bicarbonate de sodium) est systématiquement exclu.{{ else }}Forward selection ($463.96 \to 431.88$) and backward elimination ($472.93 \to 431.88$) converge to the exact same $9$ baseline predictors; randomized sodium bicarbonate infusion is excluded by both paths.{{ end }}</p>
-    <svg data-bicar-aic-svg role="img" viewBox="0 0 760 285" aria-label="{{ if $fr }}Décroissance du critère AIC{{ else }}Stepwise AIC decrease across added predictors{{ end }}"></svg>
-  </figure>
-
   <p data-bicar-status class="figure-source" role="status" hidden></p>
   <script type="application/json" data-bicar-payload>{{ readFile "static/data/bicar-benchmark.json" | safeJS }}</script>
 </div>

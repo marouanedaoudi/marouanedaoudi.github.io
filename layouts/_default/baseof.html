@@ -1,17 +1,23 @@
 <!doctype html>
-<html lang="{{ .Language.Lang }}" data-theme="dark">
+<html lang="{{ .Language.Lang }}" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {{ partial "seo.html" . }}
-  <meta name="color-scheme" content="dark light">
-  <script>try{var q=new URLSearchParams(location.search).get("theme"),t=q||localStorage.getItem("md-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark"}catch(e){}</script>
+  <meta name="color-scheme" content="light dark">
+  <script>try{var q=new URLSearchParams(location.search).get("theme"),t=q||localStorage.getItem("md-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"light"}catch(e){}</script>
+  <link rel="preload" as="font" type="font/otf" href="/fonts/lm/lmroman10-regular.otf" crossorigin>
+  <link rel="preload" as="font" type="font/otf" href="/fonts/lm/lmroman17-regular.otf" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css">
   <link rel="stylesheet" href="/vendor/katex/katex.min.css">
   {{ $css := resources.Get "css/site.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{ $homeCSS := resources.Get "css/home.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $homeCSS.RelPermalink }}" integrity="{{ $homeCSS.Data.Integrity }}">
   {{ $researchCSS := resources.Get "css/research.css" | minify | fingerprint }}
   <link rel="stylesheet" href="{{ $researchCSS.RelPermalink }}" integrity="{{ $researchCSS.Data.Integrity }}">
+  {{ $pageCSS := resources.Get "css/pages.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $pageCSS.RelPermalink }}" integrity="{{ $pageCSS.Data.Integrity }}">
   <script defer src="/vendor/katex/katex.min.js"></script>
   <script defer src="/vendor/katex/auto-render.min.js"></script>
   {{ $js := resources.Get "js/site.js" | minify | fingerprint }}
@@ -19,13 +25,14 @@
 </head>
 <body id="top" class="research-site" data-lang="{{ .Language.Lang }}" data-search-url="{{ "index.json" | relLangURL }}">
   <a class="skip-link" href="#main-content">{{ if eq .Language.Lang "fr" }}Aller au contenu{{ else }}Skip to content{{ end }}</a>
+  <div class="folio">
   {{ partial "header.html" . }}
   <main id="main-content" class="site-main" tabindex="-1">
     {{ block "main" . }}{{ end }}
   </main>
   {{ partial "footer.html" . }}
+  </div>
   {{ partial "search.html" . }}
-  {{ partial "research-previews.html" . }}
   {{ $researchJS := resources.Get "js/research.js" | minify | fingerprint }}
   <script defer src="{{ $researchJS.RelPermalink }}" integrity="{{ $researchJS.Data.Integrity }}"></script>
   {{ if .IsHome }}

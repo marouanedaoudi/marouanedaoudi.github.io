@@ -105,7 +105,23 @@
     const epsCtrl = figure.querySelector("[data-eps]");
     const epsOut = figure.querySelector("[data-eps-value]");
 
+    const panels = figure.querySelectorAll('button[data-panel]');
+    panels.forEach(button => button.addEventListener('click', () => {
+      panels.forEach(tab => tab.setAttribute('aria-pressed', tab === button));
+      host.dataset.panel = button.dataset.panel;
+    }));
+
     let playing = false, rafId = 0, lastTs = 0;
+
+    function decimal(value, digits) {
+      const fixed = value.toFixed(digits);
+      return fr ? fixed.replace(".", "{,}") : fixed;
+    }
+
+    function formula(text) {
+      readout.textContent = "$" + text + "$";
+      window.renderSiteMath(readout);
+    }
 
     function render() {
       host.replaceChildren();
@@ -113,12 +129,11 @@
       if (stepOut) stepOut.textContent = String(n);
 
       if (kind === "gaussian") {
-        host.className = "fig-dual-grid";
         const sigma = Number(figure.querySelector("[data-limit]").value);
         const sn = sigma + 1 / Math.sqrt(n);
 
         const p1 = createPlot(host, {
-          title: t("(a) CDFs Fₙ(x) → F(x)", "(a) Fonctions de répartition Fₙ(x) → F(x)"),
+          title: t("CDFs Fₙ(x), F(x)", "Fonctions de répartition Fₙ(x), F(x)"),
           x: [-4, 4], y: [0, 1.04], xt: [-4, -2, 0, 2, 4], yt: [0, 0.5, 1]
         });
         const fnPts = samples(-4, 4, (x) => normalCdf(x / sn));
@@ -133,10 +148,10 @@
           p1.path(limPts, "series", { "stroke-dasharray": "5 3" });
         }
         p1.path(fnPts, "series-accent");
-        p1.note(p1.l + 10, p1.top + 18, t("Solid: Fₙ · Dashed: limit F", "Continu : Fₙ · Pointillé : limite F"));
+        p1.note(p1.l + 10, p1.top + 18, t("Solid Fₙ, dashed limit F", "Fₙ en trait plein, limite en tirets"));
 
         const p2 = createPlot(host, {
-          title: t("(b) Characteristic functions φₙ(t) → φ(t)", "(b) Fonctions caractéristiques φₙ(t) → φ(t)"),
+          title: t("Characteristic functions φₙ(t) → φ(t)", "Fonctions caractéristiques φₙ(t) → φ(t)"),
           x: [-4, 4], y: [0, 1.06], xt: [-4, -2, 0, 2, 4], yt: [0, 0.5, 1], xlabel: "t"
         });
         const phiLim = samples(-4, 4, (u) => Math.exp((-sigma * sigma * u * u) / 2));
@@ -145,19 +160,15 @@
         p2.path(phiLim, "series", { "stroke-dasharray": "5 3" });
         p2.path(phiN, "series-accent");
 
-        readout.textContent =
-          `n = ${n} · σₙ = σ + n⁻¹/² = ${sn.toFixed(3)} · ` +
-          (sigma === 0
-            ? t("Degenerate limit δ₀: Fₙ(0) = 0.5 ≠ F(0) = 1 because x = 0 is a discontinuity point of F, while φₙ(t) → 1 uniformly on compacts.", "Limite dégénérée δ₀ : Fₙ(0) = 0,5 ≠ F(0) = 1 car x = 0 est un point de discontinuité de F, tandis que φₙ(t) → 1 uniformément sur tout compact.")
-            : t(`Non-degenerate Gaussian limit N(0, ${sigma}²): sup_x |Fₙ(x) − F(x)| → 0.`, `Limite gaussienne N(0, ${sigma}²) : convergence uniforme de Fₙ vers F sur ℝ.`));
+        formula(String.raw`\sigma_n=\sigma+\frac{1}{\sqrt{n}} \approx ${decimal(sn, 3)}` +
+          (sigma === 0 ? String.raw`\qquad F_n(0)=\tfrac12\ne F(0)=1` : ""));
       } else if (kind === "cdf") {
-        host.className = "fig-dual-grid";
         const w = Number(massCtrl.value);
         massOut.textContent = w.toFixed(2);
         const f = (x) => (1 - w) * Math.min(1, Math.max(0, (x + 2) / 4)) + (x >= 0 ? w : 0);
 
         const p1 = createPlot(host, {
-          title: "(a) F(x) = (1 − w) F_U(x) + w 1{x ≥ 0}",
+          title: "F(x) = (1 − w) F_U(x) + w 1{x ≥ 0}",
           x: [-3, 3], y: [0, 1.05], xt: [-2, -1, 0, 1, 2], yt: [0, 0.5, 1]
         });
         p1.path([[-3, 0], [-2, 0], [0, (1 - w) / 2]], "series-accent");
@@ -169,7 +180,7 @@
         p1.dot([0, f(0)], false, "var(--accent)");
 
         const p2 = createPlot(host, {
-          title: t("(b) Shrinking interval mass F(0) − F(−h) as h ↓ 0", "(b) Masse F(0) − F(−h) lorsque h ↓ 0"),
+          title: t("Shrinking interval mass F(0) − F(−h) as h ↓ 0", "Masse F(0) − F(−h) lorsque h ↓ 0"),
           x: [0, 2], y: [0, 1.05], xt: [0, 0.5, 1, 1.5, 2], yt: [0, 0.5, 1], xlabel: "h"
         });
         const hPts = samples(0.001, 2, (h) => f(0) - f(-h));
@@ -178,17 +189,14 @@
         p2.path(hPts, "series-accent");
         p2.dot([0, w], false, "var(--accent-2)");
 
-        readout.textContent =
-          `w = ${w.toFixed(2)} · F(0⁻) = ${((1 - w) / 2).toFixed(3)} · F(0) = ${f(0).toFixed(3)} · ` +
-          `Jump F(0) − F(0⁻) = P(X = 0) = ${w.toFixed(2)}.`;
+        formula(String.raw`F(0)-F(0^-)=${decimal(f(0), 2)}-${decimal((1-w)/2, 2)}=${decimal(w, 2)}`);
       } else if (kind === "slutsky") {
-        host.className = "fig-dual-grid";
         const eps = Number(epsCtrl.value);
         epsOut.textContent = eps.toFixed(2);
         const tailBound = twoSidedNormalTail(n * eps);
 
         const p1 = createPlot(host, {
-          title: t("(a) F_{Xₙ+Yₙ}(x) & Slutsky ±ε sandwich", "(a) F_{Xₙ+Yₙ}(x) et encadrement Slutsky ±ε"),
+          title: t("Distribution of Xₙ + Yₙ and bounds", "Loi de Xₙ + Yₙ et encadrement"),
           x: [-3.5, 3.5], y: [0, 1.05], xt: [-3, -1.5, 0, 1.5, 3], yt: [0, 0.5, 1]
         });
         const loPts = samples(-3.5, 3.5, (x) => Math.max(0, normalCdf(x - eps) - tailBound));
@@ -200,7 +208,7 @@
         p1.path(sumPts, "series-accent");
 
         const p2 = createPlot(host, {
-          title: t("(b) Tail error P(|Yₙ| > ε) across n", "(b) Probabilité de queue P(|Yₙ| > ε) selon n"),
+          title: t("log₁₀ P(|Yₙ| > ε), clipped at −12", "log₁₀ P(|Yₙ| > ε), plancher à −12"),
           x: [1, 40], y: [-12, 0], xt: [1, 10, 20, 30, 40], yt: [0, -4, -8, -12], xlabel: "n"
         });
         const tailCurve = Array.from({ length: 40 }, (_, idx) => {
@@ -209,13 +217,11 @@
         });
         p2.path(tailCurve, "series-accent");
         p2.dot([n, Math.max(-12, Math.log10(Math.max(1e-12, tailBound)))], false, "var(--accent)");
-        p2.note(p2.l + 10, p2.top + 18, "log₁₀ P(|Z/n| > ε)");
 
-        readout.textContent =
-          `n = ${n}, ε = ${eps.toFixed(2)} — Xₙ = Z, Yₙ = Z/n (fully dependent!) ⇒ Xₙ + Yₙ ∼ N(0, (1 + 1/${n})²) · ` +
-          `P(|Yₙ| > ε) = ${tailBound.toExponential(2)}.`;
+
+        const [mantissa, power] = tailBound.toExponential(2).split("e");
+        formula(String.raw`\mathbb P(|Y_n|>\varepsilon)\approx ${decimal(Number(mantissa),2)}\times 10^{${Number(power)}}`);
       } else if (kind === "series") {
-        host.className = "";
         let total = 0, changed = 0;
         const base = [], perturbed = [];
         for (let i = 1; i <= 60; i++) {
@@ -226,8 +232,8 @@
           perturbed.push([i, total + changed]);
         }
         const p = createPlot(host, {
-          width: 720, height: 275,
-          title: t("Partial sums S_M (blue) vs. finitely modified S̃_M (coral)", "Sommes partielles S_M (bleu) vs série modifiée S̃_M (corail)"),
+          width: 510, height: 235,
+          title: t("Partial sums before and after the two changes", "Sommes partielles avant et après les deux modifications"),
           x: [1, 60], y: [0, 1.65], xt: [1, 15, 30, 45, 60], yt: [0, 0.5, 1.0, 1.5], xlabel: "M"
         });
         p.ribbon(base, perturbed);
@@ -236,24 +242,23 @@
         p.path(base, "series");
         p.path(perturbed, "series-accent");
 
-        readout.textContent =
-          t(`Alternating harmonic trajectory a_k = (−1)^{k+1}/k perturbed at k₁ = 2 (+0.6) and k₂ = ${n} (−0.2): for all M ≥ ${n}, S̃_M − S_M ≡ +0.40, shifting the limit from ln(2) ≈ 0.693 to ln(2) + 0.4 ≈ 1.093 without altering convergence.`,
-            `Série harmonique alternée a_k = (−1)^{k+1}/k modifiée en k₁ = 2 (+0,6) et k₂ = ${n} (−0,2) : pour tout M ≥ ${n}, S̃_M − S_M ≡ +0,40, décalant la limite de ln(2) ≈ 0,693 à ln(2) + 0,4 ≈ 1,093 sans affecter la nature convergente.`);
+        readout.textContent = t(
+          "Add 0.6 to term 2 and subtract 0.2 from term " + n + ". From index " + n + " onward the sums differ by 0.4. The new limit is ln(2) + 0.4.",
+          "On ajoute 0,6 au terme 2 et on retranche 0,2 au terme " + n + ". Dès le rang " + n + ", les sommes diffèrent de 0,4. La nouvelle limite est ln(2) + 0,4.");
       } else {
-        host.className = "";
         const q = Number(figure.querySelector("[data-power]").value);
         const probUnion = (m) => 1 - (q === 1 ? (n - 1) / m : ((n - 1) * (m + 1)) / (n * m));
         const unionBound = (m) => {
           let s = 0;
           for (let k = n; k <= m; k++) s += q === 1 ? 1 / k : 1 / (k * k);
-          return Math.min(1.12, s);
+          return Math.min(1, s);
         };
         const p = createPlot(host, {
-          width: 720, height: 275,
-          title: `Tail union P(⋃_{k=${n}}^M A_k) vs. Borel–Cantelli sum ∑_{k=${n}}^M P(A_k)`,
+          width: 510, height: 235,
+          title: t("Independent events · probability and upper bound", "Événements indépendants · probabilité et majorant"),
           x: [n, 160], y: [0, 1.15], xt: [n, 50, 100, 160], yt: [0, 0.5, 1.0], xlabel: "M"
         });
-        const exactPts = samples(n, 160, probUnion, 156);
+        const exactPts = Array.from({length: 161 - n}, (_, i) => [n+i, probUnion(n+i)]);
         const boundPts = Array.from({ length: 160 - n + 1 }, (_, idx) => [n + idx, unionBound(n + idx)]);
         p.ribbon(exactPts, boundPts, "var(--accent-2-soft)");
         p.path(boundPts, "series", { "stroke-dasharray": "5 3" });
@@ -261,11 +266,12 @@
         const asymp = q === 1 ? 1 : 1 / n;
         p.path([[n, asymp], [160, asymp]], "reference");
 
-        readout.textContent = q === 2
-          ? t(`Summable regime P(A_k) = 1/k² (cutoff N = ${n}): ∑_{k≥${n}} k⁻² ≤ 1/(N−1) = ${(1 / (n - 1)).toFixed(3)} → 0, forcing P(lim sup A_n) = 0.`,
-              `Régime sommable P(A_k) = 1/k² (seuil N = ${n}) : la majoration par somme des queues ∑_{k≥${n}} k⁻² décroît vers 0 lorsque N → ∞, entraînant P(lim sup A_n) = 0.`)
-          : t(`Divergent harmonic regime P(A_k) = 1/k (cutoff N = ${n}): under independence, P(⋃_{k=${n}}^M A_k) = 1 − (N−1)/M → 1 for every N.`,
-              `Régime harmonique divergent P(A_k) = 1/k (seuil N = ${n}) : sous indépendance, P(⋃_{k=${n}}^M A_k) = 1 − (N−1)/M → 1 pour tout N.`);
+        const expression = q === 2
+          ? "1-\\frac{(N-1)(M+1)}{NM} \\to \\frac{1}{N}"
+          : "1-\\frac{N-1}{M} \\to 1";
+        readout.textContent = "$N=" + n + "$ · $\\mathbb P(\\bigcup_{k=N}^M A_k)=" + expression + "$";
+        window.renderSiteMath(readout);
+
       }
     }
 
@@ -282,16 +288,20 @@
       }
     }
 
+    let direction = 1;
     function stepAnim(now) {
       if (!playing) return;
-      if (now - lastTs >= 95) {
+      const target = stepCtrl || massCtrl;
+      const duration = kind === "gaussian" ? 6200 : 5200;
+      const delay = duration * Number(target.step || 1) / (Number(target.max) - Number(target.min));
+      if (now - lastTs >= delay) {
         lastTs = now;
-        const target = stepCtrl || massCtrl;
-        if (!target) { setPlaying(false); return; }
         const step = Number(target.step || 1);
         const min = Number(target.min), max = Number(target.max);
-        let nextVal = Number(target.value) + step;
-        if (nextVal > max + 1e-9) nextVal = min;
+        const current = Number(target.value);
+        if (current >= max) direction = -1;
+        if (current <= min) direction = 1;
+        const nextVal = current + direction * step;
         target.value = String(Number(nextVal.toFixed(2)));
         render();
       }
@@ -303,6 +313,9 @@
       ctrl.addEventListener("input", () => { if (playing) setPlaying(false); render(); });
       ctrl.addEventListener("change", render);
     });
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting && playing) setPlaying(false);
+    }).observe(figure);
     render();
   });
 })();

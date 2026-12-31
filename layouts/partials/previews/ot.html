@@ -1,41 +1,22 @@
-{{ $fr := eq .Language.Lang "fr" }}{{ $id := printf "preview-ot-%s" .Language.Lang }}
+{{ $d := transform.Unmarshal (os.ReadFile "static/data/ot-kantorovich.json") }}
 <figure class="work-preview">
-  <a href="{{ .RelPermalink }}" aria-label="{{ if $fr }}Lire l’étude sur le transport optimal discret{{ else }}Read the discrete optimal transport study{{ end }}">
-    <svg viewBox="0 0 380 176" role="img" aria-labelledby="{{ $id }}-title">
-      <title id="{{ $id }}-title">{{ if $fr }}Couplage optimal de Kantorovich et matrice de transport{{ else }}Kantorovich optimal coupling and transport matrix{{ end }}</title>
-      <!-- Left: Exact 2D seed-0 optimal coupling -->
-      <line x1="22" y1="54" x2="218" y2="54" class="grid-rule"/>
-      <line x1="22" y1="102" x2="218" y2="102" class="grid-rule"/>
-      <path d="M22,20 V144 H220" class="axis"/>
-      <path d="M108,114 L196,49 M122,110 L214,54 M88,105 L186,46 M83,134 L169,72 M86,112 L171,50 M38,116 L161,60 M69,125 L172,58 M88,118 L177,52" stroke="var(--accent-2)" stroke-width="1.35" stroke-opacity="0.6" fill="none"/>
-      <path d="M141,95 L211,29 M116,93 L187,31" class="series-accent"/>
-      <g fill="var(--plot-bg)" stroke="var(--accent-2)" stroke-width="1.7">
-        <circle cx="108" cy="114" r="3"/><circle cx="122" cy="110" r="3"/>
-        <circle cx="88" cy="105" r="3"/><circle cx="141" cy="95" r="3.2"/>
-        <circle cx="83" cy="134" r="3"/><circle cx="86" cy="112" r="3"/>
-        <circle cx="38" cy="116" r="3"/><circle cx="69" cy="125" r="3"/>
-        <circle cx="88" cy="118" r="3"/><circle cx="116" cy="93" r="3.2"/>
+  <a href="{{ .RelPermalink }}" aria-label="{{ .Title }}">
+    <svg viewBox="0 0 250 146" aria-hidden="true">
+      <g transform="translate(95 103) scale(23 -21)">
+        {{ range $i, $row := $d.P_exact }}
+          {{ $x := index $d.x $i }}
+          {{ range $j, $mass := $row }}
+            {{ if gt $mass 0 }}
+              {{ $y := index $d.y $j }}
+              <line x1="{{ index $x 0 }}" y1="{{ index $x 1 }}" x2="{{ index $y 0 }}" y2="{{ index $y 1 }}" stroke="var(--accent-2)" stroke-opacity=".6" stroke-width=".054"/>
+            {{ end }}
+          {{ end }}
+        {{ end }}
+        {{ range $i, $cloud := slice $d.x $d.y }}
+          {{ range $cloud }}<circle cx="{{ index . 0 }}" cy="{{ index . 1 }}" r=".145" fill="{{ if $i }}var(--accent){{ else }}var(--accent-2){{ end }}" stroke="var(--paper)" stroke-width=".04"/>{{ end }}
+        {{ end }}
       </g>
-      <g fill="var(--accent)">
-        <circle cx="187" cy="31" r="3.2"/><circle cx="171" cy="50" r="3"/>
-        <circle cx="214" cy="54" r="3"/><circle cx="169" cy="72" r="3"/>
-        <circle cx="177" cy="52" r="3"/><circle cx="161" cy="60" r="3"/>
-        <circle cx="186" cy="46" r="3"/><circle cx="196" cy="49" r="3"/>
-        <circle cx="172" cy="58" r="3"/><circle cx="211" cy="29" r="3.2"/>
-      </g>
-      <text x="120" y="160" text-anchor="middle" class="tick-label">W₂² = 21.3868</text>
-
-      <!-- Right: Sparse Birkhoff vs Entropic Matrix mini-heatmap -->
-      <rect x="248" y="24" width="112" height="112" fill="none" stroke="var(--line-strong)" stroke-width="1"/>
-      {{ range $k := seq 0 7 }}
-      <rect x="{{ add 251 (mul $k 13.6) }}" y="{{ add 27 (mul $k 13.6) }}" width="11.5" height="11.5" rx="1.5" fill="var(--accent)" fill-opacity="0.88"/>
-      {{ if lt $k 7 }}
-      <rect x="{{ add 264.6 (mul $k 13.6) }}" y="{{ add 27 (mul $k 13.6) }}" width="11.5" height="11.5" rx="1.5" fill="var(--accent-2)" fill-opacity="0.22"/>
-      <rect x="{{ add 251 (mul $k 13.6) }}" y="{{ add 40.6 (mul $k 13.6) }}" width="11.5" height="11.5" rx="1.5" fill="var(--accent-2)" fill-opacity="0.22"/>
-      {{ end }}
-      {{ end }}
-      <text x="304" y="160" text-anchor="middle" class="tick-label">π_ε ∈ Π(a, b)</text>
+      <g font-style="italic" fill="var(--ink)" font-size="19"><text x="46" y="90">μ</text><text x="208" y="39">ν</text></g>
     </svg>
   </a>
-  <figcaption>{{ if $fr }}Couplage optimal biparti dans $\mathbb{R}^2$ (graine 0) et structure matricielle de $\pi_\varepsilon$.{{ else }}Bipartite optimal coupling in $\mathbb{R}^2$ (seed 0) and coupling matrix $\pi_\varepsilon$.{{ end }}</figcaption>
 </figure>

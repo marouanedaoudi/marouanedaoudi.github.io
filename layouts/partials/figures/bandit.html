@@ -1,34 +1,40 @@
 {{- $fr := eq .Language.Lang "fr" -}}
 <div data-bandit-figure data-lang="{{ .Language.Lang }}" data-source="{{ "/data/bandit-discoveries.json" | relURL }}">
-  <figure class="scientific-figure" id="bandit-archived-runs" aria-labelledby="bandit-archive-title">
-    <figcaption id="bandit-archive-title">{{ if $fr }}Figure 1 — Découvertes séquentielles cumulées sur exécutions archivées (échantillonnage adaptatif UCB vs uniforme){{ else }}Figure 1 — Cumulative Sequential Discoveries on Archived Runs (Adaptive UCB vs. Uniform Allocation){{ end }}</figcaption>
-    <p class="figure-source" data-archive-caption></p>
-
-    <div class="figure-controls">
-      <button type="button" class="fig-play-btn" data-bandit-play aria-pressed="false">{{ if $fr }}▶ Rejouer{{ else }}▶ Replay{{ end }}</button>
-      <label>{{ if $fr }}Jeu de données{{ else }}Dataset{{ end }}
+  <figure id="bandit-archived-runs" class="scientific-figure experiment">
+    <figcaption class="views" aria-label="{{ if $fr }}Vue de la figure{{ else }}Figure view{{ end }}">
+      <button type="button" data-switch="archive" aria-pressed="true">{{ if $fr }}Découvertes{{ else }}Discoveries{{ end }}</button>
+      <button type="button" data-switch="interval" aria-pressed="false">{{ if $fr }}Intervalles{{ else }}Intervals{{ end }}</button>
+      <button type="button" data-switch="decision" aria-pressed="false">{{ if $fr }}Décision{{ else }}Decision{{ end }}</button>
+    </figcaption>
+    <div class="spread">
+      <div class="chart">
+        <div data-view="archive"><svg viewBox="0 0 760 320" role="img" aria-label="{{ if $fr }}Découvertes cumulées{{ else }}Cumulative discoveries{{ end }}" data-archive-chart></svg></div>
+        <div data-view="interval"><div id="bandit-mechanics"><svg viewBox="0 0 480 260" role="img" aria-label="{{ if $fr }}Intervalles par bras{{ else }}Intervals by arm{{ end }}" data-example-chart></svg></div></div>
+        <div data-view="decision"><svg viewBox="0 0 480 260" role="img" aria-label="{{ if $fr }}Règle de décision{{ else }}Decision rule{{ end }}" data-bh-chart></svg></div>
+      </div>
+      <div class="guide">
+        <div data-view="archive"><h2>{{ if $fr }}Deux règles de tirage{{ else }}Two sampling rules{{ end }}</h2><p>{{ if $fr }}Pour un même nombre de tirages, lisez les découvertes de la stratégie adaptative en trait plein et celles de la stratégie uniforme en pointillé.{{ else }}At the same number of pulls, compare discoveries under adaptive sampling (solid line) and uniform sampling (dashed line).{{ end }}</p></div>
+        <div data-view="interval"><h2>{{ if $fr }}Trois bras face au témoin{{ else }}Three arms against a control{{ end }}</h2><p>{{ if $fr }}Ici, les données sont simulées. Un intervalle qui recoupe zéro reste compatible avec une absence d’effet.{{ else }}These data are simulated. An interval containing zero is still consistent with no effect.{{ end }}</p></div>
+        <div data-view="decision"><h2>{{ if $fr }}Le seuil de rejet{{ else }}The rejection threshold{{ end }}</h2><p>{{ if $fr }}Comparez les trois bras au seuil de décision. Les tirages sont les mêmes que dans la vue Intervalles.{{ else }}Compare the three arms to the decision threshold. This uses the same samples as the Intervals view.{{ end }}</p></div>
+        <div class="figure-controls"><div data-view="archive"><label>{{ if $fr }}Jeu de données{{ else }}Dataset{{ end }}
         <select data-dataset>
           <option value="effort">EFFORT</option>
           <option value="exercise">EXERCISE</option>
           <option value="penn">PENN</option>
           <option value="walmart">WALMART</option>
         </select>
-      </label>
-      <label>{{ if $fr }}Régime de contrôle{{ else }}Control regime{{ end }}
+      </label><label class="dial"><span>{{ if $fr }}Tirages $t${{ else }}Pulls $t${{ end }}</span><output data-budget-out>100</output><input type="range" min="0" max="1000" step="1" value="100" data-budget></label><button type="button" class="fig-play-btn" data-bandit-play aria-pressed="false">{{ if $fr }}▶ Rejouer{{ else }}▶ Replay{{ end }}</button><details><summary>{{ if $fr }}Autres réglages{{ else }}More settings{{ end }}</summary><label>{{ if $fr }}Régime de contrôle{{ else }}Control regime{{ end }}
         <select data-reference>
           <option value="fixed">{{ if $fr }}Référence connue μ₀{{ else }}Known baseline μ₀{{ end }}</option>
           <option value="online">{{ if $fr }}Contrôle rééchantillonné (VAR){{ else }}Resampled control (VAR){{ end }}</option>
         </select>
-      </label>
-      <label>{{ if $fr }}Budget $t${{ else }}Step $t${{ end }} <input type="range" min="0" max="1000" step="1" value="100" data-budget><output data-budget-out>100</output></label>
-      <button type="button" class="fig-preset-btn" data-previous>{{ if $fr }}← Précédente{{ else }}← Prev jump{{ end }}</button>
-      <button type="button" class="fig-preset-btn" data-next>{{ if $fr }}Suivante →{{ else }}Next jump →{{ end }}</button>
+      </label><button type="button" class="fig-preset-btn" data-previous>{{ if $fr }}← Précédente{{ else }}← Prev jump{{ end }}</button><button type="button" class="fig-preset-btn" data-next>{{ if $fr }}Suivante →{{ else }}Next jump →{{ end }}</button></details></div><div data-view="interval decision"><label class="dial"><span>{{ if $fr }}Tirages par bras{{ else }}Pulls per arm{{ end }}</span><output data-example-n>8</output><input type="range" min="3" max="60" step="1" value="8" data-example-count></label><details><summary>{{ if $fr }}Règle de test{{ else }}Test settings{{ end }}</summary><label>{{ if $fr }}Niveau FDR $\delta${{ else }}FDR level $\delta${{ end }} <input type="range" min="0.01" max="0.20" step="0.01" value="0.05" data-example-delta><output data-example-alpha>0.05</output></label><label><input type="checkbox" data-example-control> {{ if $fr }}Inclure l’incertitude du bras contrôle ($\phi_i(\alpha/2) + \phi_c(\alpha/2)$){{ else }}Include uncertain control arm ($\phi_i(\alpha/2) + \phi_c(\alpha/2)$){{ end }}</label></details></div></div>
+        <div data-view="archive"><p class="result" data-archive-readout></p></div>
+        <div data-view="interval decision"><p class="result" data-example-readout></p></div>
+      </div>
     </div>
-
-    <svg viewBox="0 0 760 320" role="img" aria-labelledby="bandit-archive-title" data-archive-chart></svg>
-    <p class="figure-readout" aria-live="polite" data-archive-readout></p>
-
-    <table>
+    <details><summary>{{ if $fr }}Données et méthode{{ else }}Data and methods{{ end }}</summary>
+      <div data-view="archive"><p class="result" data-archive-caption></p><table>
       <thead>
         <tr>
           <th>{{ if $fr }}Stratégie d’allocation{{ else }}Sampling policy{{ end }}</th>
@@ -38,37 +44,9 @@
         </tr>
       </thead>
       <tbody data-archive-tbody></tbody>
-    </table>
-
-    <p class="figure-source">{{ if $fr }}Trajectoires exactes reconstruites depuis le premier run des fichiers <code>discovery_times.txt</code> du dépôt (zone ombrée : avance cumulée de l’allocation adaptative).{{ else }}Exact step functions reconstructed from run 1 of the repository’s archived <code>discovery_times.txt</code> logs (shaded region: cumulative discovery lead of adaptive sampling).{{ end }} <a href="#" data-archive-source>Source</a> · <a href="{{ "/data/bandit-discoveries.json" | relURL }}">JSON</a>.</p>
+    </table><a href="#" data-archive-source>Source</a> · <a href="/data/bandit-discoveries.json">JSON</a></div>
+      <div data-view="interval decision"><p class="result" data-bh-panel-title></p><table data-example-table aria-label="{{ if $fr }}Calcul de la décision par bras{{ else }}Decision calculation by arm{{ end }}"></table><p class="result" data-example-note></p></div>
+    </details>
   </figure>
-
-  <figure class="scientific-figure" id="bandit-mechanics" aria-labelledby="bandit-mechanics-title">
-    <figcaption id="bandit-mechanics-title">{{ if $fr }}Figure 2 — Séquences de confiance Normal-Mixture $\phi_i(\alpha)$ et règle de sélection de Benjamini–Hochberg (V2){{ else }}Figure 2 — Anytime Normal-Mixture Confidence Sequences $\phi_i(\alpha)$ &amp; Benjamini–Hochberg Thresholding (V2){{ end }}</figcaption>
-    <p class="figure-source">{{ if $fr }}Inspection déterministe des formules analytiques <code>V2</code> sur trois bras périodiques ($A, B, C$) : <strong>(a)</strong> intervalles de confiance simultanés autour de $\hat{\mu}_{i,n} - \mu_{\mathrm{ref}}$ (demi-plan de découverte $[0, +\infty)$ ombré) ; <strong>(b)</strong> comparaison des $p$-valeurs anytime ordonnées $p_{(k)}$ à la rampe $\delta k / m$ (ou bornes inférieures bi-échantillon).{{ else }}Deterministic inspection of the analytical <code>V2</code> rules across three periodic arms ($A, B, C$): <strong>(a)</strong> simultaneous confidence intervals around $\hat{\mu}_{i,n} - \mu_{\mathrm{ref}}$ (shaded discovery half-plane $[0, +\infty)$); <strong>(b)</strong> ordered anytime $p$-values $p_{(k)}$ against the BH step-up ramp $\delta k / m$ (or two-sample lower bounds).{{ end }}</p>
-
-    <div class="figure-controls">
-      <label>{{ if $fr }}Tirages par bras $n${{ else }}Pulls per arm $n${{ end }} <input type="range" min="3" max="60" step="1" value="8" data-example-count><output data-example-n>8</output></label>
-      <label>{{ if $fr }}Niveau FDR $\delta${{ else }}FDR level $\delta${{ end }} <input type="range" min="0.01" max="0.20" step="0.01" value="0.05" data-example-delta><output data-example-alpha>0.05</output></label>
-      <label><input type="checkbox" data-example-control> {{ if $fr }}Inclure l’incertitude du bras contrôle ($\phi_i(\alpha/2) + \phi_c(\alpha/2)$){{ else }}Include uncertain control arm ($\phi_i(\alpha/2) + \phi_c(\alpha/2)$){{ end }}</label>
-    </div>
-
-    <div class="fig-dual-grid">
-      <div class="fig-panel">
-        <p class="fig-panel-title">{{ if $fr }}(a) Intervalles de confiance simultanés $\hat{\Delta}_{i,n} \pm r_i(\alpha)${{ else }}(a) Simultaneous Confidence Sequences $\hat{\Delta}_{i,n} \pm r_i(\alpha)${{ end }}</p>
-        <svg viewBox="0 0 480 260" role="img" aria-labelledby="bandit-mechanics-title" data-example-chart></svg>
-      </div>
-      <div class="fig-panel">
-        <p class="fig-panel-title" data-bh-panel-title>{{ if $fr }}(b) Seuil progressif de Benjamini–Hochberg ($p_{(k)}$ vs $\delta k / m$){{ else }}(b) Benjamini–Hochberg Step-Up Cutoff ($p_{(k)}$ vs. $\delta k / m$){{ end }}</p>
-        <svg viewBox="0 0 480 260" role="img" data-bh-chart></svg>
-      </div>
-    </div>
-
-    <p class="figure-readout" aria-live="polite" data-example-readout></p>
-    <table data-example-table aria-label="{{ if $fr }}Calcul de la décision par bras{{ else }}Decision calculation by arm{{ end }}"></table>
-    <p class="figure-source" data-example-note></p>
-    <p class="figure-source">{{ if $fr }}Équations exactes de <a href="https://github.com/Chams22/bandit_approach_simulation/blob/bdff6ab960ac0bbab47daa2f1aa5389400b7994f/backend/adaptative_algorithm_v2.py#L106-L159"><code>adaptative_algorithm_v2.py</code></a> (mélange gaussien $\rho$, inversion analytique et règle bi-échantillon lignes 35–58).{{ else }}Exact equations from <a href="https://github.com/Chams22/bandit_approach_simulation/blob/bdff6ab960ac0bbab47daa2f1aa5389400b7994f/backend/adaptative_algorithm_v2.py#L106-L159"><code>adaptative_algorithm_v2.py</code></a> (Normal-Mixture scale $\rho$, closed-form $p$-value inversion, and two-sample helper lines 35–58).{{ end }}</p>
-  </figure>
-
   <script type="application/json" data-bandit-payload>{{ readFile "static/data/bandit-discoveries.json" | safeJS }}</script>
 </div>

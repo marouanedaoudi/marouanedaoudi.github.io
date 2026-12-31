@@ -1,39 +1,15 @@
 {{ $fr := eq .Language.Lang "fr" }}
-<aside class="ot-lab-card" data-ot-signature data-lang="{{ .Language.Lang }}" aria-labelledby="ot-sig-heading">
-  <div class="ot-lab-top">
-    <div>
-      <h2 id="ot-sig-heading">{{ if $fr }}Transport optimal : géodésique $W_2$ vs mélange $L_2${{ else }}Optimal Transport: $W_2$ Geodesic vs. $L_2$ Mixture{{ end }}</h2>
-      <p class="ot-lab-sub">{{ if $fr }}Déplacement horizontal de la masse par l’application de Monge $T^\star = F_1^{-1}\circ F_0$, comparé à l’interpolation linéaire $(1-t)\mu_0 + t\mu_1$.{{ else }}Horizontal mass transport via the exact Monge map $T^\star = F_1^{-1}\circ F_0$, contrasted with vertical mixture $(1-t)\mu_0 + t\mu_1$.{{ end }}</p>
-    </div>
-    <div class="ot-legend">
-      <span class="ot-leg-item"><i class="ot-swatch ot-swatch--w2"></i>{{ if $fr }}Géodésique $W_2$ ($\mu_t$){{ else }}$W_2$ geodesic ($\mu_t$){{ end }}</span>
-      <span class="ot-leg-item"><i class="ot-swatch ot-swatch--l2"></i>{{ if $fr }}Mélange $L_2${{ else }}$L_2$ mixture{{ end }}</span>
-    </div>
-  </div>
-
-  <svg class="ot-sig-svg" data-ot-svg viewBox="0 0 500 260" role="img" aria-labelledby="ot-sig-svg-title">
-    <title id="ot-sig-svg-title">{{ if $fr }}Comparaison entre l’interpolation de déplacement de Wasserstein et le mélange euclidien{{ else }}Comparison between Wasserstein displacement interpolation and Euclidean linear mixture{{ end }}</title>
-    <line x1="28" y1="168" x2="472" y2="168" class="axis"/>
-    <path d="M28,168 Q92,166 128,74 T218,164 L472,168" class="reference"/>
-    <path d="M28,168 L235,166 Q295,98 328,88 T410,96 T472,168" class="reference"/>
-    <path d="M28,168 Q150,164 198,84 T294,112 T388,166 L472,168" class="series-accent"/>
-  </svg>
-
-  <div class="ot-controls-bar">
-    <button type="button" class="ot-play-btn" data-ot-play aria-label="{{ if $fr }}Animer ou mettre en pause{{ else }}Play or pause animation{{ end }}">⏸</button>
-    <label class="ot-slider-wrap">
-      <span class="ot-t-label">$t =$ <output data-ot-t-val>0.42</output></span>
-      <input type="range" data-ot-t min="0" max="1" step="0.005" value="0.42" aria-label="{{ if $fr }}Temps d’interpolation t{{ else }}Interpolation time t{{ end }}">
-    </label>
-    <select class="ot-preset-select" data-ot-preset aria-label="{{ if $fr }}Configuration des mesures{{ else }}Distribution preset{{ end }}">
-      <option value="bimodal">{{ if $fr }}Gaussienne → Bimodale{{ else }}Gaussian → Bimodal{{ end }}</option>
-      <option value="shift">{{ if $fr }}Transport &amp; compression{{ else }}Transport &amp; Compression{{ end }}</option>
-      <option value="trimodal">{{ if $fr }}Bimodale → Asymétrique{{ else }}Bimodal → Skewed{{ end }}</option>
-    </select>
-  </div>
-
-  <div class="ot-lab-foot">
-    <span class="ot-metric" data-ot-readout>$W_2(\mu_0,\mu_1) = 2.41$ · $W_2(\mu_0,\mu_t) = t\,W_2(\mu_0,\mu_1)$</span>
-    <a href="{{ "projets/optimal-transport-sinkhorn/" | relLangURL }}">{{ if $fr }}Étude Kantorovich &amp; Sinkhorn →{{ else }}Kantorovich &amp; Sinkhorn study →{{ end }}</a>
-  </div>
-</aside>
+<figure class="transport" data-ot-signature>
+  <button class="transport-plate" type="button" aria-describedby="transport-description"
+          aria-label="{{ if $fr }}Suspendre l’animation{{ else }}Pause animation{{ end }}">
+    <svg class="transport-plot" viewBox="0 0 560 338" aria-hidden="true">
+      <g data-surface></g>
+    </svg>
+    <span class="source" aria-hidden="true">$\rho_0$</span>
+    <span class="target" aria-hidden="true">$\rho_1$</span>
+  </button>
+  <figcaption id="transport-description">
+    {{ if $fr }}Géodésique de Wasserstein{{ else }}Wasserstein geodesic{{ end }}
+    <span>$Q_t(u) = (1-t)Q_0(u) + tQ_1(u)$</span>
+  </figcaption>
+</figure>
